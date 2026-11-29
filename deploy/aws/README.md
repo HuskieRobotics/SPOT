@@ -167,7 +167,27 @@ Open `https://spot.example.org`. Sign in at `/admin` with the admin password, an
 
 ## 7. Check it
 
-From your own computer, in a copy of the repository:
+From your own computer, in a copy of the repository.
+
+First give the check the admin password, so it can sign in and check the admin cookie. Type the
+password at a prompt that hides it, never as part of a command: the terminal keeps every command
+you type in a history file, so a password typed in one stays on the computer. Each line below
+asks for the password, shows nothing as you type it, and keeps it in that terminal's environment
+until you close the terminal.
+
+macOS or Linux:
+
+```sh
+read -rs SPOT_ADMIN_PASSWORD && export SPOT_ADMIN_PASSWORD
+```
+
+Windows, in PowerShell:
+
+```powershell
+$env:SPOT_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host "Admin password" -AsSecureString)).Password
+```
+
+Type the password, press Enter, and then, in the same terminal:
 
 ```sh
 npm run deploy:check -- https://spot.example.org
@@ -178,9 +198,8 @@ The check takes about 90 seconds. It checks four things:
 - SPOT and its database answer;
 - HTTP goes to HTTPS;
 - a stream arrives as it is sent, and stays open past a minute with long quiet gaps;
-- with `SPOT_ADMIN_PASSWORD` set in your terminal's environment, the admin cookie is `Secure`.
+- the admin cookie is `Secure`. Without the password, this line says `skipped`.
 
-Set the password in the environment, never on the command line, where the shell would keep it.
 Each failure says what to fix.
 
 ## Updating
