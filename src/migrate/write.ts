@@ -67,7 +67,10 @@ export interface WriteReport {
     /** Refused because v6 already has a current record with the same nonce at the event. */
     nonceConflicts: number;
   };
-  /** Every v5 record is written, present, deleted, or left out with a reason. */
+  /**
+   * Every v5 record is written, present, deleted, or left out with a reason: here, or by the
+   * migration (a blank record, or a skipped event's).
+   */
   accountedFor: boolean;
 }
 
@@ -201,8 +204,16 @@ export async function writeMigration(
   }
 
   const r = report.performances;
+  const { leftOut, v5Performances } = result.report;
+  const skipped = leftOut.skippedEvents.reduce((n, e) => n + e.records, 0);
   report.accountedFor =
-    r.written + r.present + r.deleted + r.withConflictingEvent + r.nonceConflicts ===
-    result.performances.length;
+    r.written +
+      r.present +
+      r.deleted +
+      r.withConflictingEvent +
+      r.nonceConflicts +
+      leftOut.blank.length +
+      skipped ===
+    v5Performances;
   return report;
 }

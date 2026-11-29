@@ -124,6 +124,21 @@ or to bring over records scouted in v5 since:
 - the report counts each v5 record as written, already there, deleted, or left out with its
   event, and says whether every one is accounted for (exit 1 if not).
 
+**Left out, and listed (decided 2026-11-29, from the real 2026 database).** Both stay in v5's
+database:
+
+- **a record with no match or no team**, which v5 stored as 0 when a phone submitted before
+  either was chosen. No analysis could use it. The real 2026 database had two, at
+  `2026joh_official`. Any other invalid value still stops the migration before anything is
+  written;
+- **an event named by `--skip-event <code>`**, with its records: a test event, or a misspelled
+  one. The real 2026 database had both: `2025ilch_SPOT_TestData`, 15 records scouted in February
+  with a configuration still being written (every action id the configuration cannot explain was
+  in it), and `2026joh_offical`, with none. A code v5 does not have stops the migration, so a
+  typo cannot migrate the event meant to be skipped.
+
+Neither makes scouter records or counts toward the report's unknown ids.
+
 The cutover steps are in `deploy/README.md`. Tests: `tests/unit/migrate-db.test.ts`.
 
 What it does beyond renaming fields:

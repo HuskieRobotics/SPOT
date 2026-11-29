@@ -9,6 +9,10 @@
  *   --from-database                    v5's database, at V5_MONGODB_URI
  *   --performances <file> --events <file>   a mongoexport of it
  *
+ * Left out, and listed in the report (both stay in v5's database):
+ *   records with no match or no team (a phone submitted before choosing them)
+ *   --skip-event <code>, once per event: a test event, or a misspelled one
+ *
  * What it does:
  *   always       migrates, validates every document, and prints the report
  *   --out <dir>  also writes the documents and report.json as files, to inspect
@@ -35,10 +39,12 @@ const flag = (name: string): string | undefined => {
   return i >= 0 ? argv[i + 1] : undefined;
 };
 const has = (name: string) => argv.includes(`--${name}`);
+/** Every value of a flag given more than once. */
+const all = (name: string) => argv.flatMap((a, i) => (a === `--${name}` ? [argv[i + 1]] : []));
 
 const USAGE = `usage: npm run migrate -- --config <match-scouting.json>
          (--from-database | --performances <file> --events <file>)
-         [--out <dir>] [--write] [--tenant <id>] [--now <epoch ms>]
+         [--skip-event <code> ...] [--out <dir>] [--write] [--tenant <id>] [--now <epoch ms>]
   --from-database  reads v5's database at V5_MONGODB_URI
   --write          writes into v6's database at MONGODB_URI (without it, a dry run)`;
 
@@ -118,7 +124,15 @@ async function main() {
     v5 = { performances: read(performancesFile!), events: read(eventsFile!) };
   }
 
+  // A code that names no event would migrate the event meant to be skipped: refuse it.
+  const skipEvents = all("skip-event");
+  const codes = new Set(v5.events.map((e) => e.code));
+  for (const code of skipEvents)
+    if (!code || !codes.has(code))
+      fail(`There is no event ${code} in v5's data. Its events: ${[...codes].join(", ")}`);
+
   const result = migrate(v5, {
+    skipEvents,
     config,
     tenantId: flag("tenant"),
     now: flag("now") ? Number(flag("now")) : undefined,
@@ -175,6 +189,16 @@ async function main() {
       `shift numbers: ${r.shiftNumbering.disagree} of ${r.shiftNumbering.actions} actions in ` +
         `${r.shiftNumbering.performances.length} performances do not fit their clock slot (#326)`,
     );
+  if (r.leftOut.blank.length) {
+    console.log(`left out, no match or no team (${r.leftOut.blank.length}):`);
+    for (const b of r.leftOut.blank)
+      console.log(
+        `  ${b.id} ${b.event} match ${b.matchNumber} team ${b.team}, ${b.actions} actions, ` +
+          new Date(b.submittedAt).toISOString(),
+      );
+  }
+  for (const e of r.leftOut.skippedEvents)
+    console.log(`skipped event ${e.code} (${e.records} records)`);
   if (r.mergedScouters.length)
     console.log(
       `merged scouter spellings: ` +
@@ -199,8 +223,11 @@ async function main() {
     } finally {
       await target.close();
     }
-  } else if (has("write")) {
-    console.error("nothing was written: fix the invalid documents first");
+  } else if (invalid) {
+    console.error(
+      `${invalid} invalid documents: nothing was compared with or written to v6's database. ` +
+        "Fix them in v5's data, or skip their event (--skip-event), and run it again.",
+    );
   }
   await source?.close();
   process.exit(exitCode);

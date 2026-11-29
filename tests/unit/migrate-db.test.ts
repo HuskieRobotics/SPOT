@@ -159,6 +159,25 @@ describe("#416, ST-11: migrating into MongoDB", () => {
   });
 });
 
+describe("#416: what the migration leaves out is accounted for", () => {
+  it("blank records and skipped events count toward every v5 record", async () => {
+    const v5 = v5Export(2026);
+    const [first, second] = v5.performances;
+    v5.performances = [
+      { ...first, matchNumber: 0 },
+      { ...second, robotNumber: 0 },
+      ...v5.performances.slice(2),
+    ];
+    const test = v5.events.find((e) => e.code === "2025ilch_SPOT_TestData")!;
+    const config = read(...SEASONS[2026].config) as MatchScoutingConfig;
+    const result = migrate(v5, { config, now: NOW, skipEvents: [test.code] });
+    expect(result.report.leftOut.blank).toHaveLength(2);
+    const report = await writeMigration(db, result);
+    expect(report).toMatchObject({ performances: { written: 433 }, accountedFor: true });
+    expect(await count(COLLECTIONS.event)).toBe(3);
+  });
+});
+
 describe("#416: reading v5's database directly", () => {
   it("reads what mongoexport would write, so the migration is the same", async () => {
     const v5 = mongo.client.db("v5-2026Rebuilt");
@@ -216,6 +235,15 @@ describe("#416: npm run migrate", () => {
 
     const again = run([...files, "--write"], env);
     expect(again.stdout).toContain("records: wrote 0, already there 435");
+  }, 60_000);
+
+  it("lists what it skips, and refuses an event code v5 does not have", () => {
+    const skip = run([...files, "--skip-event", "2025ilch_SPOT_TestData"]);
+    expect(skip.status, skip.stderr).toBe(0);
+    expect(skip.stdout).toContain("skipped event 2025ilch_SPOT_TestData (0 records)");
+    const typo = run([...files, "--skip-event", "2025ilch_SPOT_TestDta"]);
+    expect(typo.status).toBe(2);
+    expect(typo.stderr).toMatch(/There is no event 2025ilch_SPOT_TestDta in v5's data/);
   }, 60_000);
 
   it("refuses to write without MONGODB_URI, or into v5's own database", () => {

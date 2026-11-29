@@ -122,7 +122,21 @@ export interface MergedScouter {
   spellings: string[];
 }
 
+/** A v5 record that names no match or no robot, so no analysis could use it (#416). */
+export interface BlankRecord {
+  id: string;
+  /** The event's code, or its id when v5 has no such event. */
+  event: string;
+  matchNumber: number;
+  team: string;
+  actions: number;
+  submittedAt: number;
+}
+
 export interface MigrationReport {
+  /** Records read from v5: migrated (`performances`) plus those left out (`leftOut`). */
+  v5Performances: number;
+  /** Records migrated. */
   performances: number;
   actions: number;
   events: number;
@@ -139,6 +153,13 @@ export interface MigrationReport {
   mergedScouters: MergedScouter[];
   /** Performances whose source was a scanned QR code, so they carry no scouter. */
   qrPerformances: number;
+  /** What was not migrated, and why (#416). Both stay in v5's database. */
+  leftOut: {
+    /** Records with no match or no team: a phone submitted before either was chosen. */
+    blank: BlankRecord[];
+    /** Events skipped by name (`skipEvents`), such as test events, with their records. */
+    skippedEvents: { code: string; records: number }[];
+  };
 }
 
 export interface MigrationResult {
@@ -154,6 +175,16 @@ export interface MigrateOptions {
   tenantId?: string;
   /** Injected for deterministic tests. */
   now?: number;
+  /** Codes of events not to migrate, with their records (test events, misspelled ones). */
+  skipEvents?: readonly string[];
+}
+
+/**
+ * No match or no robot chosen: v5 stored 0 for each (#416). Any other bad value is not "blank":
+ * it stays in, so validation reports it and nothing is written.
+ */
+function isBlank(matchNumber: number, team: string): boolean {
+  return matchNumber === 0 || team === "0" || team === "";
 }
 
 // ---------------------------------------------------------------- events
@@ -239,7 +270,40 @@ export function migrate(
   const now = options.now ?? Date.now();
   const { config } = options;
 
-  const events = input.events.map((e) => migrateEvent(e, tenantId));
+  const skip = new Set(options.skipEvents ?? []);
+  const skippedIds = new Map(
+    input.events.filter((e) => skip.has(e.code)).map((e) => [hex(e._id), e.code]),
+  );
+  const codes = new Map(input.events.map((e) => [hex(e._id), e.code]));
+  const events = input.events
+    .filter((e) => !skip.has(e.code))
+    .map((e) => migrateEvent(e, tenantId));
+
+  // Left out before anything else is counted, so the report describes what is migrated.
+  const skippedCounts = new Map([...skippedIds.values()].map((code) => [code, 0]));
+  const blank: BlankRecord[] = [];
+  const kept = input.performances.filter((p) => {
+    const eventId = hex(p.eventNumber);
+    const skippedCode = skippedIds.get(eventId);
+    if (skippedCode !== undefined) {
+      skippedCounts.set(skippedCode, skippedCounts.get(skippedCode)! + 1);
+      return false;
+    }
+    const matchNumber = num(p.matchNumber);
+    const team = teamKeyFromV5(p.robotNumber);
+    if (isBlank(matchNumber, team)) {
+      blank.push({
+        id: hex(p._id),
+        event: codes.get(eventId) ?? eventId,
+        matchNumber,
+        team,
+        actions: (p.actionQueue ?? []).length,
+        submittedAt: num(p.timestamp),
+      });
+      return false;
+    }
+    return true;
+  });
 
   const unknown = new Map<string, number>();
   const mismatches = new Map<string, PlacementMismatch>();
@@ -248,7 +312,7 @@ export function migrate(
   let actionCount = 0;
   let qrPerformances = 0;
 
-  const performances: TeamMatchPerformance[] = input.performances.map((p) => {
+  const performances: TeamMatchPerformance[] = kept.map((p) => {
     const isQr = scouterKey(p.scouterId ?? "") === QR_SCOUTER;
     if (isQr) qrPerformances++;
     let scouterId: string | null = null;
@@ -353,6 +417,7 @@ export function migrate(
     events,
     scouters,
     report: {
+      v5Performances: input.performances.length,
       performances: performances.length,
       actions: actionCount,
       events: events.length,
@@ -363,6 +428,10 @@ export function migrate(
       supersededPerformances,
       mergedScouters,
       qrPerformances,
+      leftOut: {
+        blank,
+        skippedEvents: [...skippedCounts].map(([code, records]) => ({ code, records })),
+      },
     },
   };
 }

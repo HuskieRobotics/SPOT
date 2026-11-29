@@ -246,6 +246,77 @@ describe("migration edge cases", () => {
     actionQueue: [{ id: "autoAttemptL1", ts: 150000 }],
   };
 
+  it("#416: leaves out a record with no match or no team, and lists it; other bad values stay in", () => {
+    const config = read("config", "match-scouting.json") as MatchScoutingConfig;
+    const event: V5Event = { _id: { $oid: "b".repeat(24) }, code: "2026joh_official" };
+    const noMatch = {
+      ...base,
+      _id: { $oid: "1".repeat(24) },
+      matchNumber: 0,
+      scouterId: "AlexRivera",
+    };
+    const noTeam = { ...base, _id: { $oid: "2".repeat(24) }, robotNumber: 0, actionQueue: [] };
+    const { performances, scouters, report } = migrate(
+      { performances: [base, noMatch, noTeam], events: [event] },
+      { config, now: NOW },
+    );
+    expect(performances.map((p) => p._id)).toEqual(["a".repeat(24)]);
+    expect(scouters).toEqual([]); // the blank record's scouter is not made
+    expect(report).toMatchObject({ v5Performances: 3, performances: 1, actions: 1 });
+    expect(report.leftOut.blank).toEqual([
+      {
+        id: "1".repeat(24),
+        event: "2026joh_official",
+        matchNumber: 0,
+        team: "3061",
+        actions: 1,
+        submittedAt: 1772809355374,
+      },
+      {
+        id: "2".repeat(24),
+        event: "2026joh_official",
+        matchNumber: 7,
+        team: "0",
+        actions: 0,
+        submittedAt: 1772809355374,
+      },
+    ]);
+    // A team that is not a team number is not "blank": validation reports it.
+    const odd = migrate(
+      { performances: [{ ...base, robotNumber: 123456 }], events: [] },
+      { config, now: NOW },
+    );
+    expect(odd.performances).toHaveLength(1);
+    expect(odd.report.leftOut.blank).toEqual([]);
+  });
+
+  it("#416: skips the events named, with their records, their scouters and their unknown ids", () => {
+    const config = read("config", "match-scouting.json") as MatchScoutingConfig;
+    const test: V5Event = { _id: { $oid: "c".repeat(24) }, code: "2025ilch_SPOT_TestData" };
+    const empty: V5Event = { _id: { $oid: "d".repeat(24) }, code: "2026joh_offical" };
+    const real: V5Event = { _id: { $oid: "b".repeat(24) }, code: "2026joh_official" };
+    const inTest = {
+      ...base,
+      _id: { $oid: "3".repeat(24) },
+      eventNumber: { $oid: "c".repeat(24) },
+      scouterId: "TestOnly",
+      actionQueue: [{ id: "collecting", ts: 100000 }],
+    };
+    const { events, performances, scouters, report } = migrate(
+      { performances: [base, inTest], events: [test, empty, real] },
+      { config, now: NOW, skipEvents: ["2025ilch_SPOT_TestData", "2026joh_offical"] },
+    );
+    expect(events.map((e) => e.code)).toEqual(["2026joh_official"]);
+    expect(performances).toHaveLength(1);
+    expect(scouters).toEqual([]);
+    expect(report.unknownActionIds).toEqual([]);
+    expect(report.leftOut.skippedEvents).toEqual([
+      { code: "2025ilch_SPOT_TestData", records: 1 },
+      { code: "2026joh_offical", records: 0 },
+    ]);
+    expect(report).toMatchObject({ v5Performances: 2, performances: 1 });
+  });
+
   it("treats a scanned QR record as sourced from QR, with no scouter", () => {
     const { performances } = migrate(
       { performances: [base], events: [] },

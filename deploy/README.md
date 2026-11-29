@@ -44,12 +44,15 @@ For each season to keep (2025 and 2026), from a computer with a copy of the repo
    2025, `config/match-scouting.json` for 2026.
 
    ```sh
-   npm run migrate -- --from-database --config config/seasons/2025/match-scouting.json
+   npm run migrate -- --from-database --config config/seasons/2025/match-scouting.json \
+     --out migration-2025
    ```
 
    It writes nothing. Check its report: no invalid documents, no unknown action ids, the scouter
-   spellings it merged, and "every v5 record is accounted for". `--out <dir>` keeps the report
-   as `report.json`.
+   spellings it merged, and "every v5 record is accounted for". Records with no match or no team
+   are left out and listed. To leave out a test event or a misspelled one, add
+   `--skip-event <its code>` for each. `--out` keeps the report as `report.json`, in a folder git
+   ignores, because it holds students' names.
 
 3. The same command with `--write`. Then run it again: it should write nothing more ("wrote 0").
 
