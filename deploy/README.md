@@ -32,7 +32,8 @@ one, with the events' codes telling them apart.
 For each season to keep (2025 and 2026), from a computer with a copy of the repository:
 
 1. Put both addresses in the terminal's environment, typed where they don't show, as
-   `deploy/aws/README.md` step 7 does for the admin password:
+   `deploy/aws/README.md` step 7 does for the admin password. `npm run migrate` reads them from
+   that terminal only, never from `.env.local`, so it writes only where you just said:
 
    ```sh
    read -rs V5_MONGODB_URI && export V5_MONGODB_URI   # that season's v5 database
