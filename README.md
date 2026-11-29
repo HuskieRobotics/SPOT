@@ -40,7 +40,23 @@ npm run dev        # http://localhost:3000
 ```
 
 Quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-`npm run test:e2e` (Playwright, Chromium).
+`npm run test:e2e` (Playwright, Chromium). The first test run downloads the MongoDB the tests use,
+about 140 MB, which takes a minute.
+
+### Install scripts (`allowScripts`)
+
+A package can run a script as npm installs it. `allowScripts` in `package.json` says which may:
+
+- `esbuild` and `unrs-resolver` may: they check the native programs that `tsx` and ESLint use;
+- `mongodb-memory-server` may not: its script downloads the tests' MongoDB, which the tests do
+  themselves on first use, so a server installing SPOT never downloads it;
+- `fsevents` (macOS only) may not: it ships its program and needs no script.
+
+npm 11 warns about a package with a script that the list does not cover, and npm 12 will not run
+its script at all. When a new dependency brings one, find out what the script does, then
+`npm install-scripts approve <package> --no-allow-scripts-pin` or
+`npm install-scripts deny <package>`. Names without versions mean an update needs no new
+approval.
 
 ### Screenshots
 

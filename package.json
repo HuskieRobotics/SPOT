@@ -60,5 +60,11 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "unrs-resolver": true,
+    "mongodb-memory-server": false,
+    "fsevents": false
   }
 }
