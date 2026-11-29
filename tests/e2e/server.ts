@@ -4,7 +4,7 @@
  * Plain Node, no Docker (CLAUDE.md). Expects `npm run build` to have run.
  *
  * TBA is answered from the recorded events in tools/oracle/fixtures/tba (T-9): matches, COPRs and
- * teams. The playoffs come from TBA's 2026mnwi schedule and the qualifications from the typed one
+ * teams, and `/status` for the settings page. The playoffs come from TBA's 2026mnwi schedule and the qualifications from the typed one
  * (AD-8). Nothing reaches thebluealliance.com.
  *
  * It also holds the oracle's 2025ilch and 2026mnwi events, migrated from their v5 exports, for the
@@ -43,6 +43,9 @@ async function recordedTba(): Promise<string> {
     const answer = (status: number, body: string | Buffer = "{}") =>
       response.writeHead(status, { "content-type": "application/json" }).end(body);
     if (request.headers["x-tba-auth-key"] !== E2E_TBA_KEY) return answer(401);
+    // `/status`, which the settings page asks to check the key (ST-8, #413): only the part it reads.
+    if (request.url === "/api/v3/status")
+      return answer(200, JSON.stringify({ current_season: 2026 }));
     const m = /^\/api\/v3\/event\/(\w+)\/(matches|coprs|teams\/simple)$/.exec(request.url ?? "");
     const file = m && join(recorded, m[1], `${files[m[2]]}.json`);
     if (!file || !existsSync(file)) return answer(404);

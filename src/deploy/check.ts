@@ -37,7 +37,7 @@ async function health(base: URL, f: typeof fetch): Promise<CheckResult> {
       ok: false,
       detail:
         typeof body.message === "string"
-          ? `${r.status}: ${body.message}`
+          ? `${r.status}: ${body.message}${typeof body.hint === "string" ? ` ${body.hint}` : ""}`
           : `${r.status}: not SPOT's health check. Is SPOT running behind this address?`,
     };
   } catch (error) {

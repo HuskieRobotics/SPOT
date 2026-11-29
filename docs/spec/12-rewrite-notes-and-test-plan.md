@@ -372,6 +372,9 @@ edits non-secret settings (event, TBA key stored in the database but never echoe
 save, OPR keys, toggles) after the admin logs in with the password, and writes them to
 MongoDB so no restart is needed. Secrets are write-only in the UI (shown as "set" / "not
 set"). This keeps the "visit the URL and fill a form" experience while closing S-2 and S-3.
+**Decided 2026-11-29 (#413):** the TBA key stays in the environment with the other secrets, so the
+settings page edits nothing and shows each secret as set or not set (document 10, "v6: first run
+and the settings page").
 
 **R-35 Explanation for question 35 [A-35]:** `TBA_OPR_STRINGS` are the names of TBA
 "component OPR" statistics (for example `Hub Total Fuel Count`) that the analysis page
@@ -472,8 +475,10 @@ that a new feature can be verified not to break existing behavior. Requirements:
   "Screenshots"). The edit journey is built (#410): `tests/e2e/edit-page.spec.ts` flags,
   promotes and deletes records. The scanner journey is built (#411): `tests/e2e/scanner.spec.ts`
   scans a code from the camera (Chromium's fake camera playing a video of a real code) and from
-  photos, sends it, undoes it, and keeps codes scanned with no connection. The setup journey
-  follows with Phase 4 (#413).
+  photos, sends it, undoes it, and keeps codes scanned with no connection. The setup journey is
+  built (#413): v6 has no wizard to save a configuration (R-32), so `tests/e2e/settings.spec.ts`
+  signs in, opens the settings page and sees each secret set, the database and TBA answering and
+  each season's findings, and checks that a server with no database says so on every page.
 - **T-8** Offline behavior is tested by loading the app, going offline in the browser
   harness, and asserting the scouting and analysis pages still function from cache. v6:
   `tests/e2e/offline.spec.ts` (#361) does so for the scouting client, reading its QR code back

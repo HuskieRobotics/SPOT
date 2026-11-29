@@ -7,12 +7,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/db/client";
 import { adminEvents, createEvent, findEventByCode } from "@/db/events";
+import { refusalResponse } from "@/lib/refusal";
 
 const TBA_KEY = /^\d{4}[a-z][a-z0-9]*$/;
 const LABEL = /^[A-Za-z0-9_-]+$/;
 
 export async function GET() {
-  return NextResponse.json(await adminEvents(await getDb()));
+  try {
+    return NextResponse.json(await adminEvents(await getDb()));
+  } catch (error) {
+    return refusalResponse(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -38,11 +43,15 @@ export async function POST(request: NextRequest) {
       },
       { status: 400 },
     );
-  const db = await getDb();
-  if (await findEventByCode(db, `${tbaKey}_${label}`))
-    return NextResponse.json(
-      { error: "in-use", message: `There is already an event ${tbaKey}_${label}.` },
-      { status: 409 },
-    );
-  return NextResponse.json(await createEvent(db, { tbaKey, label }), { status: 201 });
+  try {
+    const db = await getDb();
+    if (await findEventByCode(db, `${tbaKey}_${label}`))
+      return NextResponse.json(
+        { error: "in-use", message: `There is already an event ${tbaKey}_${label}.` },
+        { status: 409 },
+      );
+    return NextResponse.json(await createEvent(db, { tbaKey, label }), { status: 201 });
+  } catch (error) {
+    return refusalResponse(error);
+  }
 }
