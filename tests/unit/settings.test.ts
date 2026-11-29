@@ -21,13 +21,14 @@ import {
   redact,
   seasonChecks,
   secretsSet,
+  SCHEMA_HINT,
   SET_A_SECRET,
   type ServerStatus,
 } from "@/server/status";
 import { startMongo, type TestMongo } from "../support/mongo";
 
 const store = globalThis as typeof globalThis & {
-  __spotMongo?: { client: { close(): Promise<void> } };
+  __spotMongo?: { client: { close(): Promise<void> }; warnings: string[] };
 };
 const saved = { ...process.env };
 
@@ -204,6 +205,21 @@ describe("ST-8, SEC-4, #413: the settings page says what is set and what answers
       name: "test",
       hint: expect.stringMatching(/mongodb\.net\/spot/),
     });
+  });
+
+  it("#414: a database whose schema SPOT could not update is a warning, saying to give dbAdmin", async () => {
+    await connectTo(mongo.uri);
+    expect((await checkDatabase()).state).toBe("ok"); // connects
+    store.__spotMongo!.warnings.push(
+      'Could not update the validator of "teamMatchPerformances" (not authorized). Give the database user the dbAdmin role so schema changes reach the database.',
+    );
+    expect(await checkDatabase()).toMatchObject({
+      state: "warning",
+      detail: expect.stringMatching(/could not bring its schema up to date/),
+      hint: SCHEMA_HINT,
+    });
+    const r = await health.GET();
+    expect(r.status).toBe(200); // it answers: the deploy recipes go on
   });
 
   it("TBA: not set, accepted (with its season), refused, or out of reach", async () => {

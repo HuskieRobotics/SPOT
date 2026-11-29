@@ -15,6 +15,8 @@ import { ensureCollections } from "./collections";
 interface Connection {
   client: MongoClient;
   db: Promise<Db>;
+  /** What setting up the collections warned about: a validator it could not update. */
+  warnings: string[];
 }
 
 const store = globalThis as typeof globalThis & { __spotMongo?: Connection };
@@ -37,11 +39,17 @@ export function getDb(): Promise<Db> {
     } catch (error) {
       throw new DatabaseUnavailable("unreachable", messageOf(error));
     }
+    const warnings: string[] = [];
     const db = client
       .connect()
       .then(async (connected) => {
         const db = connected.db();
-        await ensureCollections(db); // fails when the user may not create collections
+        // Fails when the user may not create collections; warns when it may not update a
+        // validator, which the settings page shows.
+        await ensureCollections(db, (warning) => {
+          warnings.push(warning);
+          console.warn(warning);
+        });
         return db;
       })
       .catch((error: unknown) => {
@@ -52,11 +60,19 @@ export function getDb(): Promise<Db> {
       if (store.__spotMongo?.client === client) delete store.__spotMongo;
       void client.close().catch(() => undefined);
     });
-    store.__spotMongo = { client, db };
+    store.__spotMongo = { client, db, warnings };
   }
   return store.__spotMongo.db;
 }
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * What setting up the collections warned about since SPOT connected: a validator it could not
+ * update, because the database user lacks the dbAdmin role. For the settings page (#414).
+ */
+export function databaseWarnings(): string[] {
+  return [...(store.__spotMongo?.warnings ?? [])];
 }

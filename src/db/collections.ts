@@ -28,7 +28,11 @@ export const INDEXES: Record<DocumentKind, IndexDescription[]> = {
     },
   ],
   event: [{ name: "code", key: { tenantId: 1, code: 1 }, unique: true }],
-  scouter: [{ name: "roster", key: { tenantId: 1, displayName: 1 } }],
+  scouter: [
+    { name: "roster", key: { tenantId: 1, displayName: 1 } },
+    // An ID merged into another scouter is looked up by alias (SEC-6a, #414).
+    { name: "aliases", key: { tenantId: 1, aliases: 1 } },
+  ],
   settings: [],
   schedule: [],
   "scouter-session": [{ name: "event", key: { tenantId: 1, eventId: 1 } }],

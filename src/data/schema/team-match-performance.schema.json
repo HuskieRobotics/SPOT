@@ -96,6 +96,29 @@
         }
       }
     },
+    "correctedFrom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["level", "matchNumber", "team", "at"],
+      "description": "What the record said before an admin corrected its match or team, and when they last did (#414, DV-21). Absent on a record never corrected; matchKey keeps what the device sent.",
+      "properties": {
+        "level": {
+          "enum": ["qual", "playoff"]
+        },
+        "matchNumber": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "team": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,4}[A-Z]?$"
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "notes": {
       "type": ["string", "null"]
     },
@@ -121,7 +144,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "ts", "phase", "segment", "segmentKind", "segmentIndex"],
-      "description": "A button press. No per-action _id (BL-31). The period lives in the placement fields, not in the id (docs/spec/20 §2.1).",
+      "description": "A button press. No per-action _id (BL-31). The period lives in the placement fields, not in the id (docs/spec/20 \u00a72.1).",
       "properties": {
         "id": {
           "type": "string",

@@ -133,6 +133,8 @@ wizard (ST-1 to ST-9, ST-14):
   - whether the database answers, and the name SPOT keeps its data under, with a warning for
     `test`, which MongoDB uses when the connection string names no database; when it doesn't
     answer, the driver's error and what to fix (the table in `deploy/aws/README.md`);
+  - a warning when SPOT could not update a collection's validator because the database user
+    lacks the dbAdmin role (#414), with what to do;
   - whether TBA accepts the key;
   - what `config:check` finds in the active season and each kept one (TR-10), with the pipeline
     run on generated matches, checked again only when a file changes;

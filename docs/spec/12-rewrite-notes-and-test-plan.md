@@ -257,8 +257,9 @@ Rationale in [ADR 0004](../adr/0004-authentication-and-privacy.md).
   roster (#357), for a name misspelled at **I'm not on the list**. Only the `scouters` record
   changes: performances hold the student ID, so no scouting data is rewritten, and devices show
   the new name the next time they read the roster. The admin merge of two scouter records is
-  built with the edit page in Phase 4, where admins already correct data. Until then a scouter
-  added twice under two student IDs stays two records; nothing is lost.
+  built with the edit page (#414, document 07): the second ID becomes an alias of the first, and
+  records keep the ID they were scouted under and show the first's name. A merged ID still signs
+  in, as the scouter kept, and adding it again does not undo the merge.
 - **SEC-7a** **[decided 2026-11-24, #356]** Sign-in (`/sign-in`, the screen the scouting client
   shows first): the join code once per device, then the scouter's name from the roster,
   searchable, or **I'm not on the list**, which takes a student ID and a full name. The roster is
