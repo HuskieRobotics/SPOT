@@ -19,7 +19,8 @@ A rewrite is free to choose different technologies but MUST preserve the behavio
 
 - **AR-1** The server listens on `process.env.PORT || 8080`.
 - **AR-2** If `config/config.json` does **not** exist, the server mounts only the setup wizard
-  at `/` and logs "config.json not detected! First time setup flow enabled".
+  at `/` and logs "config.json not detected! First time setup flow enabled". **v6: replaced** by
+  ST-1's notice on every page (document 10, #413); secrets come from the environment.
 - **AR-3** If it exists:
   1. Legacy check: if `EVENT_NUMBER` is numeric (v4 config), it is deleted from the config
      and the file rewritten.

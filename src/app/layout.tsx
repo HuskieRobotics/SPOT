@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Cairo } from "next/font/google";
+import { ServerNotice } from "@/components/server-notice";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="bg-background text-foreground min-h-dvh antialiased">{children}</body>
+      <body className="bg-background text-foreground min-h-dvh antialiased">
+        <ServerNotice />
+        {children}
+      </body>
     </html>
   );
 }

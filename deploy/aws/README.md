@@ -238,6 +238,7 @@ releases are kept.
 | SPOT's log as it happens | `pm2 logs spot` (Ctrl+C to stop watching)  |
 | The last 200 lines       | `pm2 logs spot --lines 200 --nostream`     |
 | The health check         | `curl -s http://127.0.0.1:3000/api/health` |
+| All of it, in a browser  | `https://spot.example.org/admin/settings`  |
 | Which release is running | `cat /srv/spot/current/RELEASE`            |
 | nginx's errors           | `sudo tail -n 50 /var/log/nginx/error.log` |
 
@@ -245,8 +246,8 @@ The log files themselves are in `~/.pm2/logs/`. pm2-logrotate rotates them at 10
 
 ## When the database does not answer
 
-The health check, `update.sh` and `npm run deploy:check` all show the database's error. What it
-means:
+The settings page (`/admin/settings`), the health check, `update.sh` and `npm run deploy:check`
+all show the database's error and what to fix. What it means:
 
 | The error says                           | What to fix                                                                                                                   |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |

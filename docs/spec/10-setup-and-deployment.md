@@ -108,6 +108,46 @@ may require manual steps. **[A-15]** Restart-to-apply is acceptable but hot relo
 **[A-32]** The maintainer asks for a recommendation on a more secure yet easy first-run
 workflow; see document 12, "Resolved decisions", R-32.
 
+**v6: first run and the settings page (#413, decided 2026-11-29).** R-32 replaces the setup
+wizard (ST-1 to ST-9, ST-14):
+
+- **Secrets stay in the environment**, on every cloud: `MONGODB_URI`, `SPOT_ADMIN_PASSWORD` and
+  `TBA_API_KEY`. Each recipe sets them (`/srv/spot/shared/spot.env` on EC2, the service's
+  variables on Cloud Run), and a student's computer uses `.env.local`. No page accepts one (S-2,
+  S-3). The database's address cannot live in the database, and Cloud Run keeps no file a page
+  could write, so `MONGODB_URI` and the admin password are environment-only by necessity. The
+  maintainer decided that the TBA key, which R-32 allowed the page to save in MongoDB, stays
+  there too: a team on Cloud Run types it into the same form as the other two, and one place for
+  every secret is simpler. Entering it on the page could be added later without changing the
+  rest. For a team with little deployment experience, the Cloud Run recipe (#415) should ask for
+  the three values and set them, as ST-14's visit to `/setup` used to.
+- **ST-1 (v6).** With no `MONGODB_URI`, or a database that does not answer, every route that
+  needs the database answers 503 with `error` `database-not-set` or `database-unreachable` and a
+  message in plain words, never a 500 (`src/lib/refusal.ts`). Every page shows a notice saying
+  which, linking to the settings page (`src/components/server-notice.tsx`, from `/api/health`).
+  It asks again every 15 s, and goes when the database answers. With no connection it says
+  nothing: the offline pages say so themselves.
+- **The settings page**, `/admin/settings`, replaces ST-2 to ST-7 and ST-9. It changes nothing;
+  it shows:
+  - whether each secret is set, never its value (SEC-4); an error that quotes one has it removed;
+  - whether the database answers, and the name SPOT keeps its data under, with a warning for
+    `test`, which MongoDB uses when the connection string names no database; when it doesn't
+    answer, the driver's error and what to fix (the table in `deploy/aws/README.md`);
+  - whether TBA accepts the key;
+  - what `config:check` finds in the active season and each kept one (TR-10), with the pipeline
+    run on generated matches, checked again only when a file changes;
+  - the version and build.
+
+  The event, its join code, the start rules and the field's orientation stay on the admin page
+  (#357, #371) and apply at once (DV-13). A secret takes effect when SPOT restarts.
+
+- **ST-8 (v6).** The same checks, on the settings page rather than before saving: the database
+  is pinged within 3 s, and TBA's `/status`, which any valid key may read, replaces
+  `/team/frc3061`.
+
+Tests: `tests/unit/settings.test.ts` (ST-1, ST-8) and `tests/e2e/settings.spec.ts` (the setup
+journey of T-7).
+
 **v6: the EC2 recipe (#412, decided 2026-11-27).** `deploy/aws/README.md` takes a student from
 an empty AWS account to SPOT on HTTPS. It replaces ST-12 for EC2; ST-13 and ST-14 are the Cloud
 Run recipe (#415).
@@ -138,6 +178,7 @@ Run recipe (#415).
   - `X-Forwarded-Proto` on every request, for the admin cookie's `Secure` flag (SEC-4a). No
     location sets a header of its own, which in nginx would drop the server's.
 - **`GET /api/health`** says whether SPOT and its database answer, and which build is running.
+  When the database doesn't answer, it says what to fix (`hint`, #413).
 - **`npm run deploy:check -- <address>`** checks a server through its real proxy. A test stream,
   `/api/scouter/stream/check`, goes through the same proxy location as the scouters' streams. The
   check fails, saying what to fix, when:

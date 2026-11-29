@@ -29,6 +29,9 @@ export default function AdminPage() {
           <Link href="/admin/scanner" className="text-primary underline-offset-4 hover:underline">
             QR scanner
           </Link>
+          <Link href="/admin/settings" className="text-primary underline-offset-4 hover:underline">
+            Settings
+          </Link>
           <SignOutButton />
         </nav>
       </header>
