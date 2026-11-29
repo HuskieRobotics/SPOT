@@ -15,7 +15,7 @@ import { checkJoinCode, type JoinCodeCheck } from "@/auth/join-code";
 import { getDb } from "@/db/client";
 import { Refusal, refusalResponse } from "@/lib/refusal";
 import { getEvent } from "@/db/events";
-import { addScouter, getScouter, namesOf } from "@/db/scouters";
+import { addScouter, findScouter, namesOf } from "@/db/scouters";
 import { effectiveMatches, getSchedule, updateSchedule } from "@/db/schedules";
 import {
   assignmentCollection,
@@ -212,7 +212,8 @@ export class Runtime {
       if (!check.ok) throw new Refusal(403, "join-code", check.message);
       // SEC-6: a session belongs to a scouter on the roster. "I'm not on the list" sends a name,
       // which adds them (SEC-7); an ID already on the roster keeps its name.
-      let scouter = await getScouter(this.db, scouterId, this.tenantId);
+      // An ID merged into another record finds that one (SEC-6a): the device keeps its ID.
+      let scouter = await findScouter(this.db, scouterId, this.tenantId);
       if (!scouter && name)
         scouter = (await addScouter(this.db, { id: scouterId, name, tenantId: this.tenantId }))
           .scouter;

@@ -8,6 +8,7 @@ import { assertValidDocument, COLLECTIONS } from "@/data/validate";
 import {
   DEFAULT_TENANT,
   PRIVATE_PERFORMANCE_FIELDS,
+  type Correction,
   type DeletedPerformance,
   type MatchLevel,
   type ObjectIdHex,
@@ -16,6 +17,7 @@ import {
   type TenantId,
 } from "@/data/types";
 import type { TeamKey } from "@/data/team";
+import { Refusal } from "@/lib/refusal";
 
 const HIDE_PRIVATE = Object.fromEntries(PRIVATE_PERFORMANCE_FIELDS.map((f) => [f, 0]));
 
@@ -128,6 +130,38 @@ export async function robotPerformances(
   tenantId: TenantId = DEFAULT_TENANT,
 ): Promise<TeamMatchPerformance[]> {
   return performanceCollection(db).find({ tenantId, eventId, level, matchNumber, team }).toArray();
+}
+
+/** What a correction cannot be saved without: the collection's validator knowing `correctedFrom`. */
+export const SCHEMA_OUT_OF_DATE =
+  "The database does not accept corrected records yet: its schema is out of date, because SPOT's database user may not update it. Give the user the dbAdmin role (Atlas, Database Access), then restart SPOT.";
+
+/**
+ * Move a record to another match or team (#414): an admin's correction. `correctedFrom` is what
+ * it said as it arrived (DV-21), or null when it is moved back there.
+ */
+export async function moveRecord(
+  db: Db,
+  id: ObjectIdHex,
+  change: Pick<TeamMatchPerformance, "level" | "matchNumber" | "team" | "superseded"> & {
+    correctedFrom: Correction | null;
+  },
+  tenantId: TenantId = DEFAULT_TENANT,
+) {
+  const { correctedFrom, ...moved } = change;
+  try {
+    await performanceCollection(db).updateOne(
+      { _id: id, tenantId },
+      correctedFrom
+        ? { $set: { ...moved, correctedFrom } }
+        : { $set: moved, $unset: { correctedFrom: "" } },
+    );
+  } catch (error) {
+    // 121: the validator refused it. An older one, which a user without dbAdmin cannot update.
+    if ((error as { code?: number }).code === 121)
+      throw new Refusal(503, "schema-out-of-date", SCHEMA_OUT_OF_DATE);
+    throw error;
+  }
 }
 
 /** Mark a record superseded or current, or flag it (DV-7, BL-208). */

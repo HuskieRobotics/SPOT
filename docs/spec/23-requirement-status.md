@@ -324,8 +324,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 **Gaps, each moved on purpose:**
 
-- **SEC-6's aliases and merge** are Phase 4, with the edit page (SEC-6a). Until then a scouter
-  added twice under two student IDs stays two records.
+- **SEC-6's aliases and merge** are Phase 4, with the edit page (SEC-6a). Built in #414.
 - **SEC-1:** the read path already drops private fields (SEC-8, `db`); the public dataset route
   is Phase 3.
 - **SEC-5's other admin actions** (flag, edit, delete, the scanner's undo) are Phase 4; demo
@@ -418,7 +417,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-8a          | Done     | `schedule`                                                                                                 |
 | AD-9           | Replaced | Not carried over: a deployment restarts the process (document 10)                                          |
 | AD-10 to AD-15 | Done     | `edit-page` (#410); the browser test `tests/e2e/edit-page.spec.ts`                                         |
-| AD-16          | Later    | Unscouted robots (#414)                                                                                    |
+| AD-16          | Done     | `edit-page` (#414); the browser test `tests/e2e/edit-page.spec.ts`                                         |
 | AD-17          | Replaced | by AN-8: what the QR scanner has not sent shows in its device's analysis (#411)                            |
 | AD-18 to AD-21 | Done     | `scanner` (#411); the browser test `tests/e2e/scanner.spec.ts`                                             |
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
@@ -467,8 +466,8 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | SEC-4, SEC-4a         | Done   | `admin-auth`; the browser test `tests/e2e/admin-sign-in.spec.ts`                                                                                                                                                                                                           |
 | SEC-5                 | Done   | `admin-auth`, for Phase 2's actions (events, the schedule, the registry, settings, the roster); `edit-page` for flagging, deleting and promoting a record (#410); `scanner` for scanned records and the scanner's undo (#411). Correcting a record is #414, demo mode #374 |
 | SEC-5a                | Done   | `admin-auth`                                                                                                                                                                                                                                                               |
-| SEC-6                 | Done   | `db`, `sign-in`. Aliases and the merge are Phase 4 (SEC-6a)                                                                                                                                                                                                                |
-| SEC-6a                | Done   | `admin-page`: correcting a name                                                                                                                                                                                                                                            |
+| SEC-6                 | Done   | `db`, `sign-in`; aliases and the merge in `edit-page` (#414)                                                                                                                                                                                                               |
+| SEC-6a                | Done   | `admin-page`: correcting a name; `edit-page`: merging two scouters (#414)                                                                                                                                                                                                  |
 | SEC-7, SEC-7a         | Done   | `sign-in`                                                                                                                                                                                                                                                                  |
 | SEC-8, SEC-8a         | Done   | `db`, `sign-in`                                                                                                                                                                                                                                                            |
 | SEC-9                 | Done   | `admin-auth`, `submission`                                                                                                                                                                                                                                                 |
@@ -617,6 +616,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | CS-17           | Done   | `analysis-data`, `config-load`: the analysis files with their findings, and each event read with its season's (#383) |
 | DV-19           | Done   | `analysis-data`, `data-schema`                                                                                       |
 | DV-20           | Done   | `edit-page`, `data-schema` (#410)                                                                                    |
+| DV-21           | Done   | `edit-page`, `data-schema` (#414)                                                                                    |
 | BL-208, A-12    | Done   | As AN-18a                                                                                                            |
 | BL-232, A-11    | Done   | As AN-26a                                                                                                            |
 | BL-299, A-6     | Done   | As AN-23 and AN-24                                                                                                   |

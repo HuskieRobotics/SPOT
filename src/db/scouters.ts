@@ -24,6 +24,17 @@ export async function getScouter(db: Db, id: string, tenantId: TenantId = DEFAUL
   return scouterCollection(db).findOne({ _id: id, tenantId });
 }
 
+/**
+ * The scouter a student ID names: their own record, or the one it was merged into (SEC-6a,
+ * #414). A device that signed in before a merge keeps sending the old ID; it still finds them.
+ */
+export async function findScouter(db: Db, id: string, tenantId: TenantId = DEFAULT_TENANT) {
+  return (
+    (await getScouter(db, id, tenantId)) ??
+    (await scouterCollection(db).findOne({ tenantId, aliases: id }))
+  );
+}
+
 /** The roster, by name. */
 export async function listScouters(db: Db, tenantId: TenantId = DEFAULT_TENANT) {
   return scouterCollection(db)
@@ -62,6 +73,13 @@ export async function addScouter(
     createdAt: input.now ?? Date.now(),
   };
   assertValidDocument("scouter", scouter);
+  // An ID merged into another record stays that scouter (SEC-6a): adding it again would undo
+  // the merge.
+  const merged = await scouterCollection(db).findOne({ tenantId, aliases: input.id });
+  if (merged) {
+    const same = merged.displayName.toLowerCase() === scouter.displayName.toLowerCase();
+    return { status: same ? "exists" : "conflict", scouter: merged };
+  }
   try {
     await scouterCollection(db).insertOne({ ...scouter });
     return { status: "created", scouter };
@@ -102,7 +120,11 @@ export async function renameScouter(
   );
 }
 
-/** Names by student ID, for the admin page's scouter cards (SEC-8: admins only). */
+/**
+ * Names by student ID, for the admin page's scouter cards and the edit page (SEC-8: admins only).
+ * An ID merged into another record has that record's name (SEC-6, #414): names are resolved when
+ * read, so no record is rewritten.
+ */
 export async function namesOf(
   db: Db,
   ids: string[],
@@ -110,7 +132,59 @@ export async function namesOf(
 ): Promise<Map<string, string>> {
   if (ids.length === 0) return new Map();
   const found = await scouterCollection(db)
-    .find({ tenantId, _id: { $in: ids } }, { projection: { displayName: 1 } })
+    .find(
+      { tenantId, $or: [{ _id: { $in: ids } }, { aliases: { $in: ids } }] },
+      { projection: { displayName: 1, aliases: 1 } },
+    )
     .toArray();
-  return new Map(found.map((s) => [s._id, s.displayName]));
+  const names = new Map<string, string>();
+  for (const s of found) for (const alias of s.aliases) names.set(alias, s.displayName);
+  for (const s of found) names.set(s._id, s.displayName); // an ID's own record comes first
+  return new Map(ids.flatMap((id) => (names.has(id) ? [[id, names.get(id)!] as const] : [])));
+}
+
+/** Every scouter, for merging (SEC-6a): records rebuilt from v5 data too, by name. */
+export async function allScouters(db: Db, tenantId: TenantId = DEFAULT_TENANT) {
+  const scouters = await listScouters(db, tenantId);
+  return scouters.map((s) => ({
+    id: s._id,
+    name: s.displayName,
+    legacy: s.legacy,
+    aliases: s.aliases,
+  }));
+}
+
+export type MergeResult =
+  | { status: "merged"; scouter: Scouter }
+  /** No scouter with that ID; it may be an alias already. */
+  | { status: "missing"; id: string }
+  | { status: "same" }
+  /** A scouter with a student ID would disappear from the roster into a v5 record. */
+  | { status: "keep-legacy" };
+
+/**
+ * Merge a scouter added twice under two IDs (SEC-6, SEC-6a, #414): `mergeId` and its aliases
+ * become aliases of `keepId`, and its record goes. Records keep the ID they were scouted under,
+ * and are named through the alias, so no record is rewritten. Not undone here.
+ */
+export async function mergeScouters(
+  db: Db,
+  keepId: string,
+  mergeId: string,
+  tenantId: TenantId = DEFAULT_TENANT,
+): Promise<MergeResult> {
+  if (keepId === mergeId) return { status: "same" };
+  const [keep, merge] = await Promise.all([
+    getScouter(db, keepId, tenantId),
+    getScouter(db, mergeId, tenantId),
+  ]);
+  if (!keep) return { status: "missing", id: keepId };
+  if (!merge) return { status: "missing", id: mergeId };
+  if (keep.legacy && !merge.legacy) return { status: "keep-legacy" };
+  const aliases = [...new Set([...keep.aliases, merge._id, ...merge.aliases])];
+  const scouter: Scouter = { ...keep, aliases };
+  assertValidDocument("scouter", scouter);
+  await scouterCollection(db).updateOne({ _id: keepId, tenantId }, { $set: { aliases } });
+  await scouterCollection(db).deleteOne({ _id: mergeId, tenantId });
+  return { status: "merged", scouter };
 }

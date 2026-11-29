@@ -249,7 +249,9 @@ document 05. Tests: `tests/unit/submission.test.ts` (T-5, T-6a) and the RT-35 ca
   settled: the latest `submittedAt` wins, except that a scouter released from the robot loses to
   whoever held it at the end. Only current records are weighed, so an admin's promotion of a
   superseded record on the edit page (#410) stands until a record submitted after it arrives.
-  When an admin deletes the record that counts, the same rules pick one of those left. The history comes from the
+  When an admin deletes the record that counts, the same rules pick one of those left. When an
+  admin moves a record to another robot (#414), it competes there as if it had just arrived, and
+  the robot it left is settled as after a delete. The history comes from the
   registry for the active event, which the database may not have caught up with.
 - **RT-34** Coverage is `partial` when the device ended the match early, or when the scouter took
   the robot after the match started.

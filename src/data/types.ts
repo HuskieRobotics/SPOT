@@ -99,11 +99,25 @@ export interface TeamMatchPerformance {
   /** Another record won for this robot and match (RT-35); kept, not deleted. */
   superseded: boolean;
   flag: Flag;
+  /**
+   * What the record said before an admin corrected its match or team (#414, DV-21), and when they
+   * last did. Absent on a record never corrected; `matchKey` keeps what the device sent.
+   */
+  correctedFrom?: Correction;
   /** Free-text scouter comment (BL-35). */
   notes: string | null;
   /** Qualitative tags chosen at match end (BL-193). */
   tags: string[];
   actions: Action[];
+}
+
+/** A record's match and team as it arrived, before an admin's correction (DV-21). */
+export interface Correction {
+  level: MatchLevel;
+  matchNumber: number;
+  team: TeamKey;
+  /** When an admin last corrected the record, epoch ms. */
+  at: number;
 }
 
 /**

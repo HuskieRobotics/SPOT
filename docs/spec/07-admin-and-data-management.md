@@ -135,8 +135,31 @@ project, run after the others, because it drives the registry every test shares)
   pick one of the robot's others (RT-14a, RT-35).
 - **RT-35's promotion** **Use this record** on a superseded record makes it the one analysis uses,
   and supersedes the one that was. It stands until a record submitted after it arrives.
-- **AD-16, SEC-6a** Unscouted robots, merging scouters, and correcting a record's team or match are
-  #414. **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
+- **AD-16 (#414)** **Not scouted** lists each robot the event's schedule puts in a match with no
+  record for it, latest match first, under the match and team filters (a scouter typed matches
+  none). It covers every match up to the furthest one reached, the current match or the last
+  match with a record, whichever is later; later matches have not been played. A match with no
+  record at all is listed too; v5 listed only matches that had some record, from TBA's
+  qualifications only.
+- **Correcting a record's match or team (#414, decided 2026-11-29).** For a scouter who watched
+  another robot, or typed the wrong match offline: **Correct match or team** moves the record to
+  a match and team at the same event, chosen from the schedule, so a record never lands on a
+  robot that was not in that match. The record keeps what it said as it arrived (`correctedFrom`,
+  DV-21), which the page shows; `matchKey` keeps what the device sent. Both robots' records are
+  settled again: at the new robot the record competes as if it had just arrived (RT-14a, RT-35),
+  and at the old one, if it was the record that counted, the rules pick again, as after a delete.
+  Moved back where it arrived, it is as it was. A copy sent again is still a duplicate (DV-18).
+  A database whose user may not update the collection's validator refuses the move; the page
+  says to give the user the dbAdmin role (the settings page warns of it too, #413).
+- **Merging scouters (SEC-6, SEC-6a, #414).** **Merge scouters** takes two scouters, any two on
+  the roster or rebuilt from v5, and makes the second's ID, and its own aliases, aliases of the
+  first; the second's record goes. Records keep the ID they were scouted under and show the
+  first's name, as names are resolved when read (`namesOf`). The merged ID leaves the sign-in
+  list; a phone that signed in under it before the merge still signs in, as the scouter kept,
+  and adding that ID again finds the scouter kept rather than undoing the merge. A v5 record is
+  never kept over a scouter with a student ID, who would leave the sign-in list. The page asks
+  first, and cannot undo a merge.
+- **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
 
 Tests: `tests/unit/edit-page.test.ts`, `tests/e2e/edit-page.spec.ts`.
 

@@ -19,7 +19,10 @@ says otherwise.
 - Access to the team's AWS account, with permission to launch EC2 instances.
 - A name for the server, such as `spot.example.org`, and access to that domain's DNS. Phones need
   HTTPS to install SPOT and to use the camera, and HTTPS needs a name.
-- A MongoDB Atlas cluster, and its connection string for a database user that can read and write.
+- A MongoDB Atlas cluster, and its connection string for a database user that can read and write,
+  with the dbAdmin role on SPOT's database too (or Atlas's built-in Atlas admin role). A new
+  version of SPOT may update its collections' rules, which needs dbAdmin; the settings page says
+  when it couldn't.
   The string ends with the database's name: `...mongodb.net/spot?retryWrites=true&w=majority`.
 - A TBA read API key (thebluealliance.com, Account), and an admin password you choose.
 

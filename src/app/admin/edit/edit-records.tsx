@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * An event's records (#410; AD-10 to AD-15): filters, and each record with its flag, its actions,
- * and the admin's edits. Every edit is confirmed by the server and then the list is read again,
- * because deleting or promoting one record changes which of its robot's others counts.
+ * An event's records (#410, #414; AD-10 to AD-16, SEC-6a): filters, each record with its flag, its
+ * actions and the admin's edits, the robots nobody scouted, and merging a scouter added twice.
+ * Every edit is confirmed by the server and then the list is read again, because deleting,
+ * promoting or moving one record changes which of its robot's others counts.
  */
 import { useCallback, useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,10 +12,13 @@ import type { Action, SpotEvent } from "@/data/types";
 import {
   actionCounts,
   filterRows,
+  filterUnscouted,
   NO_FILTERS,
   SOURCE_LABELS,
   type EditFilters,
   type EditRow,
+  type MatchChoice,
+  type UnscoutedRow,
 } from "@/edit/records";
 import { cn } from "@/lib/utils";
 import { adminFetch } from "../admin-api";
@@ -23,6 +27,15 @@ import { field, panel } from "../styles";
 interface Listing {
   event: { _id: string; code: string };
   rows: EditRow[];
+  unscouted: UnscoutedRow[];
+  matches: MatchChoice[];
+}
+
+/** Where a corrected record goes (#414). */
+interface Target {
+  level: MatchChoice["level"];
+  matchNumber: number;
+  team: string;
 }
 
 type Message = { text: string; error: boolean } | null;
@@ -83,7 +96,11 @@ export function EditRecords() {
     setBusy(true);
     setMessage(null);
     const reply = await request();
-    if (reply.ok) setMessage({ text: `${done} ${named(row)}.`, error: false });
+    if (reply.ok)
+      setMessage({
+        text: done.includes("{}") ? done.replace("{}", named(row)) : `${done} ${named(row)}.`,
+        error: false,
+      });
     else setMessage({ text: reply.message, error: true });
     if (listing) await load(listing.event._id);
     setBusy(false);
@@ -98,6 +115,8 @@ export function EditRecords() {
       edit(row, () => adminFetch(path(row), { action: "unflag" }), "Cleared the flag on"),
     promote: (row: EditRow) =>
       edit(row, () => adminFetch(path(row), { action: "promote" }), "Analysis now uses"),
+    correct: (row: EditRow, to: Target, name: string) =>
+      edit(row, () => adminFetch(path(row), { action: "correct", ...to }), `Moved {} to ${name}.`),
     remove: (row: EditRow) => {
       const ok = window.confirm(
         `Delete ${named(row)}, scouted by ${scouterOf(row)}? Analysis stops using it at once.`,
@@ -108,6 +127,7 @@ export function EditRecords() {
   };
 
   const rows = listing ? filterRows(listing.rows, filters) : [];
+  const unscouted = listing ? filterUnscouted(listing.unscouted, filters) : [];
 
   return (
     <>
@@ -162,11 +182,63 @@ export function EditRecords() {
         </p>
       )}
 
+      {listing && (
+        <section aria-labelledby={`${id}-unscouted`} className={panel}>
+          <h2 id={`${id}-unscouted`} className="text-xl font-semibold">
+            Not scouted
+          </h2>
+          {listing.unscouted.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              {listing.matches.length === 0
+                ? "This event has no schedule, so SPOT can't tell which robots were missed."
+                : listing.rows.length === 0
+                  ? "No match has a record yet. Missed robots show here once one does."
+                  : "Every robot in every match played so far has a record."}
+            </p>
+          ) : (
+            <>
+              <p className="text-muted-foreground text-sm">
+                Robots the schedule puts in a match with no record for them, latest match first, up
+                to the current match or the last one with a record.
+              </p>
+              {unscouted.length === 0 ? (
+                <p className="text-sm">None matches the filters.</p>
+              ) : (
+                <ul aria-label="Robots not scouted" className="flex flex-col gap-1">
+                  {unscouted.map((u) => (
+                    <li
+                      key={`${u.level}:${u.matchNumber}:${u.team}`}
+                      className={cn(
+                        "border-l-4 pl-2",
+                        u.alliance === "red" ? "border-l-alliance-red" : "border-l-alliance-blue",
+                      )}
+                    >
+                      {u.match} · {u.team}{" "}
+                      <span className="text-muted-foreground text-sm">
+                        {u.alliance === "red" ? "Red" : "Blue"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
       <ul aria-label="Records" className="flex flex-col gap-3">
         {rows.map((row) => (
-          <RecordItem key={row.id} row={row} busy={busy} actions={actions} />
+          <RecordItem
+            key={row.id}
+            row={row}
+            busy={busy}
+            actions={actions}
+            matches={listing?.matches ?? []}
+          />
         ))}
       </ul>
+
+      <MergeScouters onMerged={() => listing && load(listing.event._id)} />
     </>
   );
 }
@@ -175,6 +247,7 @@ interface RecordActions {
   flag: (row: EditRow, reason: string) => Promise<boolean>;
   unflag: (row: EditRow) => Promise<boolean>;
   promote: (row: EditRow) => Promise<boolean>;
+  correct: (row: EditRow, to: Target, name: string) => Promise<boolean>;
   remove: (row: EditRow) => Promise<boolean>;
 }
 
@@ -182,15 +255,19 @@ function RecordItem({
   row,
   busy,
   actions,
+  matches,
 }: {
   row: EditRow;
   busy: boolean;
   actions: RecordActions;
+  matches: MatchChoice[];
 }) {
-  const [flagging, setFlagging] = useState(false);
+  const [editing, setEditing] = useState<"flag" | "correct" | null>(null);
   const [reason, setReason] = useState("");
   const id = useId();
   const notes = [
+    row.correctedFrom &&
+      `Corrected by an admin: scouted as ${row.correctedFrom.match}, team ${row.correctedFrom.team}`,
     row.source !== "app" && SOURCE_LABELS[row.source],
     row.coverage === "partial" && "Covers part of the match",
     row.superseded && "Replaced by another record for this robot: analysis does not use it",
@@ -228,12 +305,22 @@ function RecordItem({
         </p>
       )}
 
-      {flagging ? (
+      {editing === "correct" ? (
+        <CorrectForm
+          row={row}
+          matches={matches}
+          busy={busy}
+          onCancel={() => setEditing(null)}
+          onMove={(to, name) =>
+            void actions.correct(row, to, name).then((ok) => ok && setEditing(null))
+          }
+        />
+      ) : editing === "flag" ? (
         <form
           className="flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            void actions.flag(row, reason).then((ok) => ok && setFlagging(false));
+            void actions.flag(row, reason).then((ok) => ok && setEditing(null));
           }}
         >
           <div className="flex flex-col gap-1 text-sm">
@@ -253,7 +340,7 @@ function RecordItem({
             <Button type="submit" size="sm" disabled={busy}>
               Flag for review
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={() => setFlagging(false)}>
+            <Button type="button" size="sm" variant="outline" onClick={() => setEditing(null)}>
               Cancel
             </Button>
           </div>
@@ -265,7 +352,7 @@ function RecordItem({
               Clear flag
             </Button>
           ) : (
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => setFlagging(true)}>
+            <Button size="sm" variant="outline" disabled={busy} onClick={() => setEditing("flag")}>
               Flag
             </Button>
           )}
@@ -277,6 +364,16 @@ function RecordItem({
               onClick={() => actions.promote(row)}
             >
               Use this record
+            </Button>
+          )}
+          {matches.length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => setEditing("correct")}
+            >
+              Correct match or team
             </Button>
           )}
           <Button
@@ -292,6 +389,206 @@ function RecordItem({
 
       <Actions row={row} />
     </li>
+  );
+}
+
+const matchKeyOf = (m: { level: string; number: number }) => `${m.level}:${m.number}`;
+
+/**
+ * #414: move a record to the match and team its scouter really watched. Only the schedule's
+ * matches, and only the robots in the chosen one, can be picked.
+ */
+function CorrectForm({
+  row,
+  matches,
+  busy,
+  onCancel,
+  onMove,
+}: {
+  row: EditRow;
+  matches: MatchChoice[];
+  busy: boolean;
+  onCancel: () => void;
+  onMove: (to: Target, name: string) => void;
+}) {
+  const id = useId();
+  const [matchKey, setMatchKey] = useState(
+    matchKeyOf({ level: row.level, number: row.matchNumber }),
+  );
+  const match = matches.find((m) => matchKeyOf(m) === matchKey) ?? matches[0];
+  const robots = [
+    ...match.red.map((team) => ({ team, alliance: "Red" })),
+    ...match.blue.map((team) => ({ team, alliance: "Blue" })),
+  ];
+  const [team, setTeam] = useState<string>(row.team);
+  const chosen = robots.some((r) => r.team === team) ? team : (robots[0]?.team ?? "");
+  const same = match.level === row.level && match.number === row.matchNumber && chosen === row.team;
+  return (
+    <form
+      className="flex flex-col gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onMove(
+          { level: match.level, matchNumber: match.number, team: chosen },
+          `${match.match}, team ${chosen}`,
+        );
+      }}
+    >
+      <p className="text-sm">
+        Move this record to the robot its scouter really watched. Both robots&apos; records are
+        sorted again, and the record keeps what it said before.
+      </p>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-match`}>Match</label>
+          <select
+            id={`${id}-match`}
+            className={field}
+            value={matchKeyOf(match)}
+            onChange={(e) => setMatchKey(e.target.value)}
+          >
+            {matches.map((m) => (
+              <option key={matchKeyOf(m)} value={matchKeyOf(m)}>
+                {m.match}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${id}-team`}>Team</label>
+          <select
+            id={`${id}-team`}
+            className={field}
+            value={chosen}
+            onChange={(e) => setTeam(e.target.value)}
+          >
+            {robots.map((r) => (
+              <option key={r.team} value={r.team}>
+                {r.team} ({r.alliance})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={busy || same || chosen === ""}>
+          Move record
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+interface ScouterChoice {
+  id: string;
+  name: string;
+  legacy: boolean;
+  aliases: string[];
+}
+
+const choiceLabel = (s: ScouterChoice) => `${s.name} (${s.id})${s.legacy ? " · from v5" : ""}`;
+
+/**
+ * SEC-6, SEC-6a (#414): merge a scouter added twice under two IDs. The second ID becomes an alias
+ * of the first, so its records show the first's name; no record is rewritten.
+ */
+function MergeScouters({ onMerged }: { onMerged: () => unknown }) {
+  const id = useId();
+  const [scouters, setScouters] = useState<ScouterChoice[] | null>(null);
+  const [keep, setKeep] = useState("");
+  const [merge, setMerge] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+
+  const read = useCallback(
+    () =>
+      adminFetch<{ scouters: ScouterChoice[] }>("/api/admin/scouters?all=1").then((reply) => {
+        if (reply.ok) setScouters(reply.value.scouters);
+        else setMessage({ text: reply.message, error: true });
+      }),
+    [],
+  );
+  useEffect(() => {
+    void read();
+  }, [read]);
+
+  const byId = (x: string) => scouters?.find((s) => s.id === x);
+  const run = async () => {
+    const kept = byId(keep);
+    const gone = byId(merge);
+    if (!kept || !gone) return;
+    const ok = window.confirm(
+      `Merge ${choiceLabel(gone)} into ${choiceLabel(kept)}? Records scouted as ${gone.id} will show ${kept.name}, and ${gone.id} leaves the roster. This page can't undo it.`,
+    );
+    if (!ok) return;
+    setBusy(true);
+    const reply = await adminFetch("/api/admin/scouters", { action: "merge", keep, merge });
+    setBusy(false);
+    if (!reply.ok) {
+      setMessage({ text: reply.message, error: true });
+      return;
+    }
+    setMessage({ text: `Merged ${choiceLabel(gone)} into ${kept.name}.`, error: false });
+    setMerge("");
+    await read();
+    await onMerged();
+  };
+
+  // min-w-0 and w-full: an option as long as a v5 name and its ID must not widen the page.
+  const select = (key: string, label: string, value: string, set: (v: string) => void) => (
+    <div className="flex min-w-0 flex-col gap-1 text-sm">
+      <label htmlFor={`${id}-${key}`}>{label}</label>
+      <select
+        id={`${id}-${key}`}
+        className={cn(field, "w-full min-w-0")}
+        value={value}
+        onChange={(e) => set(e.target.value)}
+      >
+        <option value="">Choose a scouter</option>
+        {(scouters ?? []).map((s) => (
+          <option key={s.id} value={s.id}>
+            {choiceLabel(s)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  return (
+    <section aria-labelledby={`${id}-heading`} className={panel}>
+      <h2 id={`${id}-heading`} className="text-xl font-semibold">
+        Merge scouters
+      </h2>
+      <p className="text-muted-foreground text-sm">
+        For someone added twice, under two student IDs, or a v5 name and their student ID. The
+        second becomes another ID of the first: their records keep the ID they were scouted under
+        and show the first&apos;s name. To fix a misspelled name, use the roster on the admin page.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {select("keep", "Keep", keep, setKeep)}
+        {select("merge", "Merge into it", merge, setMerge)}
+      </div>
+      <div>
+        <Button
+          variant="outline"
+          disabled={busy || !keep || !merge || keep === merge}
+          onClick={() => void run()}
+        >
+          Merge
+        </Button>
+      </div>
+      {/* Not role="status": the page's own status line is the one status (AD-14's messages). */}
+      <p
+        aria-live="polite"
+        data-testid="merge-message"
+        className={cn("min-h-5 text-sm", message?.error && "text-destructive")}
+      >
+        {message?.text}
+      </p>
+    </section>
   );
 }
 

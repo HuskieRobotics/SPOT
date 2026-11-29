@@ -11,7 +11,7 @@ import { version } from "../../package.json";
 import { checkConfiguration } from "@/config/check";
 import { CONFIG_FILES } from "@/config/check/report";
 import { listSeasons, readSeason, versionOf } from "@/config/load";
-import { getDb } from "@/db/client";
+import { databaseWarnings, getDb } from "@/db/client";
 import { DatabaseUnavailable } from "@/lib/refusal";
 import {
   SECRET_NAMES,
@@ -27,6 +27,10 @@ export * from "@/lib/server-status";
 
 /** The environment, or a stand-in for one. */
 type Env = Readonly<Record<string, string | undefined>>;
+
+/** What to do when SPOT could not update a collection's validator. */
+export const SCHEMA_HINT =
+  "In Atlas, Database Access, give SPOT's database user the dbAdmin role on its database (or the built-in Atlas admin role), then restart SPOT. Until then, what the new schema allows is refused, such as correcting a record's match or team.";
 
 /** How long the database may take to answer a check. */
 export const DATABASE_CHECK_MS = 3_000;
@@ -94,6 +98,16 @@ export async function checkDatabase(timeoutMs: number = DATABASE_CHECK_MS): Prom
         name,
         detail: `The database answers, but SPOT keeps its data in the one named "test": MONGODB_URI names no database.`,
         hint: 'Add the database\'s name after mongodb.net/ in MONGODB_URI, as in ...mongodb.net/spot?retryWrites=true. Data already saved stays in "test".',
+      };
+    const warnings = databaseWarnings();
+    if (warnings.length > 0)
+      return {
+        state: "warning",
+        name,
+        detail: redact(
+          `The database answers, but SPOT could not bring its schema up to date: ${warnings.join(" ")}`,
+        ),
+        hint: SCHEMA_HINT,
       };
     return { state: "ok", name, detail: `The database answers. SPOT keeps its data in "${name}".` };
   } catch (error) {
