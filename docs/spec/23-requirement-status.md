@@ -501,7 +501,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                    |
 | W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                        |
 | ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Run against the staging server with #417, and Cloud Run with #415 |
-| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412). The Cloud Run recipe is #415                                                                                                                                             |
+| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                  |
 | ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                     |
 | ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                 |
 
@@ -651,5 +651,6 @@ Rows are added as each issue lands; the phase's audit (#418) checks them.
 | ST-1               | Done     | v6: a 503 in plain words from every route, and a notice on every page (#413); `settings`; the browser test `tests/e2e/settings.spec.ts` |
 | ST-2 to ST-7, ST-9 | Replaced | by the settings page (#413, R-32): secrets in the environment, the event's settings on the admin page, nothing saved there              |
 | ST-8               | Done     | `settings`: the database and TBA checks, on the settings page (#413)                                                                    |
-| ST-14              | Replaced | by the Cloud Run recipe (#415), which sets the secrets                                                                                  |
+| ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415)                                                 |
+| ST-14              | Replaced | by the Cloud Run recipe (#415), whose script asks for the secrets and sets them                                                         |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |

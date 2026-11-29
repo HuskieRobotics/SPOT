@@ -71,7 +71,7 @@ export function databaseHint(detail: string): string {
   if (/not authorized|not allowed to do action/i.test(detail))
     return "The database user may not write. Give it the readWrite role (Atlas, Database Access).";
   if (/did not answer within|Server selection timed out|ETIMEDOUT|ECONNREFUSED/i.test(detail))
-    return "Nothing answered at MONGODB_URI's address. For Atlas: add this server's IP address in Network Access (an EC2 instance's elastic IP); the change takes a minute or two.";
+    return "Nothing answered at MONGODB_URI's address. For Atlas: in Network Access, add this server's IP address (an EC2 instance's elastic IP), or 0.0.0.0/0 for Cloud Run, which has no fixed address; the change takes a minute or two.";
   if (/scheme|URI|unescaped|parse/i.test(detail))
     return "MONGODB_URI is not a connection string the driver can read. Copy it from Atlas again, and percent-encode the password's special characters.";
   return "Check MONGODB_URI against the string Atlas shows, and Atlas's Network Access.";
