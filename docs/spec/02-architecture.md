@@ -173,7 +173,13 @@ categorized precache list. The notes below describe the current implementation.
   All controls need accessible names (document 16, BL-7).
 - **NF-10** **[A-47]** Keep the SPOT name and logo; fonts and color palette may change.
 - **NF-11** **[A-26]** Scale target: about 6 concurrent scouters plus 1–2 admins, ~450 TMPs per
-  event, ~6 events per database, a new database each season.
+  event, ~6 events per database, a new database each season. **v6 (decided 2026-11-29, #416):**
+  one database keeps every season. Past seasons stay readable on the live server, each event with
+  its own year's configuration (CS-17), and the roster, its corrected names and its merges carry
+  over (SEC-6a). v5 gave each season a database so the schema could change without migrating old
+  data; in v6 a new game changes the configuration, not the stored schema, and v6's own data model
+  changes only by adding (document 21 §6). A season is about 10 MB (one event's records are about
+  1.7 MB), so a free Atlas cluster holds many.
 - **NF-12** **[decided 2026-09-17]** v6 targets **Node 24** and nothing older. School
   computers have Node 24 installed and nothing else, and students have to be able to develop on
   them, so the floor is set by the classroom rather than by the server. Enforced by

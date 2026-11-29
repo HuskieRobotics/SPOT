@@ -222,7 +222,17 @@ runs on documents it is given.
   the application's validator, which every write passes first, tells an integer from a fraction.
   A keyword MongoDB lacks is an error at startup, so a schema edit cannot weaken the database's
   check unnoticed (`mongo-schema.ts`). Updating a validator needs the database user's `dbAdmin`
-  role; without it the server warns and keeps the old validator.
+  role; without it the server warns and keeps the old validator, and the settings page says so
+  (#414).
+- **Changing the data model (decided 2026-11-29, #416).** One database keeps every season (NF-11),
+  so a stored document may be years old. The data model therefore changes only by adding: a new
+  optional field (`correctedFrom`, DV-21) or a new collection (`deletedPerformances`, DV-20), never
+  a renamed or removed field, a new required one, or a narrower type. Every document already
+  stored stays valid under the new validator, so nothing has to be migrated. A change that cannot
+  be made by adding ships, in the same pull request, with a migration over every document it
+  touches, run as the server starts or as a script, and tested on the oracle's 2025 and 2026 data
+  migrated into one database (`tests/e2e/server.ts` holds both). A new game is not such a change:
+  it changes the configuration, and each event is read with its own year's (CS-17).
 - **Indexes** lead with `tenantId` (DV-8). A performance's `nonce` is unique among the current
   (not superseded) records of an event, because the migration keeps v5's duplicates as
   superseded copies (§3); code that de-duplicates looks a nonce up across all records.
@@ -239,6 +249,5 @@ runs on documents it is given.
 - **Public reads for analysis** (#382, `src/public-data/`): the events by code, an event's current
   performances without scouter ids, and its TBA data (DV-19). Anyone may read them (SEC-1).
 
-Still to build: **a driver-backed runner** for the migration, which phase 4 runs against the
-real dump (document 17 §3). The transform and the report are the parts worth testing, and they
-exist now.
+- **The migration's runner** (#416, §3): `npm run migrate` reads a season's v5 database and
+  writes v6's, insert only, so it can run again.

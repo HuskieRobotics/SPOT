@@ -58,7 +58,8 @@
   is isolated by `eventNumber`; the analysis page can browse any event via the dropdown; the
   scouting client always writes to the configured event.
 - The recommended season workflow (README): create a new database per season; use a new event
-  code per event (and labels such as `official`, `practice`, `debugging`).
+  code per event (and labels such as `official`, `practice`, `debugging`). **v6:** one database
+  keeps every season (NF-11, decided 2026-11-29); event codes and labels are as before.
 
 ## Migration from SPOT v4
 
