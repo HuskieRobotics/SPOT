@@ -92,10 +92,20 @@ nano /srv/spot/shared/spot.env
 Write these three lines with your values (the names are in `.env.example`), then save:
 
 ```sh
-MONGODB_URI=mongodb+srv://user:password@cluster.mongodb.net/spot?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://scout:PASSWORD@cluster0.ab1cd.mongodb.net/spot?retryWrites=true&w=majority
 SPOT_ADMIN_PASSWORD=a long password the scouting admins will type
 TBA_API_KEY=the key from thebluealliance.com
 ```
+
+Copy `MONGODB_URI` from Atlas, never from the line above: the cluster's **Connect**, then
+**Drivers**. Atlas's string has your cluster's own address (`cluster0.ab1cd.mongodb.net` above is
+made up). Change two things in it:
+
+- Put the database user's name and password (Atlas, **Database Access**) where the string has
+  placeholders for them. A password of letters and digits only is simplest: characters such as
+  `@ : / ? # %` must be percent-encoded in the string.
+- Add `spot` after the `/` that follows `mongodb.net`, as above. Atlas's string has nothing
+  there, and SPOT would then keep its data in a database named `test`.
 
 ```sh
 chmod 600 /srv/spot/shared/spot.env
@@ -213,6 +223,25 @@ releases are kept.
 | nginx's errors           | `sudo tail -n 50 /var/log/nginx/error.log` |
 
 The log files themselves are in `~/.pm2/logs/`. pm2-logrotate rotates them at 10 MB and keeps 30.
+
+## When the database does not answer
+
+The health check, `update.sh` and `npm run deploy:check` all show the database's error. What it
+means:
+
+| The error says                           | What to fix                                                                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `querySrv ENOTFOUND`                     | The cluster's address in `MONGODB_URI` doesn't exist. Copy the string from Atlas again (step 4).                              |
+| `The database did not answer within 3 s` | Atlas doesn't let the server in. In Atlas, **Network Access**, add the elastic IP (step 1); the change takes a minute or two. |
+| `bad auth` or `authentication failed`    | The user name or password in `MONGODB_URI` is wrong, or the password needs percent-encoding (step 4).                         |
+| `MONGODB_URI is not set`                 | `spot.env` has no `MONGODB_URI` line (step 4).                                                                                |
+
+After changing `spot.env`, restart SPOT, which reads it as it starts, and ask again:
+
+```sh
+pm2 restart spot
+curl -s http://127.0.0.1:3000/api/health
+```
 
 ## Stopping and starting
 
