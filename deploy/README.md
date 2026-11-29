@@ -22,3 +22,40 @@ A process manager must give SPOT time to stop: on SIGINT or SIGTERM, with
 `NEXT_MANUAL_SIG_HANDLE=true` in its environment, SPOT closes the scouters' streams and saves the
 registry within 8 s (`src/server/shutdown.ts`). Without that setting, Next waits for the streams,
 which never end on their own.
+
+## Moving from v5 (the cutover, #416)
+
+v6 needs a database of its own. v5 and v6 have collections with the same names, so never point v6
+at v5's database (the migration refuses to). v5 kept a database per season; v6 keeps them all in
+one, with the events' codes telling them apart.
+
+For each season to keep (2025 and 2026), from a computer with a copy of the repository:
+
+1. Put both addresses in the terminal's environment, typed where they don't show, as
+   `deploy/aws/README.md` step 7 does for the admin password:
+
+   ```sh
+   read -rs V5_MONGODB_URI && export V5_MONGODB_URI   # that season's v5 database
+   read -rs MONGODB_URI && export MONGODB_URI         # v6's database
+   ```
+
+2. A dry run, with that season's configuration: `config/seasons/2025/match-scouting.json` for
+   2025, `config/match-scouting.json` for 2026.
+
+   ```sh
+   npm run migrate -- --from-database --config config/seasons/2025/match-scouting.json
+   ```
+
+   It writes nothing. Check its report: no invalid documents, no unknown action ids, the scouter
+   spellings it merged, and "every v5 record is accounted for". `--out <dir>` keeps the report
+   as `report.json`.
+
+3. The same command with `--write`. Then run it again: it should write nothing more ("wrote 0").
+
+4. In v6: the analysis page shows the season's events. On the edit page, merge each scouter
+   rebuilt from v5 into their student ID once they have one (SEC-6a).
+
+Then switch: choose v6's active event on its admin page, and give the scouters v6's address and
+join code. v5 can keep running until the season is checked. A record scouted in v5 after the
+migration comes over when the migration runs again; nothing already there is written twice, and
+nothing an admin deleted in v6 comes back.

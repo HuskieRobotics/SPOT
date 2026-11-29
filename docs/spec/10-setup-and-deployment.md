@@ -70,6 +70,11 @@
   integer `eventNumber`s to the ObjectIds of the matching event codes using an aggregation
   update. Not wired to any route.
 
+**v6 (#416):** ST-10 and ST-11 are replaced by the v5 → v6 migration, `npm run migrate`
+(document 21 §3). It reads a season's v5 database, or a `mongoexport` of it, and writes v6's
+collections, insert only, so it can run again; a dry run writes nothing. v4-era data is out of
+scope (DM-7g). The cutover is in `deploy/README.md`.
+
 ## Running locally
 
 - `npm i`, `npm start` (nodemon `src/app.js`), open `http://localhost:8080/`.

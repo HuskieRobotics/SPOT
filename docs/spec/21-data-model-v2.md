@@ -94,18 +94,37 @@ and for `countActions` compatibility.
 ## 3. The migration
 
 Scope is the **2025 and 2026 seasons only** (DM-7g). The transforms are pure functions over
-documents, and the CLI reads and writes `mongoexport` JSON rather than connecting to MongoDB,
-so a migration can be produced and inspected before anything is imported:
+documents (`src/migrate/v5-to-v6.ts`), so a migration can be produced and inspected before
+anything is written. Run it once per season, with that season's configuration (v5 kept a database
+per season):
 
 ```sh
-npm run migrate -- --performances <dump>.teamMatchPerformances.json \
-                   --events <dump>.events.json \
-                   --config config/match-scouting.json \
-                   --out <dir>
+npm run migrate -- --config config/match-scouting.json --from-database          # a dry run
+npm run migrate -- --config config/match-scouting.json --from-database --write  # writes
 ```
 
-It writes the three collections plus `report.json`, validates every document it writes, and
-exits non-zero if any document fails. Run it once per season with that season's configuration.
+It reads v5's database at `V5_MONGODB_URI`, or a `mongoexport` of it (`--performances <file>
+--events <file>`), validates every document, and prints the report. `--out <dir>` also writes
+the documents and `report.json` as files. With `MONGODB_URI` set it compares with v6's database
+and says what it would write; only `--write` writes (#416, `src/migrate/write.ts`). The addresses
+come from the environment, never the command line. A document that fails validation stops it
+before anything is written.
+
+**Writing is insert only, so it can run again** (#416), to finish after a failure, to check it,
+or to bring over records scouted in v5 since:
+
+- a document already there, by `_id`, is left as it is, so nothing is doubled, and a record an
+  admin corrected or flagged since keeps its changes;
+- a record an admin deleted (DV-20) is not brought back, and a v5 scouter merged into a student
+  ID (SEC-6a) is not made again;
+- an event v6 already has under the same code but another id is left out, with its records, and
+  the report names it;
+- it refuses when `V5_MONGODB_URI` and `MONGODB_URI` name the same database: v5's collections
+  `events` and `teamMatchPerformances` have v6's names;
+- the report counts each v5 record as written, already there, deleted, or left out with its
+  event, and says whether every one is accounted for (exit 1 if not).
+
+The cutover steps are in `deploy/README.md`. Tests: `tests/unit/migrate-db.test.ts`.
 
 What it does beyond renaming fields:
 
