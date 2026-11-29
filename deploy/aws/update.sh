@@ -76,7 +76,7 @@ if wait_for "$build"; then
   say "SPOT is running $commit (build $build)"
   case "$(health)" in
   *'"database":"ok"'*) ;;
-  *) echo "But its database does not answer: $(health). Check MONGODB_URI and Atlas's network access." >&2 ;;
+  *) echo "But its database does not answer: $(health). deploy/aws/README.md, \"When the database does not answer\", says what to fix." >&2 ;;
   esac
 else
   echo "The new release did not answer its health check within 2 minutes." >&2

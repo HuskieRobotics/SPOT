@@ -124,7 +124,8 @@ async function cookie(
     return {
       name,
       ok: null,
-      detail: "skipped: set SPOT_ADMIN_PASSWORD in the environment to check it",
+      detail:
+        "skipped: set SPOT_ADMIN_PASSWORD in the environment to check it (deploy/aws/README.md, step 7, shows how)",
     };
   if (base.protocol !== "https:")
     return { name, ok: null, detail: "skipped: the address is not HTTPS" };
