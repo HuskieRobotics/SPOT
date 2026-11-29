@@ -214,6 +214,12 @@ scouters' assignments, and their phones reconnect within seconds. Then the new r
 the new release doesn't answer within two minutes, the script goes back to the previous one by
 itself, and prints the logs.
 
+The script fetches the branch itself, so there is no `git pull` to run first. It leaves
+`/srv/spot/repo` at the commit it deployed, on no branch: `git status` there says
+`HEAD detached at` that commit. That is how it should be, and `git pull` there fails with "You
+are not currently on a branch". Leave `/srv/spot/repo` to the script; to see what is running, type
+`cat /srv/spot/current/RELEASE`.
+
 At an event, update between matches. Phones keep scouting through the restart. Matches finished
 during it are sent when their phone reconnects.
 
