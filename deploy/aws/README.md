@@ -119,8 +119,14 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
 ```
 
-`nginx -t` must say the configuration is OK. certbot renews the certificate by itself before it
-expires, and reloads nginx when it does.
+`sudo nginx -t` must print `syntax is ok` and `test is successful`. Always run it with `sudo`: the
+certificate is readable only by root, so without `sudo` it fails with `Permission denied` on
+`fullchain.pem`, however good the configuration is.
+
+Until step 6 starts SPOT, the site answers **502 Bad Gateway**: nginx is running, with nothing
+behind it yet.
+
+certbot renews the certificate by itself before it expires, and reloads nginx when it does.
 
 [`nginx/spot.conf`](nginx/spot.conf) explains each setting. The ones SPOT depends on:
 
