@@ -31,7 +31,6 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { MongoClient } from "mongodb";
 import type { MatchScoutingConfig } from "../src/config/types";
 import { assertValid } from "../src/config/validate";
 import { validateDocument, type DocumentKind } from "../src/data/validate";
@@ -43,7 +42,7 @@ import {
   type V5Performance,
 } from "../src/migrate/v5-to-v6";
 import { readV5Database, writeMigration, type WriteReport } from "../src/migrate/write";
-import { databaseHint, redact } from "../src/server/status";
+import { connect, fail, place, placeOf } from "./database";
 
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -60,45 +59,6 @@ const USAGE = `usage: npm run migrate -- --config <match-scouting.json>
          [--out <dir>] [--write] [--tenant <id>] [--now <epoch ms>]
   --from-database  reads v5's database at V5_MONGODB_URI
   --write          writes into v6's database at MONGODB_URI (without it, a dry run)`;
-
-function fail(message: string, code = 2): never {
-  console.error(message);
-  process.exit(code);
-}
-
-/** Where a client points, without its credentials: hosts and database. */
-function place(client: MongoClient): string {
-  const { srvHost, hosts, dbName } = client.options;
-  const where = srvHost ?? hosts.map((h) => h.toString()).join(",");
-  return `${where}/${dbName}`;
-}
-
-/** Where an address points, or null if the driver can't read it (`connect` then says so). */
-function placeOf(uri: string): string | null {
-  try {
-    return place(new MongoClient(uri));
-  } catch {
-    return null;
-  }
-}
-
-/** A client connected to `uri`, or a line on what to fix, as the settings page says it. */
-async function connect(uri: string, name: "V5_MONGODB_URI" | "MONGODB_URI") {
-  const whose = name === "MONGODB_URI" ? "v6's" : "v5's";
-  let client: MongoClient | undefined;
-  try {
-    client = new MongoClient(uri);
-    return await client.connect();
-  } catch (error) {
-    const detail = redact(error instanceof Error ? error.message : String(error), {
-      MONGODB_URI: uri,
-    });
-    fail(
-      `Could not reach ${whose} database${client ? ` ${place(client)}` : ""} (${name}): ` +
-        `${detail}\n${databaseHint(detail).replaceAll("MONGODB_URI", name)}`,
-    );
-  }
-}
 
 function printWrite(r: WriteReport) {
   const verb = r.dryRun ? "would write" : "wrote";

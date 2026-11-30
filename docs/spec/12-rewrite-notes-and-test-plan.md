@@ -181,6 +181,17 @@ active into inactive stop within 10 s after the switch. Two rules follow:
   **v6 (#432, decided 2026-11-29):** the map ignores a tap beside the picture and keeps waiting
   (SC-32), and the heatmap leaves out a position on the picture's edge, which covers the
   migrated records (document 09, HeatmapScatterPlot).
+- **F-31** v5's field map placed the picture in a box `100vh` tall, but worked out the picture's
+  top margin from `window.innerHeight` (`position.js`). On a phone whose browser toolbar shows,
+  `100vh` is taller than `innerHeight`, so every tap on that device read too far down the
+  picture, and taps past the bottom were clamped to 100 (F-30). This is the likely cause of real
+  data from one scouter at `2026joh_official`: none of their 104 taps in 18 records is above
+  y = 53, half are at 94 or more (everyone's median is 53; the field's bottom wall is at about
+  91), and their x values are normal, as are their taps at `2026mnwi_official`. Their spots sat
+  off the field on the heatmaps: below it, or above it where the fold turns the far third round.
+  **v6:** a tap is measured against the drawn picture's own rectangle (`tapOnMap`, SC-32), so no
+  toolbar shifts it. **#434 (decided 2026-11-29):** those positions are removed (AD-26); only the
+  heatmap read them.
 
 ## Security concerns (all resolved 2026-09-17; see ADR 0004 and 0005)
 
