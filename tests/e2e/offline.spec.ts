@@ -180,7 +180,7 @@ test("T-8, OF-1, OF-6, SC-10, SC-41: loaded online once, SPOT opens, signs in, s
   await expect(page.getByRole("heading", { name: "Sign in to scout" })).toBeVisible();
 });
 
-test("SC-5: SPOT is installable, and offers to install once per device", async ({
+test("SC-5, NF-7: SPOT is installable, and offers to install once per device", async ({
   page,
   request,
 }) => {

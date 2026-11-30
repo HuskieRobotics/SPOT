@@ -26,8 +26,8 @@ assigned robots, scout and submit, online or with a QR code offline, and an admi
 matches; the dashboard shows every module on an event's data, online or offline; and an admin
 scans QR codes, flags and deletes records, and deploys SPOT to EC2 from the recipe. That is
 gate W: v6 can be tested beside v5 at Week 0. Phase 4 (operations: the edit page, the QR
-scanner, settings, deployment, migration and demo mode) is nearly done: the Cloud Run recipe
-waits for a run on Google Cloud, and the exit criterion for a public demo instance. Live status
+scanner, settings, deployment, migration and demo mode) is built and audited, and the Cloud Run recipe
+has run on Google Cloud; it closes once a public demo instance is up. Live status
 is in `docs/spec/17-rewrite-plan-and-next-steps.md` §5, and work is tracked by the "v6 Phase N"
 milestones on GitHub. The app skeleton, test tooling, and CI verify every pull request
 automatically (`docs/spec/02-architecture.md`, NF-8).

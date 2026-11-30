@@ -38,7 +38,7 @@ const store = globalThis as typeof globalThis & {
 
 // --------------------------------------------------------------------- the recipe's files
 
-describe("ADR 0002, AR-21: pm2's settings", () => {
+describe("ADR 0002, AR-21, AR-24: pm2's settings", () => {
   const { apps } = createRequire(import.meta.url)(aws("ecosystem.config.cjs")) as {
     apps: Record<string, unknown>[];
   };
@@ -186,7 +186,7 @@ esac`,
 
 const URI = "mongodb+srv://scout:long-password@cluster0.ab1cd.mongodb.net/spot?retryWrites=true";
 
-describe("#415, ADR 0002, AR-21: the Cloud Run script", () => {
+describe("#415, ADR 0002, AR-21, AR-24: the Cloud Run script", () => {
   it("asks for the secrets, keeps them in Secret Manager, and deploys one instance from source", () => {
     const cloud = fakeCloud();
     const r = cloud.run([

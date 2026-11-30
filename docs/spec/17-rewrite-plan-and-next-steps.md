@@ -289,8 +289,9 @@ scouted an event in parallel with v5 without losing data.
 ## 5. Status and next steps
 
 Last updated 2026-11-30. **Phases 0 to 3 are complete, and so are gates K, W-1, W-2 and W-3.**
-Phase 4 is built but for the Cloud Run recipe (#415), which waits for a run on Google Cloud. Its
-exit criterion waits only for the public demo instance (#417), and then comes the audit (#418).
+Phase 4 is built and audited (#418), and the Cloud Run recipe has run on Google Cloud (#415). It
+closes once the maintainer puts up a public demo instance (#417), the last part of its exit
+criterion.
 Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
@@ -411,6 +412,12 @@ before the page had loaded the events and configuration it reads codes with (doc
 AD-19). And when phones signed in to a new event at the same moment, each saving its schedule
 from TBA, a save could fail with a duplicate key, because MongoDB does not retry SPOT's upserts
 (document 21 §6).
+
+**Phase 4's audit** (2026-11-30, #418): every requirement Phase 4 owns is built and tested, or
+replaced, or open with its issue, and document 23 records it. One stays open, for the
+maintainer: the public demo instance (#417). Phase 4 closes when it is up. The run of the Cloud
+Run recipe (#415, ST-13 and ST-14), open when the audit began, passed all four checks of
+`npm run deploy:check` on 2026-11-30.
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.

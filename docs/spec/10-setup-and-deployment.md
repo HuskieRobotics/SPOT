@@ -253,3 +253,7 @@ run in Cloud Shell, passed all four checks through Cloud Run's front end (ADR 00
    fetched by clients on load).
 3. On devices, reload the scouting/analysis pages; service worker caches refresh in the
    background (cache-first), so a second reload may be needed.
+
+**v6:** the season's files ship with each release (CS-17), so a change is committed and
+deployed: `deploy/aws/update.sh` on EC2 builds the release and restarts SPOT (#412). Devices take
+the new files on their next online load (OF-8).

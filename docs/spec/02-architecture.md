@@ -31,7 +31,9 @@ A rewrite is free to choose different technologies but MUST preserve the behavio
      `/admin`, `/qrscanner`, `/edit`, `/setup`, `/schedule`.
 - **AR-4** Configuration is read with `require()` at load time; changes require a process
   restart. The setup wizard and admin "Restart Server" call `process.exit()` and rely on the
-  process manager (nodemon, pm2, Cloud Run) to restart it.
+  process manager (nodemon, pm2, Cloud Run) to restart it. **v6:** the event's settings, on the
+  admin page, apply at once (DV-13). A secret takes effect when SPOT restarts, which a deployment
+  does and no page can (AD-9). The season's files ship with each release (CS-17, document 10).
 - **AR-5** The server makes HTTP calls to itself (`axios.defaults.baseURL = http://localhost:PORT`)
   for: manual schedule (`/schedule/api/matches`, `/schedule/api/tempTeams`), and the CSV export
   (`/analysis/api/dataset`, `/analysis/api/manual`, `/config/analysis-pipeline.json`,
@@ -92,11 +94,15 @@ categorized precache list. The notes below describe the current implementation.
   for everything else cache-first, then network, and the network response is written back
   to the cache only if the URL is in the pre-cache list.
 - **AR-13** The setup page unregisters all service workers on load (so config edits are not
-  masked by stale caches).
+  masked by stale caches). **v6: gone** with the setup page (R-32, #413). Devices take new
+  configuration on their next online load, and the scouting menu's **Reset app data** is the
+  way out OF-8 asks for.
 - **AR-14** Scouting TMPs are stored in IndexedDB (`development2` database, object store of the
   same name, key `matchId`) until a successful sync clears the store.
 - **AR-15** QR-scanned TMPs that fail to POST are cached in `localStorage.teamMatchPerformances`
-  (array of JSON strings) and re-synced when the scanner page loads online.
+  (array of JSON strings) and re-synced when the scanner page loads online. **v6 (#411):** the
+  scanner keeps every record it scans in the device's IndexedDB and sends what waits when the
+  connection returns (OF-4, document 18).
 - **AR-16** A scouter who never connects is in **offline mode**: the form shows match and
   robot number fields; submission goes straight to a QR code.
 
@@ -133,14 +139,19 @@ categorized precache list. The notes below describe the current implementation.
 
 - **AR-21** Single server process holds in-memory state (scouter registry, current match,
   manual schedule, TBA caches). Horizontal scaling is not supported; the Cloud Run script sets
-  `--max-instances 1` and `--session-affinity`.
+  `--max-instances 1` and `--session-affinity`. **v6:** still one process, which owns the
+  registry: pm2 runs one in fork mode on EC2 (#412, document 10), and the Cloud Run recipe keeps
+  one instance (#415).
 - **AR-22** Config directory must be writable and persistent (setup writes `config.json`;
-  Cloud Run mounts a GCS bucket at `/app/config`).
+  Cloud Run mounts a GCS bucket at `/app/config`). **v6: replaced.** The server writes no files:
+  come from the environment, the event's settings are in MongoDB (DV-13, ADR 0003), and the
+  season's files ship with each release (CS-17).
 - **AR-23** `config.json` and `config.bak.json` are git-ignored.
 - **AR-24** (rewrite constraint) The rewrite targets AWS EC2 and Google Cloud and must be
   cloud-neutral; see documents 10 and 15. **[A-48]** Team 3061 runs bare Node behind nginx on
   EC2 with MongoDB Atlas; Docker is acceptable. **[A-43]** Google Cloud must stay easy for other
-  teams; AWS may involve manual steps.
+  teams; AWS may involve manual steps. **v6:** the EC2 recipe is `deploy/aws` (#412), and the Cloud
+  Run recipe is `deploy/gcp` (#415); each has run on its cloud (#417, #415).
 - **AR-25** **[A-4]** Preferred stack mirrors the maintainer's software-engineering course:
   Next.js, Tailwind, MongoDB.
 

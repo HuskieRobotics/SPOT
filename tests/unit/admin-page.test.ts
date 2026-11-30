@@ -118,7 +118,7 @@ describe("SEC-5a: the admin page's routes", () => {
   });
 });
 
-describe("DV-12a, DV-12b: the active event", () => {
+describe("DV-12, DV-12a, DV-12b: the active event", () => {
   it("shows the active event with its join code", async () => {
     const { status, json } = await settings();
     expect(status).toBe(200);

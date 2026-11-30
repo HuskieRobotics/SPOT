@@ -52,7 +52,7 @@ async function scouter(browser: Browser, scouterId: string, name: string): Promi
 
 const log = (page: Page) => page.evaluate(() => (window as unknown as { log: string[] }).log ?? []);
 
-test("two admins run a match: choose it, see scouters assigned, release a robot, flip the field, correct a name", async ({
+test("RT-14b, NF-5, AD-4a: two admins run a match: choose it, see scouters assigned, release a robot, flip the field, correct a name", async ({
   browser,
 }) => {
   const first = await signedInAdmin(browser);

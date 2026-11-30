@@ -442,14 +442,14 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 ### Document 21: what the server keeps
 
-| Id                     | Status | Where                                                     |
-| ---------------------- | ------ | --------------------------------------------------------- |
-| DV-13, DV-14           | Done   | `db`                                                      |
-| DV-15                  | Done   | `db`, `registry`, `transport`                             |
-| DV-16                  | Done   | `registry`                                                |
-| DV-17                  | Done   | `schedule`                                                |
-| DV-18                  | Done   | `submission`                                              |
-| §6, the database layer | Done   | `db` (T-5). Its driver-backed migration runner is Phase 4 |
+| Id                     | Status | Where                                                                                    |
+| ---------------------- | ------ | ---------------------------------------------------------------------------------------- |
+| DV-13, DV-14           | Done   | `db`                                                                                     |
+| DV-15                  | Done   | `db`, `registry`, `transport`                                                            |
+| DV-16                  | Done   | `registry`                                                                               |
+| DV-17                  | Done   | `schedule`                                                                               |
+| DV-18                  | Done   | `submission`                                                                             |
+| §6, the database layer | Done   | `db` (T-5), with `replaceOrInsert` (#417); the migration's runner in `migrate-db` (#416) |
 
 ### Document 03: the QR code
 
@@ -461,52 +461,52 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 ### Document 12: security, tests and defects
 
-| Id                    | Status | Where                                                                                                                                                                                                                                                                      |
-| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SEC-1                 | Done   | `analysis-data`: anyone may read the events, the dataset, TBA's data and the schedule, without scouter ids or join codes (Phase 3)                                                                                                                                         |
-| SEC-2                 | Done   | `submission`, `transport`, `sign-in`                                                                                                                                                                                                                                       |
-| SEC-3, SEC-3a, SEC-3b | Done   | `admin-auth`, `db`, `submission`, `sign-in`                                                                                                                                                                                                                                |
-| SEC-4, SEC-4a         | Done   | `admin-auth`; the browser test `tests/e2e/admin-sign-in.spec.ts`                                                                                                                                                                                                           |
-| SEC-5                 | Done   | `admin-auth`, for Phase 2's actions (events, the schedule, the registry, settings, the roster); `edit-page` for flagging, deleting and promoting a record (#410); `scanner` for scanned records and the scanner's undo (#411). Correcting a record is #414, demo mode #374 |
-| SEC-5a                | Done   | `admin-auth`                                                                                                                                                                                                                                                               |
-| SEC-6                 | Done   | `db`, `sign-in`; aliases and the merge in `edit-page` (#414)                                                                                                                                                                                                               |
-| SEC-6a                | Done   | `admin-page`: correcting a name; `edit-page`: merging two scouters (#414)                                                                                                                                                                                                  |
-| SEC-7, SEC-7a         | Done   | `sign-in`                                                                                                                                                                                                                                                                  |
-| SEC-8, SEC-8a         | Done   | `db`, `sign-in`                                                                                                                                                                                                                                                            |
-| SEC-9                 | Done   | `admin-auth`, `submission`                                                                                                                                                                                                                                                 |
-| SEC-10                | Done   | By design: nothing to build (ADR 0004)                                                                                                                                                                                                                                     |
-| T-5                   | Done   | `db`, `admin-auth`, `sign-in`, `schedule`, `submission`: every route under `src/app/api/` is called by a unit test, against the in-memory MongoDB                                                                                                                          |
-| T-6                   | Done   | `registry`, `transport`                                                                                                                                                                                                                                                    |
-| T-6a                  | Done   | `registry`, `submission`, `transport`; the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                     |
-| T-7                   | Done   | For Phase 2's journeys, the analysis journey (`tests/e2e/analysis.spec.ts`, #383, #387; `tests/e2e/modules.spec.ts`, #392), and in `tests/e2e/` the edit (`edit-page.spec.ts`, #410), scanner (`scanner.spec.ts`, #411) and setup (`settings.spec.ts`, #413) journeys      |
-| T-8                   | Done   | `offline`, for the scouting client, the analysis page (#390) and the QR scanner (#411)                                                                                                                                                                                     |
-| T-10                  | Done   | `executables`; for the built-in executables, as SC-24                                                                                                                                                                                                                      |
-| Q-2                   | Done   | As SC-23 and SC-24 (v6)                                                                                                                                                                                                                                                    |
-| F-1                   | Done   | `scouting-session`                                                                                                                                                                                                                                                         |
-| F-5                   | Done   | `qr`: a 12-character nonce, about 62 bits (DV-18)                                                                                                                                                                                                                          |
-| F-8 to F-10           | Done   | Gone with v5's socket handlers: demo mode is #374, nothing is pruned (RT-29), and every device action has a route (ADR 0001)                                                                                                                                               |
-| F-12                  | Done   | `schedule`                                                                                                                                                                                                                                                                 |
-| F-13                  | Done   | Google sign-in is dropped                                                                                                                                                                                                                                                  |
-| F-16                  | Done   | As OF-6                                                                                                                                                                                                                                                                    |
-| F-17, F-23            | Done   | `scouting-client`                                                                                                                                                                                                                                                          |
-| F-20 to F-22          | Done   | `registry`                                                                                                                                                                                                                                                                 |
+| Id                    | Status | Where                                                                                                                                                                                                                                                                                                                            |
+| --------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SEC-1                 | Done   | `analysis-data`: anyone may read the events, the dataset, TBA's data and the schedule, without scouter ids or join codes (Phase 3)                                                                                                                                                                                               |
+| SEC-2                 | Done   | `submission`, `transport`, `sign-in`                                                                                                                                                                                                                                                                                             |
+| SEC-3, SEC-3a, SEC-3b | Done   | `admin-auth`, `db`, `submission`, `sign-in`                                                                                                                                                                                                                                                                                      |
+| SEC-4, SEC-4a         | Done   | `admin-auth`; the browser test `tests/e2e/admin-sign-in.spec.ts`                                                                                                                                                                                                                                                                 |
+| SEC-5                 | Done   | `admin-auth`, for Phase 2's actions (events, the schedule, the registry, settings, the roster); `edit-page` for flagging, deleting and promoting a record (#410); `scanner` for scanned records and the scanner's undo (#411). `edit-page` for correcting a record (#414); `demo` for a demo's refusals (#374)                   |
+| SEC-5a                | Done   | `admin-auth`                                                                                                                                                                                                                                                                                                                     |
+| SEC-6                 | Done   | `db`, `sign-in`; aliases and the merge in `edit-page` (#414)                                                                                                                                                                                                                                                                     |
+| SEC-6a                | Done   | `admin-page`: correcting a name; `edit-page`: merging two scouters (#414)                                                                                                                                                                                                                                                        |
+| SEC-7, SEC-7a         | Done   | `sign-in`                                                                                                                                                                                                                                                                                                                        |
+| SEC-8, SEC-8a         | Done   | `db`, `sign-in`                                                                                                                                                                                                                                                                                                                  |
+| SEC-9                 | Done   | `admin-auth`, `submission`                                                                                                                                                                                                                                                                                                       |
+| SEC-10                | Done   | By design: nothing to build (ADR 0004)                                                                                                                                                                                                                                                                                           |
+| T-5                   | Done   | `db`, `admin-auth`, `sign-in`, `schedule`, `submission`: every route under `src/app/api/` is called by a unit test, against the in-memory MongoDB                                                                                                                                                                                |
+| T-6                   | Done   | `registry`, `transport`                                                                                                                                                                                                                                                                                                          |
+| T-6a                  | Done   | `registry`, `submission`, `transport`; the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                                                           |
+| T-7                   | Done   | For Phase 2's journeys, the analysis journey (`tests/e2e/analysis.spec.ts`, #383, #387; `tests/e2e/modules.spec.ts`, #392), and in `tests/e2e/` the edit (`edit-page.spec.ts`, #410), scanner (`scanner.spec.ts`, #411) and setup (`settings.spec.ts`, #413) journeys, and all of Phase 4's together (`event-day.spec.ts`, #417) |
+| T-8                   | Done   | `offline`, for the scouting client, the analysis page (#390) and the QR scanner (#411)                                                                                                                                                                                                                                           |
+| T-10                  | Done   | `executables`; for the built-in executables, as SC-24                                                                                                                                                                                                                                                                            |
+| Q-2                   | Done   | As SC-23 and SC-24 (v6)                                                                                                                                                                                                                                                                                                          |
+| F-1                   | Done   | `scouting-session`                                                                                                                                                                                                                                                                                                               |
+| F-5                   | Done   | `qr`: a 12-character nonce, about 62 bits (DV-18)                                                                                                                                                                                                                                                                                |
+| F-8 to F-10           | Done   | Gone with v5's socket handlers: demo mode is #374, nothing is pruned (RT-29), and every device action has a route (ADR 0001)                                                                                                                                                                                                     |
+| F-12                  | Done   | `schedule`                                                                                                                                                                                                                                                                                                                       |
+| F-13                  | Done   | Google sign-in is dropped                                                                                                                                                                                                                                                                                                        |
+| F-16                  | Done   | As OF-6                                                                                                                                                                                                                                                                                                                          |
+| F-17, F-23            | Done   | `scouting-client`                                                                                                                                                                                                                                                                                                                |
+| F-20 to F-22          | Done   | `registry`                                                                                                                                                                                                                                                                                                                       |
 
 ### Documents 02, 17 and the ADRs
 
-| Id       | Status   | Where                                                                                                                                                                                                                                                               |
-| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                                                |
-| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                                        |
-| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                                                    |
-| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                                                  |
-| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                                                    |
-| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                                             |
-| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                                           |
-| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                               |
-| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Run against the staging server with #417. Through Cloud Run, all four checks pass (#415) |
-| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                                         |
-| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                                            |
-| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                                        |
+| Id       | Status   | Where                                                                                                                                                                                                                                                                                           |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                                                                            |
+| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                                                                    |
+| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                                                                                |
+| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                                                                              |
+| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                                                                                |
+| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                                                                         |
+| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                                                                       |
+| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                                                           |
+| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Through nginx (the staging server, #417) and through Cloud Run (#415), all four checks pass; Cloud Run's run is #415 |
+| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                                                                     |
+| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                                                                        |
+| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                                                                    |
 
 ## Phase 3: analysis dashboard (audited 2026-11-27, #393)
 
@@ -615,7 +615,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | AN-23           | Done   | `analysis-data` (the schedule), `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                          |
 | AN-24           | Done   | `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                                                          |
 | AN-26, AN-26b   | Done   | `csv`; the browser test `tests/e2e/analysis.spec.ts`                                                                 |
-| AN-27           | Later  | Demo mode (#374)                                                                                                     |
+| AN-27           | Done   | As DM-MODE-5 (#374): the browser test `tests/e2e/demo.spec.ts`                                                       |
 | CS-17           | Done   | `analysis-data`, `config-load`: the analysis files with their findings, and each event read with its season's (#383) |
 | DV-19           | Done   | `analysis-data`, `data-schema`                                                                                       |
 | DV-20           | Done   | `edit-page`, `data-schema` (#410)                                                                                    |
@@ -645,9 +645,100 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | NF-4 | Done   | `analysis-kept`; the browser test `tests/e2e/offline.spec.ts`: two events viewed online, both open offline       |
 | W-2  | Done   | #392: the browser tests `tests/e2e/modules.spec.ts`, `tests/e2e/oracle.spec.ts` and `tests/e2e/analysis.spec.ts` |
 
-## Phase 4: operations (in progress)
+## Phase 4: operations (audited 2026-11-30, #418)
 
-Rows are added as each issue lands; the phase's audit (#418) checks them.
+**Scope** (document 17 §3): the edit page (flags, delete, robots not scouted), the QR scanner,
+the settings page that replaces the setup wizard (R-32), deploy recipes for EC2 and Cloud Run,
+the migration run against v5's real databases, and demo mode (DM-MODE-1 to DM-MODE-6). Issues
+#410 to #418 and #374, which closed #218. Two came from the heatmap along the way: #432 (F-30)
+and #434 (AD-26, F-31).
+
+**Exit criterion: met but for the public demo instance** (#417). Gate W-3 is met.
+
+- **The browser test** `tests/e2e/event-day.spec.ts`, run in CI with every browser test, plays
+  an event from start to finish against `next start`, the in-memory MongoDB and TBA's recorded
+  schedule:
+  - an admin creates the event and runs Qual 1;
+  - three scouters scout it, one with no connection, whose QR code the admin scans;
+  - the admin flags one record and deletes another;
+  - the public analysis page shows what is left.
+- **Staging:** an EC2 instance deployed from the recipe (#412) passes all four checks of
+  `npm run deploy:check`, and SPOT comes back by itself after a reboot.
+- **Cloud Run**, though not part of the exit criterion: a service deployed from the recipe (#415)
+  passes the same four checks, run in Cloud Shell (2026-11-30).
+- **Left:** the maintainer deploys a public demo instance and plays DM-MODE-1's path on it by
+  hand.
+
+Results:
+
+- `npm test`: 1088 tests pass, including the ones this audit added.
+- The browser tests: 75 pass, and 4 are skipped by design, as at Phase 3.
+- Nothing in the engine changed. `npm run oracle:compare` matches all four sets entry by entry,
+  through the same 22 reviewed rules. `npm run config:check` gives no errors and 8 warnings for
+  the active files, and 6 errors and 6 warnings for `config/seasons/2025`.
+
+### What the audit changed
+
+**Spec text that no longer matched what was built:**
+
+1. Document 01's feature inventory, page map and glossary described v5 without saying so. They
+   now point to v6's routes, and the glossary's demo mode names `SPOT_DEMO`.
+2. Document 02: AR-4, AR-13, AR-15, AR-21, AR-22 and AR-24 gained what v6 does.
+3. Document 03: DM-14 said a match could be entered by hand on the edit page. It can't: a
+   match arrives from a phone, sent or scanned, and the edit page corrects its match or team.
+4. Document 08: AN-27 said the DEMO label was still to come.
+5. Document 10's configuration change procedure was v5's (restart, then reload twice). It now
+   says how v6 takes a change: commit it, deploy a release, and devices take it on their next
+   online load.
+6. Document 11's v6 route table had no rows for the edit and scanner pages.
+7. Document 12: F-15 gained what v6 does.
+8. Document 15's table said setup saves to the database. The settings page saves nothing.
+9. Document 21 §3 now records the migration's run on v5's real databases (#416).
+10. ADR 0001 now records the stream's check through nginx (#417).
+11. Document 17 §5 and the README record the audit.
+12. Rows above that waited for Phase 4 are updated: AN-27, SEC-5, document 21 §6 and ADR 0001.
+
+**Decisions made along the way, checked to be in the spec text:**
+
+- deleting a record (document 07 AD-15, document 21 DV-20, #410);
+- the QR decoding library, `jsqr` (document 07 AD-19, #411);
+- the TBA key's home, the environment (document 10, document 12 R-32, #413);
+- what demo mode decided (document 01, "v6", and AD-27, #374).
+
+Also checked:
+
+- correcting a record and merging scouters (document 07, DV-21, SEC-6a, #414);
+- pm2 and the clean stop (document 10, #412);
+- changing the data model only by adding (document 21 §6, #416);
+- what the migration leaves out (document 21 §3);
+- removing a scouter's positions (AD-26, #434).
+
+**Rules that were only implied:** none was left. The acceptance test (#417) found two behaviors
+no document stated, and wrote them down with their fixes:
+
+- a code read as the scanner page opens is kept until the page can read it (AD-19);
+- a document written whole, or inserted the first time, is tried again once after a duplicate
+  key (document 21 §6).
+
+**Tests:**
+
+- `tests/unit/requirement-status.test.ts` now checks every requirement in a row ("AN-1, AN-2",
+  "AD-10 to AD-15") and reads a test that names a range. It also checks browser tests. Before,
+  it checked only rows with one requirement, against unit tests.
+- Five requirements it then found unnamed, from Phases 1 to 3, joined the names of the tests
+  that check them: DV-12, AD-4a, NF-5, NF-7 and W-2. So did S-2 and S-4, which had no rows.
+- The demo's browser test now checks the DEMO tag on the analysis page (AN-27).
+
+**Open, with its issue:** the public demo instance (#417), for the maintainer. Phase 4 closes
+when it is up.
+
+The Cloud Run recipe (#415; ST-13, ST-14 and AR-24's Google Cloud) was open when the audit began.
+It ran on a Google Cloud project on 2026-11-30 and passed all four checks of
+`npm run deploy:check`, including ADR 0001's stream (#427), so its rows above are Replaced or
+Done.
+
+Document 07's rows, AD-10 to AD-27, are in Phase 2's table above, where they were added as
+each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is in Phase 3's.
 
 ### Document 01: demo mode (#374)
 
@@ -668,6 +759,34 @@ Rows are added as each issue lands; the phase's audit (#418) checks them.
 | ST-2 to ST-7, ST-9 | Replaced | by the settings page (#413, R-32): secrets in the environment, the event's settings on the admin page, nothing saved there              |
 | ST-8               | Done     | `settings`: the database and TBA checks, on the settings page (#413)                                                                    |
 | ST-10, ST-11       | Replaced | by the migration into MongoDB, `npm run migrate` (#416); `migrate`, `migrate-db`                                                        |
-| ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415)                                                 |
+| ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415); `deploy`                                       |
 | ST-14              | Replaced | by the Cloud Run recipe (#415), whose script asks for the secrets and sets them                                                         |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |
+
+### Document 02: architecture
+
+| Id    | Status   | Where                                                                                                      |
+| ----- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| AR-4  | Replaced | by DV-13: the event's settings apply at once; a secret takes effect when a deployment restarts SPOT (AD-9) |
+| AR-13 | Replaced | by OF-8: no setup page; the scouting menu's **Reset app data**                                             |
+| AR-15 | Replaced | by OF-4: the scanner keeps what it scans in the device's IndexedDB (#411)                                  |
+| AR-21 | Done     | `deploy`: pm2 runs one process, in fork mode (#412)                                                        |
+| AR-22 | Replaced | by ADR 0003 and CS-15: secrets in the environment, settings in MongoDB (DV-13); the server writes no files |
+| AR-24 | Done     | `deploy`: EC2 (#412), with staging confirmed (#417), and Cloud Run (#415), run on Google Cloud             |
+
+### Document 12: security, the first run, and the exit criterion
+
+| Id   | Status   | Where                                                                                                        |
+| ---- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| R-32 | Done     | `settings`: secrets in the environment, each shown as set or not set; the settings page saves nothing (#413) |
+| S-2  | Done     | `settings`: no route answers with a secret, and an error that quotes one has it removed (#413)               |
+| S-3  | Done     | By design: no route accepts a database address; `MONGODB_URI` comes from the environment only (ADR 0003)     |
+| S-4  | Done     | `scanner`: the scanner's undo is an admin action (#411); restart is gone (AD-9)                              |
+| F-15 | Replaced | by AN-8, as AD-17 is (#411)                                                                                  |
+| W-3  | Done     | #417: the browser test `tests/e2e/event-day.spec.ts`, and the staging EC2 instance                           |
+
+### Document 21: the migration
+
+| Id                | Status | Where                                                                                                     |
+| ----------------- | ------ | --------------------------------------------------------------------------------------------------------- |
+| §3, the migration | Done   | `migrate`, `migrate-db` (#416); run on v5's real 2025 and 2026 databases into the staging server's (#416) |

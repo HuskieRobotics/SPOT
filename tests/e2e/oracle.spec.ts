@@ -15,7 +15,9 @@ import { goldenSets } from "../../tools/oracle/sets";
 type Stat = DisplayOptions & { name: string; path: string };
 
 for (const name of ["2025ilch_official-v4.2.0", "2026mnwi_official-v5"]) {
-  test(`T-4, #392: the Stats on the team view are the oracle's (${name})`, async ({ page }) => {
+  test(`W-2, T-4, #392: the Stats on the team view are the oracle's (${name})`, async ({
+    page,
+  }) => {
     // The numbers do not depend on the screen; the engine runs here too, so once is enough.
     test.skip(test.info().project.name !== "desktop-chromium", "checked on the desktop only");
     test.setTimeout(120_000);

@@ -352,7 +352,7 @@ describe("T-5, AD-20, AD-21: the scanner's routes", () => {
     expect((await performanceCollection(db).findOne({ nonce: a.nonce }))?.eventId).toBe(past._id);
   });
 
-  it("SEC-5: undoing a scan deletes the record it stored", async () => {
+  it("SEC-5, S-4: undoing a scan deletes the record it stored", async () => {
     const s = scanned().record;
     const { json } = await post([{ eventId: event._id, ...s }]);
     const id = json.results[0].id as string;
