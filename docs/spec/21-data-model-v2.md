@@ -266,6 +266,12 @@ runs on documents it is given.
 - **Indexes** lead with `tenantId` (DV-8). A performance's `nonce` is unique among the current
   (not superseded) records of an event, because the migration keeps v5's duplicates as
   superseded copies (§3); code that de-duplicates looks a nonce up across all records.
+- **A document written whole, or inserted the first time** (a schedule, a TBA copy, a scouter, a
+  deleted record) goes through `replaceOrInsert` (`src/db/upsert.ts`). Its filter names
+  `tenantId` beside `_id`, so MongoDB does not retry an upsert that races another, and two
+  requests writing a new document at the same moment would have the second fail with a duplicate
+  key. That happens when phones sign in to a new event, each saving its schedule from TBA, so the
+  write is tried again once, and replaces the document the other request inserted (#417).
 - **Public reads** remove the private fields on the read path: `publicPerformances` has no
   `scouterId` (SEC-8) and `publicEvents` no `joinCode` (SEC-3). The admin reads are separate
   functions, so a caller states which view it serves.

@@ -4,7 +4,8 @@ import { E2E_ADMIN_PASSWORD, E2E_DEMO_PORT } from "./tests/e2e/fixtures";
 const port = Number(process.env.PORT || 3000);
 // Tests that choose the current match drive the one registry every test shares: they run one
 // project at a time, after the others, so no other device is handed their robots.
-const REGISTRY = /(scouter-stream|scouting-client|offline|admin-page|acceptance)\.spec\.ts/;
+const REGISTRY =
+  /(scouter-stream|scouting-client|offline|admin-page|acceptance|event-day)\.spec\.ts/;
 // The demo (#374) runs on a server of its own, with SPOT_DEMO=true (tests/e2e/server.ts).
 const DEMO = /demo\.spec\.ts/;
 
@@ -75,6 +76,14 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
       testMatch: /acceptance\.spec\.ts/,
       dependencies: ["admin-page"],
+    },
+    // Phase 4's exit criterion (#417, W-3): an event from start to finish. Last, because it makes
+    // an event of its own the active one, and makes the shared one active again when done.
+    {
+      name: "event-day",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /event-day\.spec\.ts/,
+      dependencies: ["acceptance"],
     },
   ],
   webServer: [

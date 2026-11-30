@@ -18,6 +18,7 @@ import {
 } from "@/data/types";
 import type { TeamKey } from "@/data/team";
 import { Refusal } from "@/lib/refusal";
+import { replaceOrInsert } from "./upsert";
 
 const HIDE_PRIVATE = Object.fromEntries(PRIVATE_PERFORMANCE_FIELDS.map((f) => [f, 0]));
 
@@ -90,10 +91,10 @@ export function deletedCollection(db: Db) {
 export async function moveToDeleted(db: Db, record: TeamMatchPerformance, deletedAt: number) {
   const deleted: DeletedPerformance = { ...record, deletedAt };
   assertValidDocument("deleted-performance", deleted);
-  await deletedCollection(db).replaceOne(
+  await replaceOrInsert(
+    deletedCollection(db),
     { _id: record._id, tenantId: record.tenantId },
     { ...deleted },
-    { upsert: true },
   );
   await performanceCollection(db).deleteOne({ _id: record._id, tenantId: record.tenantId });
 }

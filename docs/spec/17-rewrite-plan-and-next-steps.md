@@ -248,11 +248,11 @@ on 2026-11-19; confirm it and adjust. The aim is to scout real matches on v6 bes
 phase 6's parallel run brought forward as a test. Deployed on a staging EC2 instance by about
 2027-02-13, so there is a week for a dry run with students acting as scouters.
 
-| Id  | Ready means                                                                                                                                                                                                | From             |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| W-1 | Phase 2 complete: scouting client, sessions and assignment, sync, the offline path with QR, admin match selection, schedule from TBA and manual.                                                           | Phase 2          |
-| W-2 | Phase 3 core: team view with the modules the 2027 configuration uses, event switching, search. Compare, Filter Teams, CSV, Simulate Match and Auto Pick can follow. **Met** (#392, §5).                    | Phase 3, partial |
-| W-3 | From phase 4: the EC2 recipe, the QR scanner, and the edit page's flag and delete. Settings come from environment variables; the settings UI, the Cloud Run recipe and the real-dump migration can follow. | Phase 4, partial |
+| Id  | Ready means                                                                                                                                                                                                                    | From             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
+| W-1 | Phase 2 complete: scouting client, sessions and assignment, sync, the offline path with QR, admin match selection, schedule from TBA and manual.                                                                               | Phase 2          |
+| W-2 | Phase 3 core: team view with the modules the 2027 configuration uses, event switching, search. Compare, Filter Teams, CSV, Simulate Match and Auto Pick can follow. **Met** (#392, §5).                                        | Phase 3, partial |
+| W-3 | From phase 4: the EC2 recipe, the QR scanner, and the edit page's flag and delete. Settings come from environment variables; the settings UI, the Cloud Run recipe and the real-dump migration can follow. **Met** (#417, §5). | Phase 4, partial |
 
 After Week 0, the rest of phases 3 and 4, then phase 5, then cutover (phase 6) once v6 has
 scouted an event in parallel with v5 without losing data.
@@ -288,8 +288,10 @@ scouted an event in parallel with v5 without losing data.
 
 ## 5. Status and next steps
 
-Last updated 2026-11-27. **Phases 0 to 3 are complete, and so are gates K, W-1 and W-2.
-Phase 4 has started** (#410 to #418). Phase 0 items are numbered as in section 2.
+Last updated 2026-11-30. **Phases 0 to 3 are complete, and so are gates K, W-1, W-2 and W-3.**
+Phase 4 is built but for the Cloud Run recipe (#415), which waits for a run on Google Cloud. Its
+exit criterion waits only for the public demo instance (#417), and then comes the audit (#418).
+Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
 | --- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -387,6 +389,28 @@ Google Cloud accounts, so the maintainer deploys them from the recipes (#412, #4
 other teams need it to evaluate SPOT without installing anything (document 01). It comes after
 submission (#360) and the phase 3 team view, because its whole path ends with the scouted match
 in analysis. It replaces #218, which only tidied v5's label code. Added 2026-11-24.
+
+**Phase 4's exit criterion** (#417) is met but for the public demo instance, and with it gate
+W-3 (2026-11-30):
+
+- **The browser test** `tests/e2e/event-day.spec.ts`, run in CI with the rest (T-1), plays an
+  event from start to finish with the pieces of Phase 4 together. An admin creates the event from
+  the admin page and runs Qual 1 from TBA's recorded schedule (T-9). Three scouters scout it, one
+  with no connection. The admin scans a picture of that phone's QR code, flags one record and
+  deletes another on the edit page, and the public analysis page shows the two records left, the
+  flag, and an action scouted with no connection. MongoDB is read at each step. The phone, back
+  online, sends its record too, and it is not stored twice.
+- **Staging:** an EC2 instance deployed from the recipe (#412) passes all four checks of
+  `npm run deploy:check`, and SPOT comes back by itself after a reboot. The
+  recipe's fixes from that run are in #423.
+- **Demo:** the maintainer deploys a public demo instance (#374), on Cloud Run (#415) or EC2, and
+  plays DM-MODE-1's path on it by hand. This is the one part left.
+
+The test found two defects, both fixed. The QR scanner dropped, without a word, a code read
+before the page had loaded the events and configuration it reads codes with (document 07,
+AD-19). And when phones signed in to a new event at the same moment, each saving its schedule
+from TBA, a save could fail with a duplicate key, because MongoDB does not retry SPOT's upserts
+(document 21 §6).
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.

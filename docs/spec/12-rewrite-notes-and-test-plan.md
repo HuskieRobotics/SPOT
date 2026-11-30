@@ -500,6 +500,11 @@ that a new feature can be verified not to break existing behavior. Requirements:
   built (#413): v6 has no wizard to save a configuration (R-32), so `tests/e2e/settings.spec.ts`
   signs in, opens the settings page and sees each secret set, the database and TBA answering and
   each season's findings, and checks that a server with no database says so on every page.
+  `tests/e2e/event-day.spec.ts` (#417, Phase 4's exit criterion) plays the journeys together on
+  an event an admin creates from the admin page: three phones scout a match from TBA's schedule,
+  one with no connection; the admin scans a picture of that phone's QR code, flags one record and
+  deletes another; and the public analysis page shows the two records left. The phone, back
+  online, sends its record too, and it is not stored twice.
 - **T-8** Offline behavior is tested by loading the app, going offline in the browser
   harness, and asserting the scouting and analysis pages still function from cache. v6:
   `tests/e2e/offline.spec.ts` (#361) does so for the scouting client, reading its QR code back

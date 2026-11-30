@@ -1,17 +1,27 @@
 import { readFileSync } from "node:fs";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { devices } from "@playwright/test";
 import jsQR from "jsqr";
-import { MongoClient } from "mongodb";
 import { PNG } from "pngjs";
 import { JOIN_CODE_HEADER } from "../../src/auth/join-code";
 import { loadMatchScouting } from "../../src/config/load";
-import { NOT_FLAGGED, type TeamMatchPerformance } from "../../src/data/types";
-import { COLLECTIONS, validateDocument } from "../../src/data/validate";
+import { NOT_FLAGGED } from "../../src/data/types";
 import { decodePerformance } from "../../src/qr/codec";
 import { qrLayout } from "../../src/qr/layout";
 import { REPLACEMENT_TWO_RECORDS } from "../../src/submissions/rules";
-import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE, E2E_MONGO_URI } from "./fixtures";
+import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
+import {
+  accept,
+  card,
+  expectValid,
+  finish,
+  phone,
+  screen,
+  scoutAuto,
+  signIn,
+  signOut,
+  stored as storedMatch,
+} from "./scouting";
 
 // Phase 2's exit criterion (docs/spec/17 §3, gate W-1; #363): two scouters on phones and an admin
 // at a laptop run matches from TBA's recorded schedule (T-9) against `next start` and the
@@ -25,7 +35,6 @@ import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE, E2E_MONGO_URI } from "./fixtures";
 
 test.describe.configure({ mode: "serial" });
 
-const PHONE = devices["Pixel 7 landscape"];
 const ALEX = { id: "700001", name: "Alex Rivera" };
 const JORDAN = { id: "700002", name: "Jordan Lee" };
 
@@ -55,86 +64,9 @@ async function adminPage(browser: Browser): Promise<Page> {
   return page;
 }
 
-/** A phone held sideways, whose clock the test moves. */
-async function phone(browser: Browser): Promise<{ context: BrowserContext; page: Page }> {
-  const context = await browser.newContext({ ...PHONE });
-  const page = await context.newPage();
-  await page.clock.install();
-  return { context, page };
-}
-
-/** Sign in from the roster the admin page's link opens (SEC-3b). */
-async function signIn(page: Page, name: string) {
-  await page.goto(`/?join=${E2E_JOIN_CODE}`);
-  await page.getByRole("list", { name: "Roster" }).getByRole("button", { name }).click();
-  await expect(page.getByText(`Signed in as ${name}`)).toBeVisible();
-  await expect(page.getByTestId("connection")).toHaveText("Connected");
-}
-
-/** Accept the robot the registry assigned in `match`, and return its team. */
-async function accept(page: Page, match: string): Promise<string> {
-  const dialog = page.getByRole("alertdialog", { name: "Match information" });
-  await expect(dialog).toContainText(`in ${match}.`);
-  const team = /assigned team (\w+) in/.exec((await dialog.textContent())!)![1];
-  await dialog.getByRole("button", { name: "OK" }).click();
-  return team;
-}
-
-function screen(page: Page) {
-  const region = page.getByRole("region", { name: "Scouting screen" });
-  return {
-    button: (id: string) => region.locator(`[data-button="${id}"]`),
-    clock: region.locator('[data-button="startGame"]'),
-    readout: page.getByTestId("last-actions"),
-  };
-}
-
-/** Start the clock and record two presses of 2026's auto. */
-async function scoutAuto(page: Page) {
-  const s = screen(page);
-  await s.button("preloadFuel").click();
-  await s.clock.click();
-  await s.button("AttemptL1").click();
-  await s.button("StartShooting").click();
-  await expect(s.readout).toHaveText("startGame ➔ AttemptL1 ➔ StartShooting");
-}
-
-/** Run the clock out and press Submit Match. */
-async function finish(page: Page) {
-  const s = screen(page);
-  await page.clock.fastForward("03:00");
-  await expect(s.clock).toHaveText("Submit Match");
-  await s.clock.click();
-}
-
-async function signOut(page: Page) {
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("heading", { name: "Sign in to scout" })).toBeVisible();
-}
-
-const card = (admin: Page, name: string) =>
-  admin.getByRole("list", { name: "Signed-in scouters" }).getByRole("listitem", { name });
-
 /** What MongoDB holds for a playoff match of the active event. */
-async function stored(eventId: string, matchNumber: number): Promise<TeamMatchPerformance[]> {
-  const client = await MongoClient.connect(E2E_MONGO_URI);
-  try {
-    return await client
-      .db()
-      .collection<TeamMatchPerformance>(COLLECTIONS["team-match-performance"])
-      .find({ eventId, level: "playoff", matchNumber })
-      .sort({ submittedAt: 1 })
-      .toArray();
-  } finally {
-    await client.close();
-  }
-}
-
-/** Every stored record is a valid document (DV-1), as the collection's own validator also says. */
-function expectValid(records: TeamMatchPerformance[]) {
-  for (const r of records) expect(validateDocument("team-match-performance", r).issues).toEqual([]);
-}
+const stored = (eventId: string, matchNumber: number) =>
+  storedMatch(eventId, "playoff", matchNumber);
 
 let eventId = "";
 
