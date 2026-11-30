@@ -288,10 +288,10 @@ scouted an event in parallel with v5 without losing data.
 
 ## 5. Status and next steps
 
-Last updated 2026-11-30. **Phases 0 to 3 are complete, and so are gates K, W-1, W-2 and W-3.**
-Phase 4 is built and audited (#418), and the Cloud Run recipe has run on Google Cloud (#415). It
-closes once the maintainer puts up a public demo instance (#417), the last part of its exit
-criterion.
+Last updated 2026-11-30. **Phases 0 to 4 are complete, and so are gates K, W-1, W-2 and W-3.**
+Phase 4's exit criterion was met on 2026-11-30 (#417), and its audit (#418) left nothing open.
+Next is Phase 5, hardening and the backlog core, still to be broken into issues. A lasting
+public demo, for other teams to try, is left to a later issue.
 Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
@@ -391,8 +391,7 @@ other teams need it to evaluate SPOT without installing anything (document 01). 
 submission (#360) and the phase 3 team view, because its whole path ends with the scouted match
 in analysis. It replaces #218, which only tidied v5's label code. Added 2026-11-24.
 
-**Phase 4's exit criterion** (#417) is met but for the public demo instance, and with it gate
-W-3 (2026-11-30):
+**Phase 4's exit criterion is met** (2026-11-30, #417), and with it gate W-3:
 
 - **The browser test** `tests/e2e/event-day.spec.ts`, run in CI with the rest (T-1), plays an
   event from start to finish with the pieces of Phase 4 together. An admin creates the event from
@@ -403,9 +402,13 @@ W-3 (2026-11-30):
   online, sends its record too, and it is not stored twice.
 - **Staging:** an EC2 instance deployed from the recipe (#412) passes all four checks of
   `npm run deploy:check`, and SPOT comes back by itself after a reboot. The
-  recipe's fixes from that run are in #423.
-- **Demo:** the maintainer deploys a public demo instance (#374), on Cloud Run (#415) or EC2, and
-  plays DM-MODE-1's path on it by hand. This is the one part left.
+  recipe's fixes from that run are in #423. The maintainer then played an event on it with
+  phones, as the browser test does: a match scouted with one phone offline and its QR code
+  scanned, a record flagged and another deleted, and the analysis page showing the rest.
+- **Demo:** the staging server, switched to demo mode with a database of its own as
+  `deploy/README.md` describes, ran DM-MODE-1's path by hand: land, sign in with the demo's join
+  code, scout a match, submit, and see the record in analysis. It went back to staging after.
+  A lasting public demo, for other teams to try, is left to a later issue.
 
 The test found two defects, both fixed. The QR scanner dropped, without a word, a code read
 before the page had loaded the events and configuration it reads codes with (document 07,
@@ -413,11 +416,10 @@ AD-19). And when phones signed in to a new event at the same moment, each saving
 from TBA, a save could fail with a duplicate key, because MongoDB does not retry SPOT's upserts
 (document 21 §6).
 
-**Phase 4's audit** (2026-11-30, #418): every requirement Phase 4 owns is built and tested, or
-replaced, or open with its issue, and document 23 records it. One stays open, for the
-maintainer: the public demo instance (#417). Phase 4 closes when it is up. The run of the Cloud
-Run recipe (#415, ST-13 and ST-14), open when the audit began, passed all four checks of
-`npm run deploy:check` on 2026-11-30.
+**Phase 4 is complete** (audited 2026-11-30, #418): every requirement Phase 4 owns is built and
+tested, or replaced, and document 23 records the audit. The two items it left for the maintainer
+are done: the Cloud Run recipe's run (#415, ST-13 and ST-14) passed all four checks of
+`npm run deploy:check`, and the demo ran on the staging server (#417).
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.

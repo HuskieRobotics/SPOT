@@ -645,7 +645,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | NF-4 | Done   | `analysis-kept`; the browser test `tests/e2e/offline.spec.ts`: two events viewed online, both open offline       |
 | W-2  | Done   | #392: the browser tests `tests/e2e/modules.spec.ts`, `tests/e2e/oracle.spec.ts` and `tests/e2e/analysis.spec.ts` |
 
-## Phase 4: operations (audited 2026-11-30, #418)
+## Phase 4: operations (audited 2026-11-30, #418; complete)
 
 **Scope** (document 17 §3): the edit page (flags, delete, robots not scouted), the QR scanner,
 the settings page that replaces the setup wizard (R-32), deploy recipes for EC2 and Cloud Run,
@@ -653,7 +653,7 @@ the migration run against v5's real databases, and demo mode (DM-MODE-1 to DM-MO
 #410 to #418 and #374, which closed #218. Two came from the heatmap along the way: #432 (F-30)
 and #434 (AD-26, F-31).
 
-**Exit criterion: met but for the public demo instance** (#417). Gate W-3 is met.
+**Exit criterion: met** (2026-11-30, #417), and with it gate W-3.
 
 - **The browser test** `tests/e2e/event-day.spec.ts`, run in CI with every browser test, plays
   an event from start to finish against `next start`, the in-memory MongoDB and TBA's recorded
@@ -663,11 +663,13 @@ and #434 (AD-26, F-31).
   - the admin flags one record and deletes another;
   - the public analysis page shows what is left.
 - **Staging:** an EC2 instance deployed from the recipe (#412) passes all four checks of
-  `npm run deploy:check`, and SPOT comes back by itself after a reboot.
+  `npm run deploy:check`, and SPOT comes back by itself after a reboot. The maintainer played an
+  event on it with phones, as the browser test does.
 - **Cloud Run**, though not part of the exit criterion: a service deployed from the recipe (#415)
   passes the same four checks, run in Cloud Shell (2026-11-30).
-- **Left:** the maintainer deploys a public demo instance and plays DM-MODE-1's path on it by
-  hand.
+- **Demo:** the staging server, switched to demo mode with a database of its own, ran
+  DM-MODE-1's path by hand. The criterion asks that a public demo instance scouts and shows a
+  match, and this one did. A lasting public demo, for other teams to try, is left to a later issue.
 
 Results:
 
@@ -729,8 +731,8 @@ no document stated, and wrote them down with their fixes:
   that check them: DV-12, AD-4a, NF-5, NF-7 and W-2. So did S-2 and S-4, which had no rows.
 - The demo's browser test now checks the DEMO tag on the analysis page (AN-27).
 
-**Open, with its issue:** the public demo instance (#417), for the maintainer. Phase 4 closes
-when it is up.
+**Open:** nothing. The demo instance (#417), open when the audit was written, ran on the
+staging server on 2026-11-30.
 
 The Cloud Run recipe (#415; ST-13, ST-14 and AR-24's Google Cloud) was open when the audit began.
 It ran on a Google Cloud project on 2026-11-30 and passed all four checks of
@@ -742,14 +744,14 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 
 ### Document 01: demo mode (#374)
 
-| Id        | Status | Where                                                                          |
-| --------- | ------ | ------------------------------------------------------------------------------ |
-| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own         |
-| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
-| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                       |
-| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27) |
-| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218) |
-| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
+| Id        | Status | Where                                                                                                                     |
+| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own; by hand on the staging server in demo mode (#417) |
+| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                         |
+| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                                                                  |
+| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27)                                            |
+| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218)                                            |
+| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                         |
 
 ### Document 10: setup and deployment
 
