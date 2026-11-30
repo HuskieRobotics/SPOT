@@ -283,5 +283,7 @@ dashboard's sidebar. The file is named for the event (`2026mnwi_official.csv`).
 
 ## Demo label
 
-- **AN-27** `/analysis/api/isDemo` controls a large "DEMO" label on the welcome view. **v6:**
-  comes with demo mode (#374, Phase 4).
+- **AN-27** `/analysis/api/isDemo` controls a large "DEMO" label on the welcome view. **v6
+  (#374):** DM-MODE-5's label, one component in the root layout, tags every page, and the analysis
+  page also says what a visitor can do there. A page learns it is a demo from `/api/demo`
+  (document 01).

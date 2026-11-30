@@ -250,21 +250,21 @@ modules,executables}/` at runtime and serves them as plain scripts registered on
 
 ## Part 4 — Summary of spec changes this direction would trigger
 
-| Spec item                       | Change if this stack is adopted                                                                               |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| AR-5 self-HTTP calls            | removed; direct calls                                                                                         |
-| AR-6 to AR-9 generated bundles  | replaced by build-time registries                                                                             |
-| AR-11 to AR-13 service worker   | injected-manifest PWA, no CDN precache                                                                        |
-| AR-17 theming                   | shadcn tokens, `class` dark mode, same persistence                                                            |
-| AR-18 to AR-20 security         | cookie session + middleware; write endpoints protected                                                        |
-| AR-21 single instance           | still required unless registry moves to a shared store                                                        |
-| AR-22 writable config dir       | replaced by DB-stored settings + env secrets (cloud-neutral); no `process.exit()` restart                     |
-| ST-12 to ST-14 deployment       | Plain Node (no Docker): `deploy/aws` (EC2: pm2, nginx; #412) and `deploy/gcp` (Cloud Run from source) recipes |
-| RT-1 to RT-8 socket protocol    | SSE stream + three POST endpoints, session id, heartbeat, resync-on-reconnect                                 |
-| NF-5 admin polling              | optionally SSE broadcast                                                                                      |
-| CF-7 button `class`             | legacy class CSS, safelist map, or schema change with converter                                               |
-| ST-7 to ST-9 setup save/restart | save to DB, apply live                                                                                        |
-| Document 14                     | add questions I-1 to I-3 (hosting target, extension model, sub-second push)                                   |
+| Spec item                       | Change if this stack is adopted                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| AR-5 self-HTTP calls            | removed; direct calls                                                                                                                   |
+| AR-6 to AR-9 generated bundles  | replaced by build-time registries                                                                                                       |
+| AR-11 to AR-13 service worker   | injected-manifest PWA, no CDN precache                                                                                                  |
+| AR-17 theming                   | shadcn tokens, `class` dark mode, same persistence                                                                                      |
+| AR-18 to AR-20 security         | cookie session + middleware; write endpoints protected                                                                                  |
+| AR-21 single instance           | still required unless registry moves to a shared store                                                                                  |
+| AR-22 writable config dir       | replaced by DB-stored settings + env secrets (cloud-neutral); no `process.exit()` restart                                               |
+| ST-12 to ST-14 deployment       | Plain Node (no Docker): `deploy/aws` (EC2: pm2, nginx; #412) and `deploy/gcp` (Cloud Run from source) recipes                           |
+| RT-1 to RT-8 socket protocol    | SSE stream + three POST endpoints, session id, heartbeat, resync-on-reconnect                                                           |
+| NF-5 admin polling              | optionally SSE broadcast                                                                                                                |
+| CF-7 button `class`             | legacy class CSS, safelist map, or schema change with converter                                                                         |
+| ST-7 to ST-9 setup save/restart | save to DB, apply live (v6: the settings page saves nothing; the event's settings, on the admin page, apply at once; document 10, #413) |
+| Document 14                     | add questions I-1 to I-3 (hosting target, extension model, sub-second push)                                                             |
 
 ## Recommendation
 

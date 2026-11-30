@@ -45,7 +45,7 @@ test("#392: the list of every module is a valid analysis-modules.json", () => {
   expect(new Set(WITH_DATA)).toEqual(new Set(builtInModules()));
 });
 
-test("MO-1, F-27, #392: every module draws 3061's data, and says No Data where there is none", async ({
+test("W-2, MO-1, F-27, #392: every module draws 3061's data, and says No Data where there is none", async ({
   page,
 }) => {
   await serveEveryModule(page);

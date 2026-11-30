@@ -18,7 +18,7 @@ function screen(page: Page) {
   };
 }
 
-test("DM-MODE-1, DM-MODE-2, DM-MODE-5: sign in with the shown code, scout alone, and see it in analysis", async ({
+test("DM-MODE-1, DM-MODE-2, DM-MODE-5, AN-27: sign in with the shown code, scout alone, and see it in analysis", async ({
   page,
   context,
 }) => {
@@ -60,6 +60,7 @@ test("DM-MODE-1, DM-MODE-2, DM-MODE-5: sign in with the shown code, scout alone,
   // The team's view before: the generated event's matches.
   const analysis = await context.newPage();
   await analysis.goto(`/analysis?event=demo_event&team=${team}`);
+  await expect(analysis.getByRole("note", { name: "This is a demo of SPOT" })).toHaveText("DEMO");
   await expect(analysis.getByTestId("demo-note")).toContainText("its event is generated");
   const notes = analysis.getByTestId("team-notes");
   await expect(notes).toContainText("scouted");

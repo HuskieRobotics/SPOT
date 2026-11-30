@@ -154,6 +154,10 @@ games, tests of the next season's configuration under an old event, and records 
 None of it makes scouter records or counts toward the report's unknown ids, and the report counts
 it toward every v5 record.
 
+**Run on v5's real databases (2026-11-29, #416).** Both seasons were migrated from v5's 2025 and
+2026 databases into the staging server's database: a dry run, then `--write`. Both reports
+account for every v5 record. They are on #416, with students' names replaced by a count.
+
 The cutover steps are in `deploy/README.md`. Tests: `tests/unit/migrate-db.test.ts`.
 
 What it does beyond renaming fields:

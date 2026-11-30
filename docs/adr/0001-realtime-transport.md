@@ -41,6 +41,12 @@ allowed, through `next start` and through `next dev` (`E2E_NEXT=dev`). nginx and
 tested when their recipes are built (gate W-3); if either buffers or cuts the stream in a way
 reconnecting cannot absorb, devices switch to polling then.
 
+**Through nginx (2026-11-30, #417).** The staging EC2 instance, deployed from the recipe (#412),
+passes all four checks of `npm run deploy:check`. In one, a test stream goes through the nginx
+location the scouters' streams use. It arrives as it is sent and stays open for 70 s, quiet for
+25 s at a time. So devices keep server-sent events behind nginx. Cloud Run is checked the same
+way when its recipe is run (#415).
+
 - **Device to server:** `POST /api/scouter/sign-in` and `POST /api/scouter/action` (accept,
   start, finish, ready, sign-out), replacing `updateState` (RT-1).
 - **Server to device:** `GET /api/scouter/stream`, with the events `state` (always first, so

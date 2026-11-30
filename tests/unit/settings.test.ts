@@ -147,7 +147,7 @@ describe("ST-1, #413: a server with no database says so, never failing with an e
 // --------------------------------------------------------------------- ST-8: what answers
 
 describe("ST-8, SEC-4, #413: the settings page says what is set and what answers", () => {
-  it("each secret is set or not set; the answer never holds a value", () => {
+  it("S-2: each secret is set or not set; the answer never holds a value", () => {
     const env = { MONGODB_URI: "mongodb://u:p@h/spot", TBA_API_KEY: "" };
     expect(secretsSet(env)).toEqual([
       { name: "MONGODB_URI", set: true },

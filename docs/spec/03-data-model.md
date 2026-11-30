@@ -212,8 +212,9 @@ Before transformers run, the client:
 - **DM-14** After transformers, appends `manual.tmps` (with `manual: true`) and sets
   `teams[t].manual.<path>` from `manual.teams` (both currently empty JSON files). **v6: dropped**
   (decided 2026-11-26, #345). Both files shipped empty, no one recalled using them, and the
-  engine needs no hook. A match entered by hand comes in as a performance through the QR scanner
-  or the edit page (Phase 4), so it is analyzed like any other.
+  engine needs no hook. v6 has no form to type a match in: a match scouted on a phone arrives as a
+  performance, sent or scanned from its QR code (#411), and the edit page corrects a record's
+  match or team (#414), so each is analyzed like any other.
 
 **[A-34]** The TBA score-breakdown mapping (DM-11) must be configurable per season (which keys
 to import and how to name them); today it imports every `auto*`/`endGame*` key by convention.

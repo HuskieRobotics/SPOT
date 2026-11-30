@@ -53,6 +53,9 @@ Operational roles inside one team:
 
 ## High-level feature inventory
 
+As v5 has it. What v6 does with each is in the "v6" paragraphs of documents 05 to 10, and its
+pages are in document 11's [v6 routes](11-api-reference.md#v6-routes).
+
 - Scouting UI: configurable button grid, layered screens, match timer with phase
   transitions, undo, position capture on a field map, per-button executables, A-Stop lock,
   alliance-aware zone buttons, last-actions readout, connection status, hints while waiting.
@@ -155,11 +158,13 @@ tabulated in document 06.
 | **OPR / COPR**                    | Offensive Power Rating and TBA component OPRs (`/event/{key}/coprs`), keyed by human strings configured in `TBA_OPR_STRINGS`.                                                                                      |
 | **Match string**                  | TBA match key, e.g. `2026mnwi_qm12`; manual schedule uses `2023temp_qN`; FMS practice uses `<eventKey>_pmN`.                                                                                                       |
 | **Access code**                   | Single shared secret (`secrets.ACCESS_CODE`) sent as the `Authorization` header for admin/edit/setup/schedule pages.                                                                                               |
-| **Demo mode**                     | `DEMO: true` — disables auth on admin pages, prevents deletes and sync writes, auto-enters matches immediately.                                                                                                    |
+| **Demo mode**                     | (v5) `DEMO: true` — disables auth on admin pages, prevents deletes and sync writes, auto-enters matches immediately. v6 sets it with `SPOT_DEMO=true` as the server starts (DM-MODE-3, above).                     |
 | **Scouter status**                | `NEW(0)`, `WAITING(1)`, `SCOUTING(2)`, `COMPLETE(3)`, `DISCONNECTED_BY_ADMIN(4)`.                                                                                                                                  |
 | **Shift**                         | 2026-game concept: teleop alternates 25 s "active"/"inactive" shifts; the client prefixes action ids with `activeShift1`, `inactiveShift2`, etc.                                                                   |
 
 ## Page map (routes mounted by the server)
+
+v5's routes. v6's are in document 11's [v6 routes](11-api-reference.md#v6-routes).
 
 | Route                                                                                           | Purpose                                                          | Auth                                     |
 | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------- |

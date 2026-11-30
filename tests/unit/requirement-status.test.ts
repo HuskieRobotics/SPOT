@@ -1,7 +1,9 @@
 /**
  * #330: document 23 records each phase's audit. These checks keep its tables true as the code
  * moves: every requirement it lists is defined in the spec, every oracle rule it names exists, and
- * a requirement it marks as tested is named in a test of the file it points at.
+ * a requirement it marks as tested is named in a test of the file it points at. A row may list
+ * several requirements ("AN-1, AN-2", "AD-10 to AD-15"), and a test may name a range; each
+ * requirement counts on its own (#418).
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -23,7 +25,15 @@ const rules = new Set(
     }
   ).rules.map((r) => r.id),
 );
-const testFile = (name: string) => join(root, "tests/unit", `${name}.test.ts`);
+/** A file a row's "Where" names: `edit-page` is a unit test, `scanner.spec.ts` a browser test. */
+function testFile(name: string): string | null {
+  const path = /^[a-z0-9-]+$/.test(name)
+    ? join(root, "tests/unit", `${name}.test.ts`)
+    : /^(tests\/e2e\/)?[a-z0-9-]+\.spec\.ts$/.test(name)
+      ? join(root, "tests/e2e", name.replace(/^tests\/e2e\//, ""))
+      : null;
+  return path && existsSync(path) ? path : null;
+}
 
 interface Row {
   id: string;
@@ -44,6 +54,28 @@ function rows(): Row[] {
 
 const ID = /^[A-Z]{1,4}-\d+[a-z]?$/;
 const single = rows().filter((r) => ID.test(r.id));
+const defined = (id: string) => new RegExp(`\\b${id}\\b`).test(specText);
+
+/** "AD-10 to AD-13" is AD-10, AD-11, AD-12 and AD-13; "DM-15d to DM-15f" is d, e and f. */
+function range(from: string, to: string): string[] {
+  const [a, b] = [from, to].map((id) => /^([A-Z]{1,4})-(\d+)([a-z]?)$/.exec(id)!);
+  if (a[1] !== b[1]) return [from, to];
+  if (a[2] === b[2]) {
+    const letters = [];
+    for (let c = (a[3] || "a").charCodeAt(0); c <= b[3].charCodeAt(0); c++)
+      letters.push(`${a[1]}-${a[2]}${String.fromCharCode(c)}`);
+    return a[3] ? letters : [from, ...letters];
+  }
+  const ids = [from];
+  for (let n = Number(a[2]) + 1; n <= Number(b[2]); n++) ids.push(`${a[1]}-${n}`);
+  return b[3] ? [...ids, to] : ids;
+}
+
+/** Every requirement a text names, a range counting as each requirement in it. */
+function named(text: string): Set<string> {
+  const pattern = /\b([A-Z]{1,4}-\d+[a-z]?)(?:\s+to\s+([A-Z]{1,4}-\d+[a-z]?))?\b/g;
+  return new Set([...text.matchAll(pattern)].flatMap((m) => (m[2] ? range(m[1], m[2]) : [m[1]])));
+}
 
 describe("#330: document 23, the requirement status", () => {
   it("has rows to check", () => {
@@ -66,17 +98,28 @@ describe("#330: document 23, the requirement status", () => {
 
   it("names each tested requirement in a test of the file it points at", () => {
     const missing: string[] = [];
-    for (const row of single) {
+    for (const row of rows()) {
       if (!["Done", "Divergence"].includes(row.status) || /"/.test(row.where)) continue;
-      const files = [...row.where.matchAll(/`([a-z0-9-]+)`/g)]
-        .map((m) => m[1])
-        .filter((name) => existsSync(testFile(name)));
+      const files = [...row.where.matchAll(/`([^`]+)`/g)]
+        .map((m) => testFile(m[1]))
+        .filter((f): f is string => f !== null);
       if (files.length === 0) continue;
-      const named = files.some((name) =>
-        new RegExp(`\\b${row.id}\\b`).test(readFileSync(testFile(name), "utf8")),
-      );
-      if (!named) missing.push(`${row.id}: ${files.join(", ")}`);
+      const tested = named(files.map((f) => readFileSync(f, "utf8")).join("\n"));
+      for (const id of [...named(row.id)].filter(defined))
+        if (!tested.has(id)) missing.push(`${id}: ${row.where}`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it("reads a range as each requirement in it", () => {
+    expect([...named("AD-10 to AD-13, SEC-5a")]).toEqual([
+      "AD-10",
+      "AD-11",
+      "AD-12",
+      "AD-13",
+      "SEC-5a",
+    ]);
+    expect([...named("AN-19 to AN-21a")]).toEqual(["AN-19", "AN-20", "AN-21", "AN-21a"]);
+    expect([...named("DM-15d to DM-15f")]).toEqual(["DM-15d", "DM-15e", "DM-15f"]);
   });
 });

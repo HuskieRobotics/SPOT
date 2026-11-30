@@ -73,7 +73,9 @@ also uses. Each ends with what v6 does (audited in document 23).
 - **F-14** `initSidebarToggle.updateButtonLayout` calls `className.equals` (not a function);
   unreachable in practice.
 - **F-15** The Edit page ignores QR-cached TMPs (merge commented out) while the analysis page
-  merges them; the two views can disagree.
+  merges them; the two views can disagree. **v6 (#411):** the scanner sends what it scans, and
+  lists on its own page what waits. The edit page shows what the server holds. Only the scanning
+  device's analysis adds what it has not sent, and says how many (AN-8).
 - **F-16** Service worker pre-caches CDN URLs (fonts, plotly, unpkg) — install fails entirely if
   any single URL is unreachable at install time.
 - **F-17** `Popup` for `connect_error` fires on every reconnect attempt, spamming the UI when
