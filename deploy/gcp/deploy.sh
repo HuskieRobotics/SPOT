@@ -200,4 +200,9 @@ case "$body" in
   ;;
 esac
 echo "Sign in at $URL/admin with the admin password, and create the event."
-echo "Then check it through Google's front end: npm run deploy:check -- $URL"
+echo "Then check it through Google's front end (deploy/gcp/README.md, step 4):"
+if [ ! -x node_modules/.bin/tsx ]; then
+  echo "  nvm install 24 && MONGOMS_DISABLE_POSTINSTALL=1 npm ci    # once: the check's tools"
+fi
+echo "  read -rs SPOT_ADMIN_PASSWORD && export SPOT_ADMIN_PASSWORD"
+echo "  npm run deploy:check -- $URL"

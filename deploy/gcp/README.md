@@ -75,17 +75,29 @@ version.
 
 ## 4. Check it
 
-From a computer with Node 24 and a copy of the repository, as `deploy/aws/README.md` step 7
-describes (with the admin password in the environment):
+In Cloud Shell, in the same folder. The check needs Node 24 and the repository's tools, which the
+deploy did not install. Install them the first time (2 to 3 minutes; Cloud Shell keeps them):
 
 ```sh
+cd ~/SPOT
+nvm install 24
+MONGOMS_DISABLE_POSTINSTALL=1 npm ci
+```
+
+Without them, the check stops at once with `tsx: command not found`. In a later Cloud Shell
+session, run `nvm use 24` before the check.
+
+Then give it the admin password at a prompt that hides it, so it can sign in and check the admin
+cookie (`deploy/aws/README.md` step 7 says why never to type it in a command), and run it:
+
+```sh
+read -rs SPOT_ADMIN_PASSWORD && export SPOT_ADMIN_PASSWORD
 npm run deploy:check -- https://spot-abc123-uc.a.run.app
 ```
 
 It takes about 90 seconds, and checks what phones depend on: SPOT and its database answer, HTTP
 goes to HTTPS, a stream arrives as it is sent and stays open, and the admin cookie is `Secure`.
-Cloud Shell can run it too: `nvm install 24`, then `MONGOMS_DISABLE_POSTINSTALL=1 npm ci`, then
-the command above.
+Any computer with Node 24 and a copy of the repository can run it the same way, after `npm ci`.
 
 ## Updating
 
