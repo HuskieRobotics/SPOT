@@ -69,7 +69,7 @@ export interface WriteReport {
   };
   /**
    * Every v5 record is written, present, deleted, or left out with a reason: here, or by the
-   * migration (a blank record, or a skipped event's).
+   * migration (its report's `leftOut`).
    */
   accountedFor: boolean;
 }
@@ -213,6 +213,8 @@ export async function writeMigration(
       r.withConflictingEvent +
       r.nonceConflicts +
       leftOut.blank.length +
+      leftOut.withoutEvent.length +
+      leftOut.outsideSeason.length +
       skipped ===
     v5Performances;
   return report;

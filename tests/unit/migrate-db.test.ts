@@ -258,33 +258,43 @@ describe("#416: npm run migrate", () => {
     expect(r.stdout).not.toContain("performances"); // nothing read or migrated first
   }, 60_000);
 
-  it("ST-10: records with no event v5 has stop it before v6, grouped by what they hold", () => {
+  it("#416, ST-10: --season, --event, and records with no event: left out, listed, counted", () => {
     const dir = mkdtempSync(join(tmpdir(), "spot-migrate-"));
     try {
       const v5 = v5Export(2026);
-      const [a, b, c] = v5.performances;
+      const [a, b, c, d] = v5.performances;
       delete a.eventNumber;
       delete b.eventNumber;
       c.eventNumber = 2; // v4 stored an integer
+      d.timestamp = { $numberLong: String(Date.parse("2025-11-05T18:00:00Z")) }; // a test, in 2025
       const performances = join(dir, "teamMatchPerformances.json");
       writeFileSync(performances, JSON.stringify(v5.performances));
-      const r = run(
-        [
-          "--config",
-          "config/match-scouting.json",
-          "--performances",
-          performances,
-          "--events",
-          dump("events"),
-        ],
-        { MONGODB_URI: mongo.uri },
+      const args = [
+        "--config",
+        "config/match-scouting.json",
+        "--performances",
+        performances,
+        "--events",
+        dump("events"),
+      ];
+      const r = run([...args, "--season", "2026", "--event", "2026mnwi_official"], {
+        MONGODB_URI: mongo.uri,
+      });
+      expect(r.status, r.stderr).toBe(0);
+      expect(r.stdout).toContain("left out, no event v5 has (3):");
+      expect(r.stdout).toMatch(/eventNumber none: 2 records, matches \d+–\d+, submitted 2026-/);
+      expect(r.stdout).toMatch(/eventNumber 2: 1 records/);
+      expect(r.stdout).toContain(
+        "left out, submitted outside 2026 (1):\n  2026mnwi_official: 1 records",
       );
-      expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toContain("records whose event v5's events don't have (3):");
-      expect(r.stderr).toMatch(/eventNumber none: 2 records, matches \d+–\d+, submitted 20/);
-      expect(r.stderr).toMatch(/eventNumber 2: 1 records/);
-      expect(r.stderr).toContain("3 records with no event v5 has");
-      expect(r.stdout).not.toContain("dry run against");
+      for (const code of ["2025ilch_SPOT_TestData", "2026ilch_official", "2026joh_official"])
+        expect(r.stdout).toContain(`skipped event ${code} (0 records)`);
+      expect(r.stdout).toContain("events: would write 1, already there 0");
+      expect(r.stdout).toContain("records: would write 431, already there 0");
+      expect(r.stdout).toContain("every v5 record is accounted for");
+
+      expect(run([...args, "--season", "26"]).stderr).toMatch(/--season takes the season's year/);
+      expect(run([...args, "--event", "2026mnwi_offical"]).status).toBe(2);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

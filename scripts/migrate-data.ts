@@ -9,9 +9,14 @@
  *   --from-database                    v5's database, at V5_MONGODB_URI
  *   --performances <file> --events <file>   a mongoexport of it
  *
- * Left out, and listed in the report (both stay in v5's database):
+ * Left out, and listed in the report (all of it stays in v5's database):
  *   records with no match or no team (a phone submitted before choosing them)
- *   --skip-event <code>, once per event: a test event, or a misspelled one
+ *   records whose event v5's events don't have (v6 keeps every record under its event)
+ *   --season <year>          events whose code starts with another year, and records submitted
+ *                            in another year: v5's databases gathered training on old games and
+ *                            tests for the next
+ *   --skip-event <code>      once per event: a test event, or a misspelled one
+ *   --event <code>           once per event to migrate: every other event is skipped
  *
  * What it does:
  *   always       migrates, validates every document, and prints the report
@@ -22,8 +27,7 @@
  * The database addresses come from the environment, never the command line, where the shell
  * would keep their passwords. Both databases must answer before it reads anything: if one
  * doesn't, it says what to fix, as the settings page does, and exits 2. Exit 1 if a document is
- * invalid or a record's event is not one of v5's (then nothing is written), or if a v5 record is
- * not accounted for.
+ * invalid (then nothing is written), or if a v5 record is not accounted for.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,7 +36,12 @@ import type { MatchScoutingConfig } from "../src/config/types";
 import { assertValid } from "../src/config/validate";
 import { validateDocument, type DocumentKind } from "../src/data/validate";
 import { ensureCollections } from "../src/db/collections";
-import { migrate, type V5Event, type V5Performance } from "../src/migrate/v5-to-v6";
+import {
+  migrate,
+  type BlankRecord,
+  type V5Event,
+  type V5Performance,
+} from "../src/migrate/v5-to-v6";
 import { readV5Database, writeMigration, type WriteReport } from "../src/migrate/write";
 import { databaseHint, redact } from "../src/server/status";
 
@@ -47,7 +56,8 @@ const all = (name: string) => argv.flatMap((a, i) => (a === `--${name}` ? [argv[
 
 const USAGE = `usage: npm run migrate -- --config <match-scouting.json>
          (--from-database | --performances <file> --events <file>)
-         [--skip-event <code> ...] [--out <dir>] [--write] [--tenant <id>] [--now <epoch ms>]
+         [--season <year>] [--event <code> ...] [--skip-event <code> ...]
+         [--out <dir>] [--write] [--tenant <id>] [--now <epoch ms>]
   --from-database  reads v5's database at V5_MONGODB_URI
   --write          writes into v6's database at MONGODB_URI (without it, a dry run)`;
 
@@ -120,6 +130,22 @@ function printWrite(r: WriteReport) {
   );
 }
 
+/** Left-out records, one line per group: how many, their matches, when, and their actions. */
+function printGroups(title: string, records: BlankRecord[], prefix = "") {
+  if (!records.length) return;
+  console.log(title);
+  const day = (ms: number) => (Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "?");
+  for (const [key, group] of Map.groupBy(records, (b) => b.event)) {
+    const matches = group.map((b) => b.matchNumber);
+    const times = group.map((b) => b.submittedAt).sort((a, b) => a - b);
+    console.log(
+      `  ${prefix}${key}: ${group.length} records, matches ${Math.min(...matches)}–` +
+        `${Math.max(...matches)}, submitted ${day(times[0])} to ${day(times.at(-1)!)}, ` +
+        `${group.reduce((n, b) => n + b.actions, 0)} actions`,
+    );
+  }
+}
+
 async function main() {
   const configFile = flag("config");
   const fromDatabase = has("from-database");
@@ -128,6 +154,10 @@ async function main() {
   if (!configFile || (!fromDatabase && (!performancesFile || !eventsFile))) fail(USAGE);
   if (has("write") && !process.env.MONGODB_URI)
     fail("--write writes into the database at MONGODB_URI: set it in the environment first.");
+  const seasonFlag = flag("season");
+  if (seasonFlag !== undefined && !/^\d{4}$/.test(seasonFlag))
+    fail("--season takes the season's year, as in --season 2025.");
+  const season = seasonFlag === undefined ? undefined : Number(seasonFlag);
 
   const read = (f: string) => JSON.parse(readFileSync(f, "utf8"));
   const config = read(configFile) as MatchScoutingConfig;
@@ -159,14 +189,21 @@ async function main() {
   }
 
   // A code that names no event would migrate the event meant to be skipped: refuse it.
-  const skipEvents = all("skip-event");
   const codes = new Set(v5.events.map((e) => e.code));
-  for (const code of skipEvents)
+  const only = all("event");
+  for (const code of [...all("skip-event"), ...only])
     if (!code || !codes.has(code))
       fail(`There is no event ${code} in v5's data. Its events: ${[...codes].join(", ")}`);
+  const skipEvents = [
+    ...new Set([
+      ...all("skip-event"),
+      ...(only.length ? [...codes].filter((c) => !only.includes(c)) : []),
+    ]),
+  ];
 
   const result = migrate(v5, {
     skipEvents,
+    season,
     config,
     tenantId: flag("tenant"),
     now: flag("now") ? Number(flag("now")) : undefined,
@@ -223,33 +260,21 @@ async function main() {
       `shift numbers: ${r.shiftNumbering.disagree} of ${r.shiftNumbering.actions} actions in ` +
         `${r.shiftNumbering.performances.length} performances do not fit their clock slot (#326)`,
     );
-  if (r.leftOut.blank.length) {
-    console.log(`left out, no match or no team (${r.leftOut.blank.length}):`);
-    for (const b of r.leftOut.blank)
+  const { blank, withoutEvent, outsideSeason, skippedEvents } = r.leftOut;
+  if (blank.length) {
+    console.log(`left out, no match or no team (${blank.length}):`);
+    for (const b of blank)
       console.log(
         `  ${b.id} ${b.event} match ${b.matchNumber} team ${b.team}, ${b.actions} actions, ` +
           new Date(b.submittedAt).toISOString(),
       );
   }
-  for (const e of r.leftOut.skippedEvents)
-    console.log(`skipped event ${e.code} (${e.records} records)`);
-  if (r.withoutEvent.length) {
-    // Grouped by what eventNumber holds, which says how each could get its event.
-    console.error(`records whose event v5's events don't have (${r.withoutEvent.length}):`);
-    const groups = Map.groupBy(r.withoutEvent, (b) => b.event);
-    const day = (ms: number) =>
-      Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "?";
-    for (const [held, records] of groups) {
-      const matches = records.map((b) => b.matchNumber);
-      const times = records.map((b) => b.submittedAt).sort((a, b) => a - b);
-      console.error(
-        `  eventNumber ${held}: ${records.length} records, matches ${Math.min(...matches)}` +
-          `–${Math.max(...matches)}, submitted ${day(times[0])} to ${day(times.at(-1)!)}, ` +
-          `${records.reduce((n, b) => n + b.actions, 0)} actions`,
-      );
-    }
-    if (!outDir) console.error("  each is listed in report.json: add --out <dir>");
-  }
+  // Grouped, as there can be many: by what eventNumber holds, or by event.
+  printGroups(`left out, no event v5 has (${withoutEvent.length}):`, withoutEvent, "eventNumber ");
+  printGroups(`left out, submitted outside ${season} (${outsideSeason.length}):`, outsideSeason);
+  if ((withoutEvent.length || outsideSeason.length) && !outDir)
+    console.log("  each is listed in report.json: add --out <dir>");
+  for (const e of skippedEvents) console.log(`skipped event ${e.code} (${e.records} records)`);
   if (r.mergedScouters.length)
     console.log(
       `merged scouter spellings: ` +
@@ -258,9 +283,8 @@ async function main() {
   if (outDir) console.log(`wrote ${outDir}`);
 
   // ---- v6's database
-  const stopped = invalid > 0 || r.withoutEvent.length > 0;
-  let exitCode = stopped ? 1 : 0;
-  if (target && !stopped) {
+  let exitCode = invalid ? 1 : 0;
+  if (target && !invalid) {
     const write = has("write");
     console.log(`${write ? "writing into" : "dry run against"} v6's database ${place(target)}`);
     const db = target.db();
@@ -269,18 +293,12 @@ async function main() {
     printWrite(report);
     if (!report.accountedFor) exitCode = 1;
     if (!write) console.log("nothing was written: add --write to write it");
-  } else if (stopped) {
-    console.error("nothing was compared with or written to v6's database:");
-    if (invalid)
-      console.error(
-        `  ${invalid} invalid documents. Fix them in v5's data, or skip their event ` +
-          "(--skip-event), and run it again.",
-      );
-    if (r.withoutEvent.length)
-      console.error(
-        `  ${r.withoutEvent.length} records with no event v5 has. v6 keeps every record under ` +
-          "its event, so each needs one.",
-      );
+  } else if (invalid) {
+    console.error(
+      `${invalid} invalid documents: nothing was compared with or written to v6's database. ` +
+        "Fix them in v5's data, or skip their event (--skip-event, --event, --season), and run " +
+        "it again.",
+    );
   }
   await target?.close();
   await source?.close();

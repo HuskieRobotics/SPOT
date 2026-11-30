@@ -162,17 +162,18 @@ export interface MigrationReport {
   mergedScouters: MergedScouter[];
   /** Performances whose source was a scanned QR code, so they carry no scouter. */
   qrPerformances: number;
-  /**
-   * Records whose event v5's events don't have: no `eventNumber`, a v4 integer (ST-10), or an id
-   * of no event. v6 keeps every record under its event, so these are not migrated, and the
-   * migration stops before v6's database until each has one (#416).
-   */
-  withoutEvent: BlankRecord[];
-  /** What was not migrated, and why (#416). Both stay in v5's database. */
+  /** What was not migrated, and why (#416). All of it stays in v5's database. */
   leftOut: {
     /** Records with no match or no team: a phone submitted before either was chosen. */
     blank: BlankRecord[];
-    /** Events skipped by name (`skipEvents`), such as test events, with their records. */
+    /**
+     * Records whose event v5's events don't have: no `eventNumber`, a v4 integer (ST-10), or a
+     * deleted event's id. v6 keeps every record under its event.
+     */
+    withoutEvent: BlankRecord[];
+    /** With `season`: records submitted in another year (UTC), such as tests for the next. */
+    outsideSeason: BlankRecord[];
+    /** Events skipped (`skipEvents`, or another season's), with their records. */
     skippedEvents: { code: string; records: number }[];
   };
 }
@@ -192,6 +193,12 @@ export interface MigrateOptions {
   now?: number;
   /** Codes of events not to migrate, with their records (test events, misspelled ones). */
   skipEvents?: readonly string[];
+  /**
+   * The season migrated. v5's databases gathered other seasons' data (training on old games,
+   * testing for the next): events whose code starts with another year are skipped, and records
+   * submitted in another year (UTC) are left out.
+   */
+  season?: number;
 }
 
 /**
@@ -285,7 +292,10 @@ export function migrate(
   const now = options.now ?? Date.now();
   const { config } = options;
 
+  const { season } = options;
   const skip = new Set(options.skipEvents ?? []);
+  if (season !== undefined)
+    for (const e of input.events) if (!e.code.startsWith(String(season))) skip.add(e.code);
   const skippedIds = new Map(
     input.events.filter((e) => skip.has(e.code)).map((e) => [hex(e._id), e.code]),
   );
@@ -298,6 +308,7 @@ export function migrate(
   const skippedCounts = new Map([...skippedIds.values()].map((code) => [code, 0]));
   const blank: BlankRecord[] = [];
   const withoutEvent: BlankRecord[] = [];
+  const outsideSeason: BlankRecord[] = [];
   const kept = input.performances.filter((p) => {
     const eventId = hex(p.eventNumber);
     const skippedCode = skippedIds.get(eventId);
@@ -315,9 +326,11 @@ export function migrate(
       actions: (p.actionQueue ?? []).length,
       submittedAt: num(p.timestamp),
     };
-    // A blank record is left out whatever its event; one with no event v5 has stops the run.
+    // Each left-out record is listed once, under the first of these that fits.
     if (isBlank(matchNumber, team)) blank.push(listed);
     else if (!codes.has(eventId)) withoutEvent.push(listed);
+    else if (season !== undefined && new Date(listed.submittedAt).getUTCFullYear() !== season)
+      outsideSeason.push(listed);
     else return true;
     return false;
   });
@@ -445,9 +458,10 @@ export function migrate(
       supersededPerformances,
       mergedScouters,
       qrPerformances,
-      withoutEvent,
       leftOut: {
         blank,
+        withoutEvent,
+        outsideSeason,
         skippedEvents: [...skippedCounts].map(([code, records]) => ({ code, records })),
       },
     },

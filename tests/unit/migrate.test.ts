@@ -291,7 +291,7 @@ describe("migration edge cases", () => {
     expect(odd.report.leftOut.blank).toEqual([]);
   });
 
-  it("#416, ST-10: a record whose event v5 lacks is held out and named by what it holds", () => {
+  it("#416, ST-10: a record whose event v5 lacks is left out and named by what it holds", () => {
     const config = read("config", "match-scouting.json") as MatchScoutingConfig;
     const event: V5Event = { _id: { $oid: "b".repeat(24) }, code: "2025ilch_official" };
     const record = (id: string, eventNumber: V5Performance["eventNumber"]) => ({
@@ -309,14 +309,14 @@ describe("migration edge cases", () => {
           record("2", null),
           record("3", 2), // v4 stored an integer
           record("4", { $oid: "e".repeat(24) }), // an event since deleted
-          { ...record("5", undefined), matchNumber: 0 }, // blank wins: left out, not stopped
+          { ...record("5", undefined), matchNumber: 0 }, // listed once, as blank
         ],
         events: [event],
       },
       { config, now: NOW },
     );
     expect(performances.map((p) => p._id)).toEqual(["a".repeat(24)]);
-    expect(report.withoutEvent.map((b) => [b.id[0], b.event])).toEqual([
+    expect(report.leftOut.withoutEvent.map((b) => [b.id[0], b.event])).toEqual([
       ["1", "none"],
       ["2", "none"],
       ["3", "2"],
@@ -324,6 +324,44 @@ describe("migration edge cases", () => {
     ]);
     expect(report.leftOut.blank.map((b) => [b.id[0], b.event])).toEqual([["5", "none"]]);
     expect(report).toMatchObject({ v5Performances: 6, performances: 1 });
+  });
+
+  it("#416: --season skips other years' events and leaves out records submitted in another", () => {
+    const config = read("config", "seasons", "2025", "match-scouting.json") as MatchScoutingConfig;
+    const real: V5Event = { _id: { $oid: "b".repeat(24) }, code: "2025cur_official" };
+    const old: V5Event = { _id: { $oid: "c".repeat(24) }, code: "2024joh_training" };
+    const at = (id: string, iso: string, eventId = "b") => ({
+      ...base,
+      _id: { $oid: id.repeat(24) },
+      eventNumber: { $oid: eventId.repeat(24) },
+      timestamp: Date.parse(iso),
+    });
+    const { events, performances, report } = migrate(
+      {
+        performances: [
+          at("1", "2025-04-17T15:00:00Z"),
+          at("2", "2025-12-31T23:59:59Z"), // the year is UTC's
+          at("3", "2023-03-06T23:32:08Z"), // an old game's record under this season's event
+          at("4", "2026-01-19T16:23:05Z"), // testing for the next season
+          at("5", "2024-04-18T12:00:00Z", "c"),
+        ],
+        events: [real, old],
+      },
+      { config, now: NOW, season: 2025 },
+    );
+    expect(events.map((e) => e.code)).toEqual(["2025cur_official"]);
+    expect(performances.map((p) => p._id[0])).toEqual(["1", "2"]);
+    expect(report.leftOut.outsideSeason.map((b) => [b.id[0], b.event])).toEqual([
+      ["3", "2025cur_official"],
+      ["4", "2025cur_official"],
+    ]);
+    expect(report.leftOut.skippedEvents).toEqual([{ code: "2024joh_training", records: 1 }]);
+    // Without a season, nothing is left out for its year.
+    const all = migrate(
+      { performances: [at("3", "2023-03-06T23:32:08Z")], events: [real] },
+      { config, now: NOW },
+    );
+    expect(all.performances).toHaveLength(1);
   });
 
   it("#416: skips the events named, with their records, their scouters and their unknown ids", () => {

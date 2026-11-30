@@ -111,12 +111,6 @@ come from the environment, never the command line. A document that fails validat
 before anything is written. Both databases must answer before it reads anything; if one doesn't,
 it says what to fix, as the settings page does (ST-8).
 
-**A record whose event v5's `events` don't have also stops it** (#416, ST-10): one with no
-`eventNumber`, a v4 integer that v5's conversion missed, or the id of an event since deleted. v6
-keeps every record under its event, so the report groups these by what `eventNumber` holds, with
-their matches and dates, and nothing is compared or written until each has one. The real 2025
-database has at least one with no `eventNumber`; the oracle's copy of it has none.
-
 **Writing is insert only, so it can run again** (#416), to finish after a failure, to check it,
 or to bring over records scouted in v5 since:
 
@@ -131,20 +125,34 @@ or to bring over records scouted in v5 since:
 - the report counts each v5 record as written, already there, deleted, or left out with its
   event, and says whether every one is accounted for (exit 1 if not).
 
-**Left out, and listed (decided 2026-11-29, from the real 2026 database).** Both stay in v5's
-database:
+**Left out, and listed (decided 2026-11-29, from the real 2026 and 2025 databases).** All of it
+stays in v5's database. v5 kept a database per season, but each gathered more: training on older
+games, tests of the next season's configuration under an old event, and records with no event.
 
 - **a record with no match or no team**, which v5 stored as 0 when a phone submitted before
   either was chosen. No analysis could use it. The real 2026 database had two, at
-  `2026joh_official`. Any other invalid value still stops the migration before anything is
-  written;
-- **an event named by `--skip-event <code>`**, with its records: a test event, or a misspelled
-  one. The real 2026 database had both: `2025ilch_SPOT_TestData`, 15 records scouted in February
-  with a configuration still being written (every action id the configuration cannot explain was
-  in it), and `2026joh_offical`, with none. A code v5 does not have stops the migration, so a
+  `2026joh_official`; 2025's had one. Any other invalid value still stops the migration before
+  anything is written;
+- **a record whose event v5's `events` don't have** (ST-10): no `eventNumber`, a v4 integer
+  that v5's conversion missed, or a deleted event's id. v6 keeps every record under its event.
+  The report groups them by what `eventNumber` holds, with their matches and dates. The real 2025
+  database had 45 with none, submitted from November 2025 to February 2026 while the 2026
+  configuration was tested; the oracle's copy of it has none;
+- **with `--season <year>`, another year's events, and records submitted in another year**
+  (UTC): the report groups the records by event. The real 2025 database had nine 2023 and 2024
+  events, whose records used those games' action ids and had no nonce, three records from March
+  2023 under `2025cur_official`, and 2026 tests: the 15 records of `2025cur_26testData` and one
+  under `2025cur_official`;
+- **an event named by `--skip-event <code>`**, or every event but those named by
+  `--event <code>`, with its records: a test event, or a misspelled one. The real 2026 database had
+  both: `2025ilch_SPOT_TestData`, 15 records scouted in February with a configuration still being
+  written (every action id the configuration cannot explain was in it), and `2026joh_offical`,
+  with none. From 2025's, the official events and the week 0 practice came over; its testing
+  events and those with no records did not. A code v5 does not have stops the migration, so a
   typo cannot migrate the event meant to be skipped.
 
-Neither makes scouter records or counts toward the report's unknown ids.
+None of it makes scouter records or counts toward the report's unknown ids, and the report counts
+it toward every v5 record.
 
 The cutover steps are in `deploy/README.md`. Tests: `tests/unit/migrate-db.test.ts`.
 
