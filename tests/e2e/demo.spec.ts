@@ -1,0 +1,103 @@
+/**
+ * Demo mode (#374), on the demo server: the same build with `SPOT_DEMO=true`, on an empty database
+ * it seeds itself (`tests/e2e/server.ts`, project "demo" in playwright.config.ts).
+ *
+ * - DM-MODE-1, DM-MODE-2 (T-5, T-6): a visitor signs in with the code the landing page shows, is
+ *   let into a match with no admin, scouts it, submits, sees it in the team view, and is given a
+ *   robot in the next match at once.
+ * - DM-MODE-5: every page says it is a demo.
+ * - DM-MODE-6: the admin pages are open to look at, and a change is refused with the reason.
+ */
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+function screen(page: Page) {
+  const region = page.getByRole("region", { name: "Scouting screen" });
+  return {
+    button: (id: string) => region.locator(`[data-button="${id}"]`),
+    clock: region.locator('[data-button="startGame"]'),
+  };
+}
+
+test("DM-MODE-1, DM-MODE-2, DM-MODE-5: sign in with the shown code, scout alone, and see it in analysis", async ({
+  page,
+  context,
+}) => {
+  await page.clock.install();
+  await page.goto("/");
+  await expect(page.getByRole("note", { name: "This is a demo of SPOT" })).toBeVisible();
+
+  // The landing page shows the demo's join code (decided 2026-11-29).
+  const shown = page.getByTestId("demo-join-code");
+  await expect(shown).toContainText("This is a demo of SPOT. Its join code is");
+  await shown.getByRole("button", { name: "Use the demo's code" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "I'm not on the list" }).click();
+  await expect(page.getByText("On a demo, any ID and name will do")).toBeVisible();
+
+  // Held a moment, so the waiting page shows what happens at a real event before a robot arrives.
+  let held: Route | null = null;
+  await page.route("**/api/scouter/stream**", (route) => {
+    held = route;
+  });
+  await page.getByLabel("Student ID").fill("visitor-e2e");
+  await page.getByLabel("Full name").fill("Pat Visitor");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByTestId("demo-waiting")).toContainText(
+    "At a real event, scouters wait here until six are ready, or until an admin lets them in",
+  );
+  await expect.poll(() => held !== null).toBe(true);
+  await held!.continue();
+  await page.unroute("**/api/scouter/stream**");
+
+  // A robot in the 41st match, the first the generated event left unscouted, and in at once.
+  const dialog = page.getByRole("alertdialog", { name: "Match information" });
+  await expect(dialog).toContainText(/You have been assigned team \d+ in Qual 41\./);
+  const team = /team (\d+)/.exec((await dialog.textContent())!)![1];
+  await dialog.getByRole("button", { name: "OK" }).click();
+  const s = screen(page);
+  await expect(s.clock).toBeVisible();
+
+  // The team's view before: the generated event's matches.
+  const analysis = await context.newPage();
+  await analysis.goto(`/analysis?event=demo_event&team=${team}`);
+  await expect(analysis.getByTestId("demo-note")).toContainText("its event is generated");
+  const notes = analysis.getByTestId("team-notes");
+  await expect(notes).toContainText("scouted");
+  const before = Number(/(\d+) match/.exec((await notes.textContent())!)![1]);
+
+  // Scout the match, and submit.
+  await s.clock.click();
+  await expect(s.clock).toContainText("| Auto");
+  await page.clock.fastForward("03:00");
+  await expect(s.clock).toHaveText("Submit Match");
+  await s.clock.click();
+
+  // The next match comes up at once, with a robot in it (DM-MODE-2).
+  await expect(dialog).toContainText(/You have been assigned team \d+ in Qual 42\./);
+
+  // DM-MODE-1: the match is in the team's view.
+  await analysis.reload();
+  await expect(notes).toContainText(`${before + 1} matches scouted`);
+});
+
+test("DM-MODE-5, DM-MODE-6: the admin pages are open to look at, and a change says why it is refused", async ({
+  page,
+}) => {
+  await page.goto("/admin/settings");
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByTestId("demo-note")).toContainText(
+    "you can look at every admin page, but not change anything",
+  );
+  await expect(page.getByRole("note", { name: "This is a demo of SPOT" })).toBeVisible();
+
+  // The reset is the team's own admin's; a visitor is told why not.
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Reset the demo" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "This is a demo of SPOT" }),
+  ).toContainText("you can look at every admin page, but not change anything");
+
+  // The edit page lists the generated records.
+  await page.goto("/admin/edit");
+  await expect(page.getByTestId("demo-note")).toBeVisible();
+});

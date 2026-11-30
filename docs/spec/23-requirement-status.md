@@ -389,7 +389,8 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | RT-9            | Done     | `registry`                                                                                                                      |
 | RT-10           | Replaced | by RT-25: a robot anyone holds, connected or not, is not free                                                                   |
 | RT-11           | Done     | `registry`. With RT-14a, a seventh scouter waits instead of doubling a robot                                                    |
-| RT-12, RT-13    | Replaced | by RT-12a. RT-13's demo start comes with demo mode (#374)                                                                       |
+| RT-12           | Replaced | by RT-12a                                                                                                                       |
+| RT-13           | Done     | v6: on a demo, SPOT lets in everyone with a robot and moves to the next match (#374); `demo`                                    |
 | RT-12a          | Done     | `registry`, `transport`, `admin-page`                                                                                           |
 | RT-14, RT-14a   | Done     | `registry`, `submission`                                                                                                        |
 | RT-14b          | Done     | `admin-page`; two admins in the browser test `tests/e2e/admin-page.spec.ts`                                                     |
@@ -423,6 +424,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
 | AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
+| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**                                                      |
 
 ### Document 18: offline, for scouting
 
@@ -646,6 +648,17 @@ failed to compile when the modules file was checked before any pipeline file (#3
 ## Phase 4: operations (in progress)
 
 Rows are added as each issue lands; the phase's audit (#418) checks them.
+
+### Document 01: demo mode (#374)
+
+| Id        | Status | Where                                                                          |
+| --------- | ------ | ------------------------------------------------------------------------------ |
+| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own         |
+| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
+| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                       |
+| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27) |
+| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218) |
+| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
 
 ### Document 10: setup and deployment
 

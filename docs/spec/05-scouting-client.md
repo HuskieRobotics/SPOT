@@ -374,7 +374,8 @@ Decided 2026-11-24:
 
 - **SC-7, SC-8** The landing page shows the logo, "SPOT", the version (from `package.json`), the
   sign-in screen, and links to feedback and the scouting-screen preview. Google sign-in is gone
-  (F-13). The demo label is not built yet: it comes with demo mode (DM-MODE-5, document 01).
+  (F-13). On a demo, the sign-in screen shows the demo's join code, with a button that fills
+  it in, and the waiting screen says what happens at a real event (#374, document 01).
 - **SC-1, OF-7** One status line on every signed-in page: the menu, the connection (**Connected**;
   **Disconnected** once connected since the page loaded; **Not connected** before that), and the
   match as the field names it (`Qual 12 | Team 3061`, DV-17) on the alliance's color with black

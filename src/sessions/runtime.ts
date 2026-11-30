@@ -12,6 +12,8 @@
  */
 import type { Db } from "mongodb";
 import { checkJoinCode, type JoinCodeCheck } from "@/auth/join-code";
+import { demoMatchDone, demoWaiting, nextDemoMatch } from "@/demo/match";
+import { isDemo } from "@/demo/mode";
 import { getDb } from "@/db/client";
 import { Refusal, refusalResponse } from "@/lib/refusal";
 import { getEvent } from "@/db/events";
@@ -33,6 +35,7 @@ import {
   type MatchLevel,
   type MatchRef,
   type ObjectIdHex,
+  type ScheduledMatch,
   type TenantId,
 } from "@/data/types";
 import type { TeamKey } from "@/data/team";
@@ -67,6 +70,8 @@ export interface RuntimeOptions {
   heartbeatMs?: number;
   sessions?: SessionStore;
   assignments?: AssignmentStore;
+  /** Demo mode (#374): SPOT lets visitors in and moves on to the next match. By default, the server's. */
+  demo?: boolean;
 }
 
 export interface AdminEntry {
@@ -103,6 +108,7 @@ export class Runtime {
   private readonly heartbeatMs: number;
   private readonly sessions: SessionStore;
   private readonly assignments: AssignmentStore;
+  private readonly demo: boolean;
 
   constructor(options: RuntimeOptions) {
     this.db = options.db;
@@ -112,6 +118,7 @@ export class Runtime {
     this.sessions = options.sessions ?? createSessionStore(sessionCollection(options.db));
     this.assignments =
       options.assignments ?? createAssignmentStore(assignmentCollection(options.db));
+    this.demo = options.demo ?? isDemo();
   }
 
   /** Run `task` after every earlier one, so events never interleave. */
@@ -232,6 +239,7 @@ export class Runtime {
         deviceId,
         connected: this.hub.isConnected(scouterId),
       });
+      await this.demoTurn();
       return {
         view: deviceView(this.state!, this.state!.entries[scouterId]),
         name: scouter.displayName,
@@ -247,6 +255,7 @@ export class Runtime {
       const type = action === "sign-out" ? "signOut" : action;
       const result = this.dispatch({ type, scouterId } as Without<RegistryEvent>);
       this.refuseIfError(result);
+      await this.demoTurn();
       if (action === "sign-out") {
         this.hub.signOutOtherDevices(scouterId, "");
         return null;
@@ -264,8 +273,10 @@ export class Runtime {
     let connection: Connection | undefined;
     const onClosed = (c: Connection) =>
       void this.serial(async () => {
-        if (this.hub.forget(c) && this.state?.entries[c.scouterId])
+        if (this.hub.forget(c) && this.state?.entries[c.scouterId]) {
           this.dispatch({ type: "disconnect", scouterId: c.scouterId });
+          await this.demoTurn();
+        }
       });
     const opened = await this.serial(async () => {
       const state = await this.required();
@@ -286,6 +297,7 @@ export class Runtime {
         this.heartbeatMs,
       );
       this.dispatch({ type: "connect", scouterId });
+      await this.demoTurn();
       // After the state, what an admin set for every device (A-19, SC-28).
       this.hub.send(scouterId, await this.settingsMessage());
       return body;
@@ -365,20 +377,64 @@ export class Runtime {
     return this.serial(async () => {
       const state = await this.required();
       const schedule = await getSchedule(this.db, state.eventId, this.tenantId);
-      const match = currentMatchOf(effectiveMatches(schedule), ref);
-      if (ref !== null && !match)
-        throw new Refusal(
-          404,
-          "no-such-match",
-          `${matchLabel(ref.level, ref.number)} is not in the schedule.`,
-        );
-      await updateSchedule(
-        this.db,
-        state.eventId,
-        { currentMatch: ref },
-        { tenantId: this.tenantId, now: this.now() },
+      await this.moveTo(state.eventId, effectiveMatches(schedule), ref);
+      await this.demoTurn();
+    });
+  }
+
+  /** Make `ref` the current match, saved with the schedule; inside `serial`. */
+  private async moveTo(eventId: ObjectIdHex, matches: ScheduledMatch[], ref: MatchRef | null) {
+    const match = currentMatchOf(matches, ref);
+    if (ref !== null && !match)
+      throw new Refusal(
+        404,
+        "no-such-match",
+        `${matchLabel(ref.level, ref.number)} is not in the schedule.`,
       );
-      this.dispatch({ type: "setMatch", match });
+    await updateSchedule(
+      this.db,
+      eventId,
+      { currentMatch: ref },
+      { tenantId: this.tenantId, now: this.now() },
+    );
+    this.dispatch({ type: "setMatch", match });
+  }
+
+  /**
+   * On a demo (#374, DM-MODE-2, RT-13), SPOT does what an admin would, after anything that may
+   * change who is waiting; inside `serial`.
+   *
+   * - **The next match:** once the current one is over, the next comes up, so a visitor who
+   *   submits is given a robot in it.
+   * - **Letting in:** everyone waiting with a robot in the match is let in at once. Nobody waits
+   *   for six scouters, which a demo rarely has, or for an admin, who is not there.
+   */
+  private async demoTurn() {
+    if (!this.demo || !this.state?.match) return;
+    if (demoMatchDone(this.state)) {
+      const state = this.state;
+      const matches = effectiveMatches(await getSchedule(this.db, state.eventId, this.tenantId));
+      const next = nextDemoMatch(matches, state.match!);
+      if (next) await this.moveTo(state.eventId, matches, next);
+    }
+    if (this.state?.match && demoWaiting(this.state)) this.dispatch({ type: "adminStart" });
+  }
+
+  /**
+   * Start the active event afresh (the demo's reset, AD-27): every device signs in again, the
+   * event's sessions and assignments are removed and written, and only then does `task` rewrite
+   * the event's data, so nothing saved behind brings them back. The registry loads again after.
+   */
+  restart<T>(task: () => Promise<T>): Promise<T> {
+    return this.serial(async () => {
+      this.hub.signOutAll();
+      if (this.state) {
+        this.sessions.removeEvent(this.state.eventId, this.tenantId);
+        this.assignments.removeEvent(this.state.eventId, this.tenantId);
+      }
+      await Promise.all([this.sessions.flush(), this.assignments.flush()]);
+      this.state = null;
+      return task();
     });
   }
 
@@ -393,6 +449,7 @@ export class Runtime {
     return this.serial(async () => {
       await this.required();
       this.refuseIfError(this.dispatch({ type: "release", scouterId, to }));
+      await this.demoTurn();
     });
   }
 
@@ -400,6 +457,7 @@ export class Runtime {
     return this.serial(async () => {
       await this.required();
       this.refuseIfError(this.dispatch({ type: "remove", scouterId }));
+      await this.demoTurn();
     });
   }
 

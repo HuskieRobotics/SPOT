@@ -99,6 +99,35 @@ tabulated in document 06.
 - **DM-MODE-6** Destructive and outward-facing actions stay refused in demo mode, and the
   refusal MUST say why rather than failing silently.
 
+**v6 (#374, decided 2026-11-29).** `src/demo/`; tests `tests/unit/demo.test.ts` and
+`tests/e2e/demo.spec.ts`.
+
+- **Turning it on (DM-MODE-3):** `SPOT_DEMO=true` in the server's environment, read once as SPOT
+  starts.
+- **Its own database (DM-MODE-4):** a demo runs on a server and an empty database of its own. Demo
+  mode refuses a database that holds any other event, so real data is never touched.
+- **A generated event (DM-MODE-4):** the first page anyone opens seeds `demo_event` from the
+  active season's configuration with document 22's generator: 60 qualifications scheduled, the
+  first 40 scouted, with TBA-style results and component OPRs for those 40. The current match is
+  the 41st, so a visitor's record is the only one for its robot. The roster starts empty, and
+  visitors add themselves. SPOT never asks TBA about the event (its key `demo` names no event and
+  no season folder, so the active season reads it).
+- **Signing in (DM-MODE-1):** the landing page shows the demo's join code, with a button that
+  fills it in. Sign-in is otherwise the same as at an event.
+- **Scouting alone (DM-MODE-2, RT-13):** visitors share the current match, as scouters do at an
+  event. SPOT does what an admin would: everyone waiting with a robot is let in at once, and when
+  the current match is over (submitted, and no connected scouter still holds a robot in it
+  unfinished), the next one comes up. After the 60th, it goes back to the 41st. The waiting
+  screen says that at a real event scouters wait until six are ready, or until an admin lets them
+  in, so nobody takes a demo's speed for the real thing, or a real event's wait for a fault.
+- **The admin pages (DM-MODE-6):** open to look at without the password. Every change a visitor
+  makes is refused with 403 and why. The team's own admin signs in with the password as anywhere
+  else, may change anything, and resets the demo (AD-27).
+- **The label (DM-MODE-5):** one component in the root layout (`demo-label.tsx`, replacing #218's
+  copies) puts a "DEMO" tag in the corner of every page, over the scouting screen too, and a line
+  saying what a visitor can do at the top of the admin and analysis pages. A page learns it is a
+  demo from `/api/demo`, as demo mode is set when the server starts, not when it is built.
+
 ## Glossary
 
 | Term                              | Meaning                                                                                                                                                                                                            |
