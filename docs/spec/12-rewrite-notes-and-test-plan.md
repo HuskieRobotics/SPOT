@@ -173,6 +173,14 @@ active into inactive stop within 10 s after the switch. Two rules follow:
   Simulate Match is off for 2026 and its chance of winning needs `averageScores.total`. config:check
   reports no errors in them. The oracle comparison accepts the climb times and the new OPR as
   divergences (`attempt-climb-2026`, `opr-auto-fuel-2026`); the v1 files keep what v5 ran.
+- **F-30** v5's field map clamped a tap beside the picture onto its edge (`position.js`). The map
+  is drawn whole inside the screen (`object-fit: contain`), so a band beside it takes taps, and
+  each was stored as 0 or 100, off the field: 2026's picture has the field from about 12 % to
+  91 % down. The heatmap drew them there, below or beside the field's walls. Real data: two of
+  3061's Start Shooting taps in match 80 at `2026joh_official`, at `y: 100`.
+  **v6 (#432, decided 2026-11-29):** the map ignores a tap beside the picture and keeps waiting
+  (SC-32), and the heatmap leaves out a position on the picture's edge, which covers the
+  migrated records (document 09, HeatmapScatterPlot).
 
 ## Security concerns (all resolved 2026-09-17; see ADR 0004 and 0005)
 

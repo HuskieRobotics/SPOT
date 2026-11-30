@@ -690,7 +690,8 @@ function highlightGroup(config: MatchScoutingConfig, group: string): Set<string>
 /**
  * The scouter taps the field map (SC-32): x and y are whole percentages of the map from its
  * top-left corner, as the scouter sees it. A flipped field turns the map, so the stored position
- * is turned back and always reads the same way.
+ * is turned back and always reads the same way. A tap beside the picture is ignored, and the map
+ * keeps waiting: it marks no place, and v5 stored it on the picture's edge (F-30, #432).
  */
 export function placePosition(
   state: SessionState,
@@ -700,8 +701,9 @@ export function placePosition(
 ): SessionState {
   const index = state.awaitingPosition;
   if (index === null) return state;
-  const clamp = (v: number) => Math.min(100, Math.max(0, Math.round(v)));
-  const seen = { x: clamp(tap.x), y: clamp(tap.y) };
+  const onPicture = (v: number) => Number.isFinite(v) && v >= 0 && v <= 100;
+  if (!onPicture(tap.x) || !onPicture(tap.y)) return state;
+  const seen = { x: Math.round(tap.x), y: Math.round(tap.y) };
   const pos = context.settings.fieldFlipped ? { x: 100 - seen.x, y: 100 - seen.y } : seen;
   const queue = [...state.queue];
   const entry = queue[index];
