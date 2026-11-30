@@ -61,6 +61,9 @@ For each season to keep (2025 and 2026), from a computer with a copy of the repo
 
 4. In v6: the analysis page shows the season's events. On the edit page, merge each scouter
    rebuilt from v5 into their student ID once they have one (SEC-6a).
+   If one scouter's spots sit off the field on an event's heatmaps, their device measured taps
+   wrongly in v5 (F-31): remove that scouter's positions at that event with
+   `npm run positions:clear -- --event <code> --scouter <id>` (a dry run first, then `--write`).
 
 Then switch: choose v6's active event on its admin page, and give the scouters v6's address and
 join code. v5 can keep running until the season is checked. A record scouted in v5 after the

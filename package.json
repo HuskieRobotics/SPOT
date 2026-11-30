@@ -20,6 +20,7 @@
     "config:preview": "tsx scripts/config-preview.ts",
     "deploy:check": "tsx scripts/check-deploy.ts",
     "migrate": "tsx scripts/migrate-data.ts",
+    "positions:clear": "tsx scripts/clear-positions.ts",
     "generate": "tsx scripts/generate-data.ts"
   },
   "dependencies": {

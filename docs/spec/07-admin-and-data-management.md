@@ -159,6 +159,15 @@ project, run after the others, because it drives the registry every test shares)
   and adding that ID again finds the scouter kept rather than undoing the merge. A v5 record is
   never kept over a scouter with a student ID, who would leave the sign-in list. The page asks
   first, and cannot undo a merge.
+- **AD-26 Removing a scouter's positions at an event (#434, decided 2026-11-29).** When one
+  scouter's device recorded positions wrongly (F-31), `npm run positions:clear -- --event <code>
+--scouter <id>` removes the stored position from each action in that scouter's records at the
+  event. It counts the scouter's aliases as theirs (SEC-6a), and superseded records too. The
+  actions and the rest of each record stay, so every count stays; only the heatmap reads
+  positions. It is a dry run without `--write`, reads `MONGODB_URI` from the terminal's
+  environment as `npm run migrate` does, and prints matches and teams, never the scouter's name.
+  Run again, it removes nothing more. It is a command, not a page, for the rare device fault;
+  v5's database keeps the originals. Tests: `tests/unit/clear-positions.test.ts`.
 - **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
 
 Tests: `tests/unit/edit-page.test.ts`, `tests/e2e/edit-page.spec.ts`.

@@ -422,6 +422,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-18 to AD-21 | Done     | `scanner` (#411); the browser test `tests/e2e/scanner.spec.ts`                                             |
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
+| AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
 
 ### Document 18: offline, for scouting
 
@@ -633,6 +634,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | A-20        | Done   | `heatmap`; the browser test `tests/e2e/analysis.spec.ts`                                                                   |
 | F-18        | Done   | `modules`, `chart-modules`, `heatmap`, `win-chance`                                                                        |
 | F-30        | Done   | `heatmap` (#432); the map ignores a tap beside it in `scouting-session` (SC-32)                                            |
+| F-31        | Done   | `clear-positions` removes the v5 data (AD-26, #434); v6 measures a tap on the drawn picture (SC-32)                        |
 
 ### Documents 02, 17 and 18
 
