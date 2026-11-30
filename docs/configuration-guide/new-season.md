@@ -22,6 +22,12 @@ Name the folder exactly the year, `2026`. The analysis pages read an event with 
 for its year, so last season's events still show with last season's configuration. Without a
 folder for its year, an event is read with the files in `config/`, made for another game.
 
+Keep the same database. SPOT v5 started a new database each season, so the data's shape could
+change with the game. In v6 the stored records look the same for every game: a new game changes
+these files, not the database. One database keeps every season, so last season's events stay on
+the analysis pages and the roster carries over. Don't make a new database or change
+`MONGODB_URI` at kickoff.
+
 A mentor also removes the test that keeps `config/` equal to what the converter made from the
 2026 files (in `tests/unit/config-active.test.ts`), because you are about to edit them by hand.
 
@@ -88,3 +94,8 @@ their matches online. Before Week 0:
 
 Then students scout a Week 0 event's matches from its webcast, as they will at an event, and
 check that the analysis pages show what they recorded. Fix what it shows before week 1.
+
+If your team runs a demo, a public server where other teams try SPOT (`SPOT_DEMO=true`,
+`deploy/README.md`), reset it once the new files are on it: an admin signs in on its settings page
+and presses **Reset the demo**. The demo makes its pretend event from the active season's files,
+so until it is reset it shows last season's game.

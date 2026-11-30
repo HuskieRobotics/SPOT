@@ -1,0 +1,51 @@
+/**
+ * Demo mode (docs/spec/01 DM-MODE-1 to DM-MODE-6, #374): a server where anyone can try SPOT with
+ * nothing to install. They scout a pretend match alone and see it in analysis.
+ *
+ * It is a property of the deployment (DM-MODE-3): `SPOT_DEMO=true` in the server's environment,
+ * read once as the server starts. No setting or request turns it on or off while SPOT runs, so a
+ * real event's server can never become a demo by mistake.
+ *
+ * Constants only, and no database: `src/proxy.ts` reads it too.
+ */
+type Env = Readonly<Record<string, string | undefined>>;
+
+/** Whether an environment asks for demo mode. */
+export function demoFrom(env: Env): boolean {
+  return env.SPOT_DEMO === "true";
+}
+
+/** Read once, when the server first loads this module (DM-MODE-3). */
+const DEMO = demoFrom(process.env);
+
+export function isDemo(): boolean {
+  return DEMO;
+}
+
+/**
+ * The demo's one event, `demo_event`. Its TBA key names no season folder, so the active
+ * season's configuration reads it (CS-17), whichever game that is.
+ */
+export const DEMO_TBA_KEY = "demo";
+export const DEMO_LABEL = "event";
+export const DEMO_EVENT_CODE = `${DEMO_TBA_KEY}_${DEMO_LABEL}`;
+
+/** The generated event (docs/spec/22): 60 qualifications, the first 40 already scouted. */
+export const DEMO_MATCHES = 60;
+export const DEMO_SCOUTED = 40;
+export const DEMO_SEED = "spot-demo";
+
+/**
+ * Whether SPOT reads an event's schedule and results from TBA. The demo's are generated, and TBA
+ * has no event `demo`, so they are never read from it.
+ */
+export function readsTba(event: { tbaKey: string }): boolean {
+  return event.tbaKey !== DEMO_TBA_KEY;
+}
+
+/** The answer to a visitor's change on an admin page (DM-MODE-6). */
+export const DEMO_READ_ONLY = {
+  error: "demo",
+  message:
+    "This is a demo of SPOT: you can look at every admin page, but not change anything. Scout a match from the home page, then see it on the analysis page.",
+} as const;

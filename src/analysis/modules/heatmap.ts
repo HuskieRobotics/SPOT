@@ -6,6 +6,10 @@
  * and always the same way round: a tap on a turned map is stored turned back (SC-28). So the
  * module draws positions as stored, unless `coordinateTransform` changes them (A-20).
  *
+ * A position on the picture's edge, 0 or 100 on either axis, is left out (F-30, #432): v5 stored a
+ * tap beside the map there, so it marks no place, and a field picture leaves a margin around the
+ * field, so no tap on the field is there.
+ *
  * Nothing here changes the teams or the dataset it is given (F-18).
  */
 import type { Dataset } from "../engine";
@@ -79,10 +83,16 @@ function isPoint(value: unknown): value is Point {
   return typeof x === "number" && Number.isFinite(x) && typeof y === "number" && Number.isFinite(y);
 }
 
+/** Inside the picture, off its edge: a tap v5 clamped onto the edge was beside the map (F-30). */
+export function insidePicture({ x, y }: Point): boolean {
+  return x > 0 && x < 100 && y > 0 && y < 100;
+}
+
 /**
  * Each action group's positions, over every team shown. An action counts when its id is one of
  * the group's and it passes the group's period filters (#320); `config` resolves a `kinds`
- * filter's fixed kinds. An action with no position, or one the transform leaves out, is skipped.
+ * filter's fixed kinds. An action with no position, one on the picture's edge, or one the
+ * transform leaves out, is skipped.
  */
 export function heatmapGroups(
   dataset: Dataset,
@@ -102,6 +112,7 @@ export function heatmapGroups(
         .filter((a) => a && a.id === id && passesFilter(a, group, config))
         .map((a) => getPath(a, options.coordinatePath, null))
         .filter(isPoint)
+        .filter(insidePicture)
         .map((p) => transformPoint(p, options.coordinateTransform))
         .filter((p): p is Point => p !== null),
     }));

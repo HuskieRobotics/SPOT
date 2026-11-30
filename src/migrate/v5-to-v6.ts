@@ -43,7 +43,8 @@ export interface V5Performance {
   scouterId: string;
   robotNumber: V5Value;
   matchNumber: V5Value;
-  eventNumber: Ext | string;
+  /** An events document's id; v4 stored an integer (ST-10), and a record may have none. */
+  eventNumber?: Ext | string | number | null;
   matchId: string;
   matchId_rand: string;
   flagged?: boolean;
@@ -56,8 +57,16 @@ export interface V5Event {
 }
 
 /** mongoexport writes ObjectIds as `{"$oid": "..."}` and large integers as `{"$numberLong": "..."}`. */
-export function hex(value: Ext | string): string {
-  return typeof value === "string" ? value : (value.$oid ?? "");
+export function hex(value: Ext | string | number | null | undefined): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) return value.$oid ?? "";
+  return "";
+}
+
+/** What a v5 record's `eventNumber` holds, as text: an id, a v4 integer (ST-10), or none. */
+function eventNumberText(value: V5Performance["eventNumber"]): string {
+  if (value === undefined || value === null) return "none";
+  return hex(value) || JSON.stringify(value);
 }
 
 export function num(value: V5Value): number {
@@ -122,7 +131,21 @@ export interface MergedScouter {
   spellings: string[];
 }
 
+/** A v5 record that names no match or no robot, so no analysis could use it (#416). */
+export interface BlankRecord {
+  id: string;
+  /** The event's code, or what `eventNumber` holds when v5 has no such event. */
+  event: string;
+  matchNumber: number;
+  team: string;
+  actions: number;
+  submittedAt: number;
+}
+
 export interface MigrationReport {
+  /** Records read from v5: migrated (`performances`) plus those left out (`leftOut`). */
+  v5Performances: number;
+  /** Records migrated. */
   performances: number;
   actions: number;
   events: number;
@@ -139,6 +162,20 @@ export interface MigrationReport {
   mergedScouters: MergedScouter[];
   /** Performances whose source was a scanned QR code, so they carry no scouter. */
   qrPerformances: number;
+  /** What was not migrated, and why (#416). All of it stays in v5's database. */
+  leftOut: {
+    /** Records with no match or no team: a phone submitted before either was chosen. */
+    blank: BlankRecord[];
+    /**
+     * Records whose event v5's events don't have: no `eventNumber`, a v4 integer (ST-10), or a
+     * deleted event's id. v6 keeps every record under its event.
+     */
+    withoutEvent: BlankRecord[];
+    /** With `season`: records submitted in another year (UTC), such as tests for the next. */
+    outsideSeason: BlankRecord[];
+    /** Events skipped (`skipEvents`, or another season's), with their records. */
+    skippedEvents: { code: string; records: number }[];
+  };
 }
 
 export interface MigrationResult {
@@ -154,6 +191,22 @@ export interface MigrateOptions {
   tenantId?: string;
   /** Injected for deterministic tests. */
   now?: number;
+  /** Codes of events not to migrate, with their records (test events, misspelled ones). */
+  skipEvents?: readonly string[];
+  /**
+   * The season migrated. v5's databases gathered other seasons' data (training on old games,
+   * testing for the next): events whose code starts with another year are skipped, and records
+   * submitted in another year (UTC) are left out.
+   */
+  season?: number;
+}
+
+/**
+ * No match or no robot chosen: v5 stored 0 for each (#416). Any other bad value is not "blank":
+ * it stays in, so validation reports it and nothing is written.
+ */
+function isBlank(matchNumber: number, team: string): boolean {
+  return matchNumber === 0 || team === "0" || team === "";
 }
 
 // ---------------------------------------------------------------- events
@@ -239,7 +292,48 @@ export function migrate(
   const now = options.now ?? Date.now();
   const { config } = options;
 
-  const events = input.events.map((e) => migrateEvent(e, tenantId));
+  const { season } = options;
+  const skip = new Set(options.skipEvents ?? []);
+  if (season !== undefined)
+    for (const e of input.events) if (!e.code.startsWith(String(season))) skip.add(e.code);
+  const skippedIds = new Map(
+    input.events.filter((e) => skip.has(e.code)).map((e) => [hex(e._id), e.code]),
+  );
+  const codes = new Map(input.events.map((e) => [hex(e._id), e.code]));
+  const events = input.events
+    .filter((e) => !skip.has(e.code))
+    .map((e) => migrateEvent(e, tenantId));
+
+  // Left out before anything else is counted, so the report describes what is migrated.
+  const skippedCounts = new Map([...skippedIds.values()].map((code) => [code, 0]));
+  const blank: BlankRecord[] = [];
+  const withoutEvent: BlankRecord[] = [];
+  const outsideSeason: BlankRecord[] = [];
+  const kept = input.performances.filter((p) => {
+    const eventId = hex(p.eventNumber);
+    const skippedCode = skippedIds.get(eventId);
+    if (skippedCode !== undefined) {
+      skippedCounts.set(skippedCode, skippedCounts.get(skippedCode)! + 1);
+      return false;
+    }
+    const matchNumber = num(p.matchNumber);
+    const team = teamKeyFromV5(p.robotNumber);
+    const listed: BlankRecord = {
+      id: hex(p._id),
+      event: codes.get(eventId) ?? eventNumberText(p.eventNumber),
+      matchNumber,
+      team,
+      actions: (p.actionQueue ?? []).length,
+      submittedAt: num(p.timestamp),
+    };
+    // Each left-out record is listed once, under the first of these that fits.
+    if (isBlank(matchNumber, team)) blank.push(listed);
+    else if (!codes.has(eventId)) withoutEvent.push(listed);
+    else if (season !== undefined && new Date(listed.submittedAt).getUTCFullYear() !== season)
+      outsideSeason.push(listed);
+    else return true;
+    return false;
+  });
 
   const unknown = new Map<string, number>();
   const mismatches = new Map<string, PlacementMismatch>();
@@ -248,7 +342,7 @@ export function migrate(
   let actionCount = 0;
   let qrPerformances = 0;
 
-  const performances: TeamMatchPerformance[] = input.performances.map((p) => {
+  const performances: TeamMatchPerformance[] = kept.map((p) => {
     const isQr = scouterKey(p.scouterId ?? "") === QR_SCOUTER;
     if (isQr) qrPerformances++;
     let scouterId: string | null = null;
@@ -353,6 +447,7 @@ export function migrate(
     events,
     scouters,
     report: {
+      v5Performances: input.performances.length,
       performances: performances.length,
       actions: actionCount,
       events: events.length,
@@ -363,6 +458,12 @@ export function migrate(
       supersededPerformances,
       mergedScouters,
       qrPerformances,
+      leftOut: {
+        blank,
+        withoutEvent,
+        outsideSeason,
+        skippedEvents: [...skippedCounts].map(([code, records]) => ({ code, records })),
+      },
     },
   };
 }

@@ -2,7 +2,7 @@
  * Where on the field map a tap landed (docs/spec/05 SC-32). The map is drawn whole inside its box
  * (`object-fit: contain`), so the image may not fill the box; the tap is measured against the
  * drawn image, as a percentage of its width and height. A tap in the empty band beside the image
- * is clamped onto its edge by the session (`placePosition`).
+ * is outside 0–100, and the session ignores it (`placePosition`; F-30, #432).
  */
 export interface Box {
   left: number;

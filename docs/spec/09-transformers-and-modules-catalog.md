@@ -291,6 +291,10 @@ HeatmapScatterPlot draws on Plotly like the charts, from positions computed by p
   v1 converter sets it from `imgPath`. The option keeps its name (decided 2026-11-26).
 - **SC-28** A position is stored the same way round whatever the field orientation, so the module
   never turns one.
+- **F-30 (decided 2026-11-29, #432)** A position on the picture's edge, 0 or 100 on either axis,
+  is left out, before any transform. v5 stored a tap beside the map there, so it marks no place,
+  and v6 ignores such a tap (SC-32). A field picture leaves a margin around the field (2026's ends
+  at about 12 % and 91 % down), so no tap on the field is on the edge.
 - **Groups (#320)** An action counts in a group when its id is one of the group's and it passes
   the group's period filters; a `kinds` filter reads the season's match-scouting configuration,
   which every module is now given. With several groups, buttons choose the group shown, the

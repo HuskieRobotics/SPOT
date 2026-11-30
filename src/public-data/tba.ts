@@ -12,6 +12,7 @@ import type { TbaCoprs, TbaMatch } from "@/analysis/enrichment/tba";
 import { toTeamKey } from "@/data/team";
 import type { SpotEvent, TbaData, TbaTeam } from "@/data/types";
 import { getTbaData, saveTbaData } from "@/db/tba-data";
+import { readsTba } from "@/demo/mode";
 import { TbaError, tbaGet, type TbaFailure } from "@/tba/api";
 
 /** How old a copy may be before TBA is read again (NF-6). */
@@ -134,6 +135,8 @@ async function answer(
   const kept = await getTbaData(db, event._id, event.tenantId);
   const view = (d: TbaData | null) =>
     d && { matches: d.matches, coprs: d.coprs, teams: d.teams, fetchedAt: d.fetchedAt };
+  // The demo's copy is generated, and TBA has no such event (#374).
+  if (!readsTba(event)) return { data: view(kept), error: null };
   if (kept && now - kept.fetchedAt < TBA_DATA_STALE_MS) return { data: view(kept), error: null };
   try {
     const fresh: TbaData = {

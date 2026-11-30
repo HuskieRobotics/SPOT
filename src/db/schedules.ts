@@ -5,6 +5,7 @@
  */
 import type { Db } from "mongodb";
 import { assertValidDocument, COLLECTIONS } from "@/data/validate";
+import { replaceOrInsert } from "./upsert";
 import {
   DEFAULT_TENANT,
   type MatchRef,
@@ -73,6 +74,6 @@ export async function updateSchedule(
     updatedAt: now,
   };
   assertValidDocument("schedule", next);
-  await scheduleCollection(db).replaceOne({ _id: eventId, tenantId }, next, { upsert: true });
+  await replaceOrInsert(scheduleCollection(db), { _id: eventId, tenantId }, next);
   return next;
 }

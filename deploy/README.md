@@ -22,3 +22,79 @@ A process manager must give SPOT time to stop: on SIGINT or SIGTERM, with
 `NEXT_MANUAL_SIG_HANDLE=true` in its environment, SPOT closes the scouters' streams and saves the
 registry within 8 s (`src/server/shutdown.ts`). Without that setting, Next waits for the streams,
 which never end on their own.
+
+## Moving from v5 (the cutover, #416)
+
+v6 needs a database of its own. v5 and v6 have collections with the same names, so never point v6
+at v5's database (the migration refuses to). v5 kept a database per season; v6 keeps them all in
+one, with the events' codes telling them apart.
+
+For each season to keep (2025 and 2026), from a computer with a copy of the repository:
+
+1. Put both addresses in the terminal's environment, typed where they don't show, as
+   `deploy/aws/README.md` step 7 does for the admin password. `npm run migrate` reads them from
+   that terminal only, never from `.env.local`, so it writes only where you just said:
+
+   ```sh
+   read -rs V5_MONGODB_URI && export V5_MONGODB_URI   # that season's v5 database
+   read -rs MONGODB_URI && export MONGODB_URI         # v6's database
+   ```
+
+2. A dry run, with that season's configuration: `config/seasons/2025/match-scouting.json` for
+   2025, `config/match-scouting.json` for 2026.
+
+   ```sh
+   npm run migrate -- --from-database --config config/seasons/2025/match-scouting.json \
+     --season 2025 --out migration-2025
+   ```
+
+   It writes nothing. Check its report: no invalid documents, no unknown action ids, the scouter
+   spellings it merged, and "every v5 record is accounted for". Records with no match, no team or
+   no event are left out and listed. A season's v5 database also gathered training on older
+   games and tests of the next season's configuration: `--season <year>` leaves out events whose
+   code starts with another year, and records submitted in another year. To leave out a test event
+   or a misspelled one, add `--skip-event <its code>` for each, or name the events to keep with
+   `--event <its code>` for each. `--out` keeps the report as `report.json`, in a folder git
+   ignores, because it holds students' names.
+
+3. The same command with `--write`. Then run it again: it should write nothing more ("wrote 0").
+
+4. In v6: the analysis page shows the season's events. On the edit page, merge each scouter
+   rebuilt from v5 into their student ID once they have one (SEC-6a).
+   If one scouter's spots sit off the field on an event's heatmaps, their device measured taps
+   wrongly in v5 (F-31): remove that scouter's positions at that event with
+   `npm run positions:clear -- --event <code> --scouter <id>` (a dry run first, then `--write`).
+
+Then switch: choose v6's active event on its admin page, and give the scouters v6's address and
+join code. v5 can keep running until the season is checked. A record scouted in v5 after the
+migration comes over when the migration runs again; nothing already there is written twice, and
+nothing an admin deleted in v6 comes back.
+
+## A demo server (#374)
+
+A demo lets another team try SPOT with nothing to install: they open it, scout a pretend match,
+and see it in analysis (docs/spec/01, DM-MODE-1 to DM-MODE-6). It is a second deployment beside
+your team's, never the same one:
+
+- **Its own server:** deployed with the same recipe as yours, at its own address, such as
+  `demo.example.org`. On EC2 that is a second small instance ([`deploy/aws/`](aws/README.md)); on
+  Google Cloud, a second Cloud Run service (#415).
+- **Its own, empty database:** the same Atlas cluster will do, with another database name after
+  `.mongodb.net/` in its `MONGODB_URI`, such as `spot-demo`. The database user needs the same
+  roles on it as on yours (Atlas, Database Access). Demo mode refuses a database that holds any
+  other event, and stays shut until it has checked: pointed at your team's database by mistake,
+  it shows nothing, and the settings page says why.
+- **`SPOT_DEMO=true`** in its environment (`spot.env` on EC2). SPOT reads it as it starts; nothing
+  turns demo mode on or off while it runs.
+- **Its own `SPOT_ADMIN_PASSWORD`:** visitors don't need it, as they may look at every admin page
+  but change nothing; you sign in with it to reset the demo.
+- **No `TBA_API_KEY`:** the demo's event is generated, and SPOT never asks TBA about it.
+
+The first page anyone opens makes the demo's event, `demo_event`, from the active season's
+configuration: 60 matches scheduled and the first 40 scouted, so the analysis pages have every team
+to show. The landing page shows the join code. A visitor who signs in goes into the 41st match at
+once, and into the next one when they submit. The waiting screen explains that at a real event,
+scouters wait until six are ready, or until an admin lets them in.
+
+To clear what visitors added, an admin signs in, opens **Settings**, and presses **Reset the
+demo**. Reset it too after a new season's files go on it ([new-game checklist](../docs/configuration-guide/new-game-checklist.md)).

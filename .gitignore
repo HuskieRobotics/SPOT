@@ -56,3 +56,6 @@ config-preview.json
 
 # a student's practice copy from the Configuration Guide tutorial (docs/configuration-guide)
 /config/seasons/practice/
+
+# `npm run migrate -- --out migration-<year>`: real scouting data and students' names (#416)
+/migration-*/

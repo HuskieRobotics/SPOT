@@ -389,7 +389,8 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | RT-9            | Done     | `registry`                                                                                                                      |
 | RT-10           | Replaced | by RT-25: a robot anyone holds, connected or not, is not free                                                                   |
 | RT-11           | Done     | `registry`. With RT-14a, a seventh scouter waits instead of doubling a robot                                                    |
-| RT-12, RT-13    | Replaced | by RT-12a. RT-13's demo start comes with demo mode (#374)                                                                       |
+| RT-12           | Replaced | by RT-12a                                                                                                                       |
+| RT-13           | Done     | v6: on a demo, SPOT lets in everyone with a robot and moves to the next match (#374); `demo`                                    |
 | RT-12a          | Done     | `registry`, `transport`, `admin-page`                                                                                           |
 | RT-14, RT-14a   | Done     | `registry`, `submission`                                                                                                        |
 | RT-14b          | Done     | `admin-page`; two admins in the browser test `tests/e2e/admin-page.spec.ts`                                                     |
@@ -422,6 +423,8 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-18 to AD-21 | Done     | `scanner` (#411); the browser test `tests/e2e/scanner.spec.ts`                                             |
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
+| AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
+| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**                                                      |
 
 ### Document 18: offline, for scouting
 
@@ -490,20 +493,20 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 ### Documents 02, 17 and the ADRs
 
-| Id       | Status   | Where                                                                                                                                                                                                                                        |
-| -------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                         |
-| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                 |
-| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                             |
-| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                           |
-| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                             |
-| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                      |
-| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                    |
-| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                        |
-| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Run against the staging server with #417, and Cloud Run with #415 |
-| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                  |
-| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                     |
-| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                 |
+| Id       | Status   | Where                                                                                                                                                                                                                                                               |
+| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                                                |
+| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                                        |
+| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                                                    |
+| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                                                  |
+| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                                                    |
+| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                                             |
+| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                                           |
+| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                               |
+| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Run against the staging server with #417. Through Cloud Run, all four checks pass (#415) |
+| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                                         |
+| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                                            |
+| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                                        |
 
 ## Phase 3: analysis dashboard (audited 2026-11-27, #393)
 
@@ -632,6 +635,8 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | MO-5        | Done   | `chart-modules`; each chart in light and dark mode in the browser tests `tests/e2e/analysis.spec.ts` and `modules.spec.ts` |
 | A-20        | Done   | `heatmap`; the browser test `tests/e2e/analysis.spec.ts`                                                                   |
 | F-18        | Done   | `modules`, `chart-modules`, `heatmap`, `win-chance`                                                                        |
+| F-30        | Done   | `heatmap` (#432); the map ignores a tap beside it in `scouting-session` (SC-32)                                            |
+| F-31        | Done   | `clear-positions` removes the v5 data (AD-26, #434); v6 measures a tap on the drawn picture (SC-32)                        |
 
 ### Documents 02, 17 and 18
 
@@ -644,6 +649,17 @@ failed to compile when the modules file was checked before any pipeline file (#3
 
 Rows are added as each issue lands; the phase's audit (#418) checks them.
 
+### Document 01: demo mode (#374)
+
+| Id        | Status | Where                                                                          |
+| --------- | ------ | ------------------------------------------------------------------------------ |
+| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own         |
+| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
+| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                       |
+| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27) |
+| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218) |
+| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                              |
+
 ### Document 10: setup and deployment
 
 | Id                 | Status   | Where                                                                                                                                   |
@@ -651,6 +667,7 @@ Rows are added as each issue lands; the phase's audit (#418) checks them.
 | ST-1               | Done     | v6: a 503 in plain words from every route, and a notice on every page (#413); `settings`; the browser test `tests/e2e/settings.spec.ts` |
 | ST-2 to ST-7, ST-9 | Replaced | by the settings page (#413, R-32): secrets in the environment, the event's settings on the admin page, nothing saved there              |
 | ST-8               | Done     | `settings`: the database and TBA checks, on the settings page (#413)                                                                    |
+| ST-10, ST-11       | Replaced | by the migration into MongoDB, `npm run migrate` (#416); `migrate`, `migrate-db`                                                        |
 | ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415)                                                 |
 | ST-14              | Replaced | by the Cloud Run recipe (#415), whose script asks for the secrets and sets them                                                         |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |

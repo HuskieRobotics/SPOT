@@ -159,6 +159,20 @@ project, run after the others, because it drives the registry every test shares)
   and adding that ID again finds the scouter kept rather than undoing the merge. A v5 record is
   never kept over a scouter with a student ID, who would leave the sign-in list. The page asks
   first, and cannot undo a merge.
+- **AD-26 Removing a scouter's positions at an event (#434, decided 2026-11-29).** When one
+  scouter's device recorded positions wrongly (F-31), `npm run positions:clear -- --event <code>
+--scouter <id>` removes the stored position from each action in that scouter's records at the
+  event. It counts the scouter's aliases as theirs (SEC-6a), and superseded records too. The
+  actions and the rest of each record stay, so every count stays; only the heatmap reads
+  positions. It is a dry run without `--write`, reads `MONGODB_URI` from the terminal's
+  environment as `npm run migrate` does, and prints matches and teams, never the scouter's name.
+  Run again, it removes nothing more. It is a command, not a page, for the rare device fault;
+  v5's database keeps the originals. Tests: `tests/unit/clear-positions.test.ts`.
+- **AD-27 Resetting a demo (#374, decided 2026-11-29).** On a demo, the settings page has
+  **Reset the demo**. It signs every device out, forgets the event's sessions and assignments,
+  clears the records, deleted records, schedule, TBA copy and roster, and generates the demo's
+  event again, with the same id and join code (DM-MODE-4). A visitor who presses it is told why
+  not (DM-MODE-6); the team's admin, signed in, resets it. Tests: `tests/unit/demo.test.ts`.
 - **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
 
 Tests: `tests/unit/edit-page.test.ts`, `tests/e2e/edit-page.spec.ts`.
@@ -191,7 +205,10 @@ AD-21:
   camera, or a laptop without one. Codes are read in the browser with `jsqr` (decided 2026-11-27,
   maintainer: it works in every browser, iOS Safari included, which has no `BarcodeDetector`), so
   scanning needs no connection. The camera reads a code once, however long it stays in view; a
-  photo is read every time.
+  photo is read every time. A code read as the page opens, before it has the events and
+  configuration it reads codes with, is kept and read as soon as they arrive (#417: it was dropped
+  without a word). On a page that has never had them, first opened with no connection, a code is
+  refused with that reason.
 - A code is read with the season whose layout fingerprint it carries (DM-15a), from every event's
   season the scanner has kept (document 18), and filed at the event it names. Before anything is
   sent, the page shows the match, the team, the event, when it was submitted, whether it covers

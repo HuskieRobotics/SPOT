@@ -12,6 +12,7 @@ import { getEvent } from "@/db/events";
 import { effectiveMatches, getSchedule, hasMatch, updateSchedule } from "@/db/schedules";
 import type { MatchLevel, MatchRef, ObjectIdHex, ScheduledMatch } from "@/data/types";
 import type { TeamKey } from "@/data/team";
+import { readsTba } from "@/demo/mode";
 import { parseManualSchedule, scheduleTeams } from "./manual";
 import { fetchTbaMatches, scheduleFromTba, TbaError } from "./tba";
 
@@ -64,7 +65,8 @@ export async function scheduleView(
   const key = apiKey();
   let tbaError: string | null = null;
   const stale = !schedule.tba || now - schedule.tba.fetchedAt >= TBA_STALE_MS;
-  if (refresh || stale) {
+  // The demo's schedule is generated, and TBA has no such event (#374).
+  if ((refresh || stale) && readsTba(event)) {
     try {
       const matches = scheduleFromTba(await fetchTbaMatches(event.tbaKey, key, fetchImpl));
       schedule = await updateSchedule(db, eventId, { tba: { matches, fetchedAt: now } }, { now });

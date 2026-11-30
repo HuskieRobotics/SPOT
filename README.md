@@ -21,11 +21,13 @@ MongoDB). It is not yet usable at events.
 
 Phases 0 (preparation), 1 (core engine), 2 (the scouting vertical slice) and 3 (the analysis
 dashboard) are complete. Gate K is met: students can write a new game's configuration, check it,
-and preview it before any match is played. So are gates W-1 and W-2: scouters sign in, are
+and preview it before any match is played. So are gates W-1, W-2 and W-3: scouters sign in, are
 assigned robots, scout and submit, online or with a QR code offline, and an admin runs the
-matches; the dashboard shows every module on an event's data, online or offline. Phase 4
-(operations: the edit page, the QR scanner, deployment) has started, aimed at gate W, testing v6
-beside v5 at Week 0. Live status
+matches; the dashboard shows every module on an event's data, online or offline; and an admin
+scans QR codes, flags and deletes records, and deploys SPOT to EC2 from the recipe. That is
+gate W: v6 can be tested beside v5 at Week 0. Phase 4 (operations: the edit page, the QR
+scanner, settings, deployment, migration and demo mode) is nearly done: the Cloud Run recipe
+waits for a run on Google Cloud, and the exit criterion for a public demo instance. Live status
 is in `docs/spec/17-rewrite-plan-and-next-steps.md` §5, and work is tracked by the "v6 Phase N"
 milestones on GitHub. The app skeleton, test tooling, and CI verify every pull request
 automatically (`docs/spec/02-architecture.md`, NF-8).
@@ -40,7 +42,23 @@ npm run dev        # http://localhost:3000
 ```
 
 Quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-`npm run test:e2e` (Playwright, Chromium).
+`npm run test:e2e` (Playwright, Chromium). The first test run downloads the MongoDB the tests use,
+about 140 MB, which takes a minute.
+
+### Install scripts (`allowScripts`)
+
+A package can run a script as npm installs it. `allowScripts` in `package.json` says which may:
+
+- `esbuild` and `unrs-resolver` may: they check the native programs that `tsx` and ESLint use;
+- `mongodb-memory-server` may not: its script downloads the tests' MongoDB, which the tests do
+  themselves on first use, so a server installing SPOT never downloads it;
+- `fsevents` (macOS only) may not: it ships its program and needs no script.
+
+npm 11 warns about a package with a script that the list does not cover, and npm 12 will not run
+its script at all. When a new dependency brings one, find out what the script does, then
+`npm install-scripts approve <package> --no-allow-scripts-pin` or
+`npm install-scripts deny <package>`. Names without versions mean an update needs no new
+approval.
 
 ### Screenshots
 

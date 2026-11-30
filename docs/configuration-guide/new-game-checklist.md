@@ -20,6 +20,9 @@ run `npm run config:check` and fix every error.**
       `"../../../src/config/schema/`.
       _Check:_ `npm run config:check -- config/seasons/<last year>` finds what it found in
       `config/` before. [How](new-season.md#1-put-last-season-away)
+- [ ] **Keep the same database.** v6 keeps every season in one database: don't make a new one or
+      change `MONGODB_URI`. Last season's events stay on the analysis pages, read with the folder
+      above. [Why](new-season.md#1-put-last-season-away)
 - [ ] **Remove the drift test** (a mentor): the test in `tests/unit/config-active.test.ts` that
       keeps `config/` equal to the converter's output, since you are about to edit by hand.
       _Check:_ `npm test` passes.
@@ -52,7 +55,8 @@ File: `match-scouting.json` ([Match scouting](match-scouting.md)).
       ⚠ `0 for every performance`). [Buttons](match-scouting.md#buttons)
 - [ ] **Field positions**, if a heatmap will show where things happened: a `position` executable
       on those buttons, and the new game's field picture in `public/img/`, named in
-      `"rules"` → `"fieldMap"` → `"image"`.
+      `"rules"` → `"fieldMap"` → `"image"`, with a margin around the field: the heatmap leaves
+      out spots on the picture's very edge.
       [Executables](match-scouting.md#executables-what-else-a-button-does)
 - [ ] **Rules.** Undo's limit (`"minQueueLength"`), the A-Stop lock (its trigger button and the
       phase that releases it), buttons that swap sides for the blue alliance, the position lock.
@@ -161,3 +165,8 @@ real play, with a week left to fix what it shows.
 - [ ] **Fix what Week 0 showed**, before week 1: buttons scouters couldn't find, needed but
       didn't have, or pressed by mistake, and values that look wrong. Run `config:check` after
       each fix.
+- [ ] **Reset the demo**, if your team runs one (a server with `SPOT_DEMO=true`): once the new
+      files are on it, sign in on its settings page and press **Reset the demo**. Its pretend
+      event is made from the active season, so until then it shows last season's game.
+      _Check:_ the demo's scouting screen has the new game's buttons, and its analysis pages
+      show numbers. [Why](new-season.md#7-week-0)

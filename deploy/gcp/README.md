@@ -157,6 +157,7 @@ fix:
 | ---------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `querySrv ENOTFOUND`                     | The cluster's address in the connection string doesn't exist. Copy it from Atlas again.   |
 | `The database did not answer within 3 s` | Atlas doesn't let Cloud Run in: add `0.0.0.0/0` in Atlas, **Network Access**.             |
+| `SSL alert number 80`                    | The same: Atlas turns away an address its **Network Access** list doesn't have.           |
 | `bad auth` or `authentication failed`    | The user name or password in the string is wrong, or the password needs percent-encoding. |
 | `MONGODB_URI is not set`                 | The secret is missing: run the script again.                                              |
 
