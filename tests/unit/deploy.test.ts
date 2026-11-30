@@ -1,10 +1,20 @@
 /**
- * Deploying SPOT (#412; deploy/aws/README.md, ADR 0001, ADR 0002, AR-21, DV-15): the files the EC2
- * recipe installs keep the settings SPOT depends on, the server stops cleanly, the health check
- * says what it finds, and `npm run deploy:check` tells a good proxy from a bad one.
+ * Deploying SPOT (#412, #415; deploy/aws/README.md, deploy/gcp/README.md, ADR 0001, ADR 0002,
+ * AR-21, DV-15): the files the EC2 recipe installs keep the settings SPOT depends on, the Cloud
+ * Run script asks for and deploys what it should, the server stops cleanly, the health check says
+ * what it finds, and `npm run deploy:check` tells a good proxy from a bad one.
  */
 import { spawnSync } from "node:child_process";
-import { accessSync, constants, readFileSync } from "node:fs";
+import {
+  accessSync,
+  chmodSync,
+  constants,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { EventEmitter } from "node:events";
 import { join } from "node:path";
@@ -87,11 +97,15 @@ describe("ADR 0001, SEC-4a: nginx's settings", () => {
 });
 
 describe("the recipe's scripts", () => {
-  for (const script of ["update.sh", "rollback.sh"])
-    it(`${script} is executable, valid bash, and stops at the first error`, () => {
-      accessSync(aws(script), constants.X_OK);
-      expect(spawnSync("bash", ["-n", aws(script)]).status).toBe(0);
-      expect(readFileSync(aws(script), "utf8")).toMatch(/^set -euo pipefail$/m);
+  for (const script of [
+    aws("update.sh"),
+    aws("rollback.sh"),
+    join(root, "deploy", "gcp", "deploy.sh"),
+  ])
+    it(`${script.slice(root.length + 1)} is executable, valid bash, and stops at the first error`, () => {
+      accessSync(script, constants.X_OK);
+      expect(spawnSync("bash", ["-n", script]).status).toBe(0);
+      expect(readFileSync(script, "utf8")).toMatch(/^set -euo pipefail$/m);
     });
 
   it("the recipe's commands exist", () => {
@@ -100,6 +114,181 @@ describe("the recipe's scripts", () => {
     const readme = readFileSync(aws("README.md"), "utf8");
     for (const m of readme.matchAll(/\/srv\/spot\/repo\/(deploy\/aws\/[\w./-]+)/g))
       accessSync(join(root, m[1]));
+  });
+});
+
+// --------------------------------------------------------------------- the Cloud Run script
+
+/**
+ * `gcloud` and `curl` as the Cloud Run script sees them, in a folder that comes first on PATH: each
+ * call is logged, and secrets are kept in files, version by version.
+ */
+function fakeCloud() {
+  const dir = mkdtempSync(join(tmpdir(), "spot-gcloud-"));
+  const fake = (name: string, body: string) => {
+    writeFileSync(
+      join(dir, name),
+      `#!/usr/bin/env bash\necho "${name} $*" >> "$FAKE/log"\n${body}`,
+    );
+    chmodSync(join(dir, name), 0o755);
+  };
+  fake(
+    "gcloud",
+    String.raw`case "$1 $2" in
+"config get-value") [ "$3" = project ] && echo team-project ;;
+"config set" | "services enable" | "iam service-accounts" | "run deploy") ;;
+"projects add-iam-policy-binding" | "secrets add-iam-policy-binding") ;;
+"projects describe") echo 123456 ;;
+"secrets describe") [ -f "$FAKE/secret-$3" ] ;;
+"secrets create") touch "$FAKE/secret-$3" ;;
+"secrets versions")
+  case "$3" in
+  list) [ -f "$FAKE/secret-$4" ] && cat "$FAKE/versions-$4" 2>/dev/null ;;
+  add)
+    n=$(($(cat "$FAKE/count-$4" 2>/dev/null || echo 0) + 1))
+    echo "$n" >"$FAKE/count-$4"
+    cat >"$FAKE/value-$4-$n"
+    echo "$n" >>"$FAKE/versions-$4"
+    echo "$n"
+    ;;
+  destroy)
+    name="${"${5#--secret=}"}"
+    grep -vx "$4" "$FAKE/versions-$name" >"$FAKE/keep" || true
+    mv "$FAKE/keep" "$FAKE/versions-$name"
+    ;;
+  esac
+  ;;
+"run services") echo https://spot-team.a.run.app ;;
+*) echo "unexpected gcloud $*" >&2; exit 2 ;;
+esac`,
+  );
+  fake("curl", 'cat "$FAKE/health"');
+  writeFileSync(join(dir, "health"), '{"status":"ok","database":"ok","build":"b1"}');
+  const run = (answers: string[]) => {
+    const r = spawnSync("bash", [join(root, "deploy", "gcp", "deploy.sh")], {
+      input: answers.map((a) => `${a}\n`).join(""),
+      env: { NODE_ENV: "test", PATH: `${dir}:${process.env.PATH}`, FAKE: dir, HOME: dir },
+      encoding: "utf8",
+    });
+    return {
+      ...r,
+      log: existsSync(join(dir, "log")) ? readFileSync(join(dir, "log"), "utf8") : "",
+    };
+  };
+  const value = (secret: string, version: number) =>
+    readFileSync(join(dir, `value-${secret}-${version}`), "utf8");
+  const versions = (secret: string) =>
+    readFileSync(join(dir, `versions-${secret}`), "utf8")
+      .trim()
+      .split("\n");
+  return { dir, run, value, versions };
+}
+
+const URI = "mongodb+srv://scout:long-password@cluster0.ab1cd.mongodb.net/spot?retryWrites=true";
+
+describe("#415, ADR 0002, AR-21: the Cloud Run script", () => {
+  it("asks for the secrets, keeps them in Secret Manager, and deploys one instance from source", () => {
+    const cloud = fakeCloud();
+    const r = cloud.run([
+      "", // the region: us-central1
+      "y",
+      "mongodb+srv://scout:long-password@cluster0.ab1cd.mongodb.net/?retryWrites=true", // no database
+      URI,
+      "correct horse battery",
+      "0123456789abcdef0123456789abcdef",
+    ]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toMatch(/It names no database/);
+    // Each secret's value went in by stdin, exactly, never on a command line.
+    expect(cloud.value("spot-mongodb-uri", 1)).toBe(URI);
+    expect(cloud.value("spot-admin-password", 1)).toBe("correct horse battery");
+    for (const secret of [URI, "correct horse battery", "0123456789abcdef"])
+      expect(r.log).not.toContain(secret);
+    expect(r.log).toMatch(/services enable .*secretmanager\.googleapis\.com/);
+    expect(r.log).toMatch(
+      /--member=serviceAccount:123456-compute@developer\.gserviceaccount\.com --role=roles\/run\.builder/,
+    );
+    for (const secret of ["spot-mongodb-uri", "spot-admin-password", "spot-tba-api-key"])
+      expect(r.log).toContain(
+        `secrets add-iam-policy-binding ${secret} --member=serviceAccount:123456-compute@developer.gserviceaccount.com --role=roles/secretmanager.secretAccessor`,
+      );
+
+    const deploy = r.log.split("\n").find((l) => l.startsWith("gcloud run deploy"))!;
+    expect(deploy).toMatch(/^gcloud run deploy spot --source \. --region us-central1 /);
+    for (const flag of [
+      "--max-instances 1", // AR-21: one process owns the registry
+      "--timeout 3600", // ADR 0001: a stream lasts up to an hour, then reconnects
+      "--concurrency 1000", // every signed-in phone holds a stream open
+      "--allow-unauthenticated",
+      "--set-env-vars NODE_ENV=production,NEXT_MANUAL_SIG_HANDLE=true", // DV-15
+      "--set-secrets MONGODB_URI=spot-mongodb-uri:latest,SPOT_ADMIN_PASSWORD=spot-admin-password:latest,TBA_API_KEY=spot-tba-api-key:latest",
+      `--set-build-env-vars GOOGLE_NODEJS_VERSION=${readFileSync(join(root, ".nvmrc"), "utf8").trim()}.x.x,MONGOMS_DISABLE_POSTINSTALL=1`,
+    ])
+      expect(deploy).toContain(flag);
+    expect(r.log).toContain("curl -sS --max-time 15 https://spot-team.a.run.app/api/health");
+    expect(r.stdout).toMatch(/SPOT is running at https:\/\/spot-team\.a\.run\.app/);
+    expect(r.stdout).toContain("npm run deploy:check -- https://spot-team.a.run.app");
+  });
+
+  it("on an update, Enter keeps a secret; a new one replaces the old version, which is destroyed", () => {
+    const cloud = fakeCloud();
+    const first = ["", "y", URI, "correct horse battery", "0123456789abcdef0123456789abcdef"];
+    expect(cloud.run(first).status).toBe(0);
+    const r = cloud.run(["", "y", "", "", "fedcba9876543210fedcba9876543210"]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(cloud.versions("spot-mongodb-uri")).toEqual(["1"]);
+    expect(cloud.versions("spot-tba-api-key")).toEqual(["2"]);
+    expect(cloud.value("spot-tba-api-key", 2)).toBe("fedcba9876543210fedcba9876543210");
+    expect(r.log).toContain("gcloud secrets versions destroy 1 --secret=spot-tba-api-key --quiet");
+  });
+
+  it("refuses a weak password and a placeholder; changes nothing when not confirmed or not answered", () => {
+    const cloud = fakeCloud();
+    const r = cloud.run([
+      "",
+      "y",
+      "mongodb+srv://<db_username>:<db_password>@cluster0.ab1cd.mongodb.net/spot",
+      URI,
+      "short",
+      "correct horse battery",
+      "0123456789abcdef0123456789abcdef",
+    ]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stderr).toMatch(/still has a placeholder/);
+    expect(r.stderr).toMatch(/at least 8 characters/);
+
+    const no = fakeCloud().run(["", "n"]);
+    expect(no.status).toBe(1);
+    expect(no.stderr).toMatch(/Nothing was changed/);
+    expect(no.log).not.toMatch(/services enable|run deploy/);
+    const silent = fakeCloud().run(["", "y"]); // input ends before the first secret
+    expect(silent.status).toBe(1);
+    expect(silent.log).not.toMatch(/run deploy/);
+  });
+
+  it("says when the database does not answer, and where to look", () => {
+    const cloud = fakeCloud();
+    writeFileSync(join(cloud.dir, "health"), '{"status":"unavailable","database":"unreachable"}');
+    const r = cloud.run([
+      "",
+      "y",
+      URI,
+      "correct horse battery",
+      "0123456789abcdef0123456789abcdef",
+    ]);
+    expect(r.status).toBe(0);
+    expect(r.stderr).toMatch(/its database does not.*\n.*When the database does not answer/);
+  });
+
+  it("uploads what the build needs, never the secrets or the test data", () => {
+    const ignore = readFileSync(join(root, ".gcloudignore"), "utf8");
+    expect(ignore).toMatch(/^#!include:\.gitignore$/m); // .env files and config/config.json
+    for (const line of ["config/config.json", "tests/", "tools/", "docs/", "scripts/"])
+      expect(ignore.split("\n")).toContain(line);
+    for (const kept of ["src", "public", "config", "package.json"])
+      expect(ignore).not.toMatch(new RegExp(`^/?${kept}/?$`, "m"));
+    const readme = readFileSync(join(root, "deploy", "gcp", "README.md"), "utf8");
+    expect(readme).toContain("./deploy/gcp/deploy.sh");
   });
 });
 

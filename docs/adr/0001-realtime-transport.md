@@ -41,6 +41,12 @@ allowed, through `next start` and through `next dev` (`E2E_NEXT=dev`). nginx and
 tested when their recipes are built (gate W-3); if either buffers or cuts the stream in a way
 reconnecting cannot absorb, devices switch to polling then.
 
+**Through Cloud Run (2026-11-30, #415).** A service deployed by the Cloud Run recipe
+(`deploy/gcp`) passes all four checks of `npm run deploy:check` through Google's front end. Its
+test stream arrives as it is sent, the first line after 0.1 s, and stays open for 70 s, quiet for
+25 s at a time. So devices keep server-sent events on Cloud Run too. Cloud Run still ends each
+stream at the service's request timeout, an hour, and the device reconnects.
+
 - **Device to server:** `POST /api/scouter/sign-in` and `POST /api/scouter/action` (accept,
   start, finish, ready, sign-out), replacing `updateState` (RT-1).
 - **Server to device:** `GET /api/scouter/stream`, with the events `state` (always first, so
