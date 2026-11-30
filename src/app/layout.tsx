@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Cairo } from "next/font/google";
+import { DemoLabel } from "@/components/demo-label";
 import { ServerNotice } from "@/components/server-notice";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-background text-foreground min-h-dvh antialiased">
         <ServerNotice />
+        <DemoLabel />
         {children}
       </body>
     </html>

@@ -6,6 +6,7 @@
  */
 import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
+import { useDemo } from "@/lib/demo";
 import { matchText, type MatchKey } from "@/scouter/match";
 
 /** v5's hints (SC-12), shown in a shuffled order. */
@@ -74,6 +75,7 @@ export function WaitingPage({
   /** Messages and the matches kept on the device. */
   children?: ReactNode;
 }) {
+  const demo = useDemo();
   return (
     <div className="flex min-h-dvh flex-col">
       {statusLine}
@@ -95,6 +97,17 @@ export function WaitingPage({
           </div>
         ) : (
           <h1 className="text-2xl font-bold">Waiting to be assigned…</h1>
+        )}
+        {demo?.demo && (
+          // #374: nobody waits on a demo, but the screen says what happens at an event.
+          <p
+            data-testid="demo-waiting"
+            className="max-w-md rounded-md border border-amber-400 p-3 text-sm text-balance"
+          >
+            On this demo, you go into the match as soon as you have a robot. At a real event,
+            scouters wait here until six are ready, or until an admin lets them in from the admin
+            page.
+          </p>
         )}
         {!compact && <Hint />}
         <p className="text-sm">

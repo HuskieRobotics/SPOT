@@ -165,3 +165,8 @@ real play, with a week left to fix what it shows.
 - [ ] **Fix what Week 0 showed**, before week 1: buttons scouters couldn't find, needed but
       didn't have, or pressed by mistake, and values that look wrong. Run `config:check` after
       each fix.
+- [ ] **Reset the demo**, if your team runs one (a server with `SPOT_DEMO=true`): once the new
+      files are on it, sign in on its settings page and press **Reset the demo**. Its pretend
+      event is made from the active season, so until then it shows last season's game.
+      _Check:_ the demo's scouting screen has the new game's buttons, and its analysis pages
+      show numbers. [Why](new-season.md#7-week-0)

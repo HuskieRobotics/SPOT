@@ -168,6 +168,11 @@ project, run after the others, because it drives the registry every test shares)
   environment as `npm run migrate` does, and prints matches and teams, never the scouter's name.
   Run again, it removes nothing more. It is a command, not a page, for the rare device fault;
   v5's database keeps the originals. Tests: `tests/unit/clear-positions.test.ts`.
+- **AD-27 Resetting a demo (#374, decided 2026-11-29).** On a demo, the settings page has
+  **Reset the demo**. It signs every device out, forgets the event's sessions and assignments,
+  clears the records, deleted records, schedule, TBA copy and roster, and generates the demo's
+  event again, with the same id and join code (DM-MODE-4). A visitor who presses it is told why
+  not (DM-MODE-6); the team's admin, signed in, resets it. Tests: `tests/unit/demo.test.ts`.
 - **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
 
 Tests: `tests/unit/edit-page.test.ts`, `tests/e2e/edit-page.spec.ts`.

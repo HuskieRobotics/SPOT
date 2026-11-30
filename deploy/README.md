@@ -69,3 +69,32 @@ Then switch: choose v6's active event on its admin page, and give the scouters v
 join code. v5 can keep running until the season is checked. A record scouted in v5 after the
 migration comes over when the migration runs again; nothing already there is written twice, and
 nothing an admin deleted in v6 comes back.
+
+## A demo server (#374)
+
+A demo lets another team try SPOT with nothing to install: they open it, scout a pretend match,
+and see it in analysis (docs/spec/01, DM-MODE-1 to DM-MODE-6). It is a second deployment beside
+your team's, never the same one:
+
+- **Its own server:** deployed with the same recipe as yours, at its own address, such as
+  `demo.example.org`. On EC2 that is a second small instance ([`deploy/aws/`](aws/README.md)); on
+  Google Cloud, a second Cloud Run service (#415).
+- **Its own, empty database:** the same Atlas cluster will do, with another database name after
+  `.mongodb.net/` in its `MONGODB_URI`, such as `spot-demo`. The database user needs the same
+  roles on it as on yours (Atlas, Database Access). Demo mode refuses a database that holds any
+  other event, and stays shut until it has checked: pointed at your team's database by mistake,
+  it shows nothing, and the settings page says why.
+- **`SPOT_DEMO=true`** in its environment (`spot.env` on EC2). SPOT reads it as it starts; nothing
+  turns demo mode on or off while it runs.
+- **Its own `SPOT_ADMIN_PASSWORD`:** visitors don't need it, as they may look at every admin page
+  but change nothing; you sign in with it to reset the demo.
+- **No `TBA_API_KEY`:** the demo's event is generated, and SPOT never asks TBA about it.
+
+The first page anyone opens makes the demo's event, `demo_event`, from the active season's
+configuration: 60 matches scheduled and the first 40 scouted, so the analysis pages have every team
+to show. The landing page shows the join code. A visitor who signs in goes into the 41st match at
+once, and into the next one when they submit. The waiting screen explains that at a real event,
+scouters wait until six are ready, or until an admin lets them in.
+
+To clear what visitors added, an admin signs in, opens **Settings**, and presses **Reset the
+demo**. Reset it too after a new season's files go on it ([new-game checklist](../docs/configuration-guide/new-game-checklist.md)).

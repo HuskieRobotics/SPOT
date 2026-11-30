@@ -94,3 +94,8 @@ their matches online. Before Week 0:
 
 Then students scout a Week 0 event's matches from its webcast, as they will at an event, and
 check that the analysis pages show what they recorded. Fix what it shows before week 1.
+
+If your team runs a demo, a public server where other teams try SPOT (`SPOT_DEMO=true`,
+`deploy/README.md`), reset it once the new files are on it: an admin signs in on its settings page
+and presses **Reset the demo**. The demo makes its pretend event from the active season's files,
+so until it is reset it shows last season's game.

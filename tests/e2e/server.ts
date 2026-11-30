@@ -28,7 +28,15 @@ import { updateSchedule } from "../../src/db/schedules";
 import { scheduleFromTba, type TbaMatch } from "../../src/schedule/tba";
 import { addScouter } from "../../src/db/scouters";
 import { updateSettings } from "../../src/db/settings";
-import { E2E_JOIN_CODE, E2E_MONGO_PORT, E2E_MONGO_URI, E2E_ROSTER, E2E_TBA_KEY } from "./fixtures";
+import {
+  E2E_DEMO_MONGO_PORT,
+  E2E_DEMO_PORT,
+  E2E_JOIN_CODE,
+  E2E_MONGO_PORT,
+  E2E_MONGO_URI,
+  E2E_ROSTER,
+  E2E_TBA_KEY,
+} from "./fixtures";
 
 /** TBA's read API for the recorded events in `tools/oracle/fixtures/tba/` (T-9). */
 async function recordedTba(): Promise<string> {
@@ -139,7 +147,32 @@ async function main() {
   });
 }
 
-main().catch((error) => {
+/**
+ * With `E2E_DEMO=1`, the demo server instead (#374, DM-MODE-1): an empty in-memory MongoDB, which
+ * the demo seeds as it starts, and `next start` with `SPOT_DEMO=true`. No TBA key: the demo's event
+ * is generated, and SPOT never asks TBA about it.
+ */
+async function demo() {
+  const mongo = await MongoMemoryServer.create({ instance: { port: E2E_DEMO_MONGO_PORT } });
+  const uri = `mongodb://127.0.0.1:${E2E_DEMO_MONGO_PORT}/spot-demo`;
+  const next = spawn("npx", ["next", "start", "--port", String(E2E_DEMO_PORT)], {
+    stdio: "inherit",
+    env: { ...process.env, MONGODB_URI: uri, SPOT_DEMO: "true", TBA_API_KEY: "" },
+  });
+  const stop = async () => {
+    next.kill("SIGTERM");
+    await mongo.stop();
+    process.exit(0);
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
+  next.on("exit", async (code) => {
+    await mongo.stop();
+    process.exit(code ?? 0);
+  });
+}
+
+(process.env.E2E_DEMO === "1" ? demo() : main()).catch((error) => {
   console.error(error);
   process.exit(1);
 });

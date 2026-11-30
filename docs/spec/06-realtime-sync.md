@@ -46,7 +46,9 @@ enter a match, and receives TMPs.
 - **RT-12** Start rule (non-demo): let W = connected WAITING scouters whose `matchNumber`
   equals the current match. If any scouter (connected or not) is SCOUTING the current match,
   emit `enterMatch` to all of W. Else if `|W| >= 6`, emit `enterMatch` to all of W.
-- **RT-13** Start rule (demo): emit `enterMatch` to every W immediately.
+- **RT-13** Start rule (demo): emit `enterMatch` to every W immediately. **v6 (#374):** on a demo,
+  SPOT does what an admin would after every change: it lets in everyone waiting with a robot in
+  the current match, and moves to the next match once the current one is over (document 01).
 - **RT-12a** **[decided 2026-09-17, ADR 0006]** The rewrite offers exactly three start rules:
   - **Admin force-start**, always available, and scoped to the scouters assigned to the current
     match rather than broadcast to everyone connected as in RT-15.

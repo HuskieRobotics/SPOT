@@ -8,6 +8,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useDemo } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { httpApi } from "@/scouter/api";
 import type { DeviceStore, SignedIn } from "@/scouter/device";
@@ -44,6 +45,9 @@ export function SignInScreen({
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [, rerender] = useState(0);
+  // A demo shows its join code to everyone (#374, decided 2026-11-29).
+  const demo = useDemo();
+  const demoCode = demo?.demo ? (demo.joinCode ?? null) : null;
 
   // Read the roster and send any scouters added offline; say so if the server cannot be reached.
   // The schedule comes too, for a match typed with no connection later (OF-1).
@@ -120,6 +124,29 @@ export function SignInScreen({
           The six letters and digits an admin shows at the event, or scan the admin page&apos;s QR
           code. You enter it once on this device.
         </p>
+        {demoCode && (
+          <div
+            data-testid="demo-join-code"
+            className="flex flex-col gap-2 rounded-md border border-amber-400 p-3 text-sm"
+          >
+            <p>
+              This is a demo of SPOT. Its join code is{" "}
+              <strong className="font-mono tracking-widest">{demoCode}</strong>. Then add yourself,
+              scout a pretend match, and see it on the{" "}
+              <a href="/analysis" className="underline underline-offset-4">
+                analysis page
+              </a>
+              . The{" "}
+              <a href="/admin" className="underline underline-offset-4">
+                admin pages
+              </a>{" "}
+              are open to look at.
+            </p>
+            <Button type="button" variant="outline" size="sm" onClick={() => setCode(demoCode)}>
+              Use the demo&apos;s code
+            </Button>
+          </div>
+        )}
         <input
           id="join-code"
           value={code}
@@ -141,6 +168,12 @@ export function SignInScreen({
     return (
       <form onSubmit={addSelf} className="flex w-full max-w-sm flex-col gap-3">
         <h2 className="text-xl font-semibold">Add yourself</h2>
+        {demo?.demo && (
+          <p className="text-muted-foreground text-sm">
+            On a demo, any ID and name will do, and other visitors can see them. Everything visitors
+            enter is cleared from time to time.
+          </p>
+        )}
         <label className="flex flex-col gap-1 text-sm">
           Student ID
           <input

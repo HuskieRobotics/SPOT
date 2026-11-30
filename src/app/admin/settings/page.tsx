@@ -1,10 +1,12 @@
 /**
  * The settings page (#413; ST-1, ST-8, R-32, TR-10, SEC-4): what the server has and what answers
  * it. It replaces v5's setup wizard: secrets are set in the server's environment, never here, and
- * the event's settings are on the admin page. `src/proxy.ts` lets only a signed-in admin reach it.
+ * the event's settings are on the admin page. `src/proxy.ts` lets only a signed-in admin reach it,
+ * or on a demo anyone, to look (#374). A demo also has its reset here (`demo-reset.tsx`).
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoReset } from "./demo-reset";
 import { ServerSettings } from "./server-settings";
 
 export const metadata: Metadata = {
@@ -26,6 +28,7 @@ export default function SettingsPage() {
         </nav>
       </header>
       <ServerSettings />
+      <DemoReset />
     </main>
   );
 }
