@@ -266,6 +266,10 @@ zones:
 executable. The path is inside the `public/` folder: `/img/field.svg` is
 `public/img/field.svg`.
 
+Leave a margin of empty space around the field in the picture, as `field.svg` does. The heatmap
+leaves out a spot on the picture's very edge, because older SPOT stored a tap beside the picture
+there. A tap beside the picture is ignored: the map waits for a tap on it.
+
 ## Extra action ids
 
 `"extraActionIds"` lists ids that recorded data can contain although no button on the screen

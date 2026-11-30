@@ -55,7 +55,8 @@ File: `match-scouting.json` ([Match scouting](match-scouting.md)).
       ⚠ `0 for every performance`). [Buttons](match-scouting.md#buttons)
 - [ ] **Field positions**, if a heatmap will show where things happened: a `position` executable
       on those buttons, and the new game's field picture in `public/img/`, named in
-      `"rules"` → `"fieldMap"` → `"image"`.
+      `"rules"` → `"fieldMap"` → `"image"`, with a margin around the field: the heatmap leaves
+      out spots on the picture's very edge.
       [Executables](match-scouting.md#executables-what-else-a-button-does)
 - [ ] **Rules.** Undo's limit (`"minQueueLength"`), the A-Stop lock (its trigger button and the
       phase that releases it), buttons that swap sides for the blue alliance, the position lock.

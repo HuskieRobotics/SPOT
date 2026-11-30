@@ -632,6 +632,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | MO-5        | Done   | `chart-modules`; each chart in light and dark mode in the browser tests `tests/e2e/analysis.spec.ts` and `modules.spec.ts` |
 | A-20        | Done   | `heatmap`; the browser test `tests/e2e/analysis.spec.ts`                                                                   |
 | F-18        | Done   | `modules`, `chart-modules`, `heatmap`, `win-chance`                                                                        |
+| F-30        | Done   | `heatmap` (#432); the map ignores a tap beside it in `scouting-session` (SC-32)                                            |
 
 ### Documents 02, 17 and 18
 

@@ -316,8 +316,25 @@ describe("SC-32, SC-31a: field positions", () => {
     expect(m.state.awaitingPosition).toBe(1);
     m.press("Defense"); // the map covers the screen
     expect(m.actions()).toHaveLength(1);
-    m.state = placePosition(m.state, m.context, { x: 30.4, y: 140 }, m.now);
-    expect(m.actions()[0].other).toEqual({ pos: { x: 30, y: 100 } });
+    m.state = placePosition(m.state, m.context, { x: 30.4, y: 64.6 }, m.now);
+    expect(m.state.awaitingPosition).toBeNull();
+    expect(m.actions()[0].other).toEqual({ pos: { x: 30, y: 65 } });
+  });
+
+  it("F-30, #432: a tap beside the picture is ignored, and the map keeps waiting", () => {
+    const m = new Match(c2026).start().until(139000).press("StartShooting");
+    for (const beside of [
+      { x: 30, y: 140 }, // the band below the picture
+      { x: -3, y: 50 },
+      { x: 100.4, y: 50 },
+      { x: Number.NaN, y: 50 },
+    ]) {
+      m.state = placePosition(m.state, m.context, beside, m.now);
+      expect(m.state.awaitingPosition).toBe(1);
+      expect(m.actions()[0].other).toBeUndefined();
+    }
+    m.state = placePosition(m.state, m.context, { x: 100, y: 0 }, m.now); // the picture's corner
+    expect(m.actions()[0].other).toEqual({ pos: { x: 100, y: 0 } });
   });
 
   it("reuses the last position within the lock window, and asks again after it", () => {

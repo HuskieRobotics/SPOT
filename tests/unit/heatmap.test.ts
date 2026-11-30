@@ -91,6 +91,36 @@ describe("HeatmapScatterPlot: positions by group, action and period (#320)", () 
     expect(auto.traces.map((t) => xs(t.points))).toEqual([[10]]);
   });
 
+  it("F-30, #432: a position on the picture's edge is left out, folded or not", () => {
+    // 2026joh_official, match 80: two taps v5 clamped onto the bottom edge, below the field.
+    const onEdge = (pos: { x: number; y: number }) =>
+      action("Shoot", "teleop", null, { other: { pos } });
+    const edges: Dataset = {
+      tmps: [],
+      teams: {
+        "3061": {
+          actions: [
+            onEdge({ x: 18, y: 100 }),
+            onEdge({ x: 22, y: 100 }),
+            onEdge({ x: 0, y: 40 }),
+            onEdge({ x: 100, y: 40 }),
+            onEdge({ x: 50, y: 0 }),
+            onEdge({ x: 22, y: 43 }),
+          ],
+        },
+      },
+    } as unknown as Dataset;
+    for (const coordinateTransform of ["none", "foldHalfField"] as const) {
+      const [teleop] = heatmapGroups(edges, ["3061"], { ...options, coordinateTransform });
+      expect(heatPoints(teleop)).toHaveLength(1);
+    }
+    const [folded] = heatmapGroups(edges, ["3061"], {
+      ...options,
+      coordinateTransform: "foldHalfField",
+    });
+    expect(heatPoints(folded)).toEqual([{ x: 44, y: 43 }]);
+  });
+
   it("with the fold, a position in the middle third is left out", () => {
     const [teleop] = heatmapGroups(dataset, ["3061"], {
       ...options,

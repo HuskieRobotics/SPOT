@@ -302,6 +302,9 @@ the v5 behavior above (decided 2026-11-21, #322):
     stored turned back, so a position always reads the same way.
 - **SC-32, SC-31a** While the map waits for a tap, no button can be pressed. The position lock
   (`rules.positionLockMs`, or the executable's own `lockMs`) runs in real time.
+- **SC-32 (decided 2026-11-29, #432)** A position is the tap's place on the drawn picture, in
+  whole percentages from 0 to 100. A tap beside the picture, in the band `object-fit: contain`
+  leaves, is ignored, and the map keeps waiting. v5 clamped it onto the picture's edge (F-30).
 - **SC-34, SC-35** An `exclusiveHighlight` (v5's `climbHighlight`) belongs to the button id, so
   it shows on every layer with that button: 2026's Start Shooting stays lit from auto into
   teleop. Undo puts back the highlights from before the press, which fixes F-1.

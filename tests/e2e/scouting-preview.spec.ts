@@ -90,7 +90,7 @@ test("K-5, SC-22, SC-27, SC-28, SC-32: 2026's shifts, A-Stop, zones and field ma
   await expect(p.clock).toContainText("| Teleop Transition");
   await p.button("StartShooting").click();
   const map = page.getByRole("img", { name: /Field map/ });
-  await map.click({ position: { x: 10, y: 10 } });
+  await map.click(); // its middle: a tap in the band beside the picture is ignored (F-30)
   await expect(map).toBeHidden();
   await expect(p.actions.locator('td[data-field="other"]').first()).toContainText('"pos"');
 
