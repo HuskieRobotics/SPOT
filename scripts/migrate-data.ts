@@ -20,8 +20,9 @@
  *   --write      writes into v6's database at MONGODB_URI; run again, it writes nothing twice
  *
  * The database addresses come from the environment, never the command line, where the shell
- * would keep their passwords. Exit 1 if a document is invalid (then nothing is written), or if a
- * v5 record is not accounted for.
+ * would keep their passwords. Both databases must answer before it reads anything: if one
+ * doesn't, it says what to fix, as the settings page does, and exits 2. Exit 1 if a document is
+ * invalid (then nothing is written), or if a v5 record is not accounted for.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,6 +33,7 @@ import { validateDocument, type DocumentKind } from "../src/data/validate";
 import { ensureCollections } from "../src/db/collections";
 import { migrate, type V5Event, type V5Performance } from "../src/migrate/v5-to-v6";
 import { readV5Database, writeMigration, type WriteReport } from "../src/migrate/write";
+import { databaseHint, redact } from "../src/server/status";
 
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
@@ -58,6 +60,33 @@ function place(client: MongoClient): string {
   const { srvHost, hosts, dbName } = client.options;
   const where = srvHost ?? hosts.map((h) => h.toString()).join(",");
   return `${where}/${dbName}`;
+}
+
+/** Where an address points, or null if the driver can't read it (`connect` then says so). */
+function placeOf(uri: string): string | null {
+  try {
+    return place(new MongoClient(uri));
+  } catch {
+    return null;
+  }
+}
+
+/** A client connected to `uri`, or a line on what to fix, as the settings page says it. */
+async function connect(uri: string, name: "V5_MONGODB_URI" | "MONGODB_URI") {
+  const whose = name === "MONGODB_URI" ? "v6's" : "v5's";
+  let client: MongoClient | undefined;
+  try {
+    client = new MongoClient(uri);
+    return await client.connect();
+  } catch (error) {
+    const detail = redact(error instanceof Error ? error.message : String(error), {
+      MONGODB_URI: uri,
+    });
+    fail(
+      `Could not reach ${whose} database${client ? ` ${place(client)}` : ""} (${name}): ` +
+        `${detail}\n${databaseHint(detail).replaceAll("MONGODB_URI", name)}`,
+    );
+  }
 }
 
 function printWrite(r: WriteReport) {
@@ -103,21 +132,25 @@ async function main() {
   const config = read(configFile) as MatchScoutingConfig;
   assertValid("match-scouting", config);
 
-  // ---- v5's records
-  let v5: { performances: V5Performance[]; events: V5Event[] };
-  let source: MongoClient | null = null;
+  // ---- both databases answer, before any work
+  const v5Uri = process.env.V5_MONGODB_URI;
+  const targetUri = process.env.MONGODB_URI;
   if (fromDatabase) {
-    const uri = process.env.V5_MONGODB_URI;
-    if (!uri) fail("--from-database reads the database at V5_MONGODB_URI: set it first.");
-    source = new MongoClient(uri);
+    if (!v5Uri) fail("--from-database reads the database at V5_MONGODB_URI: set it first.");
     // v5 and v6 have collections with the same names: never migrate a database into itself.
-    const target = process.env.MONGODB_URI;
-    if (target && place(source) === place(new MongoClient(target)))
+    const v5Place = placeOf(v5Uri);
+    if (targetUri && v5Place !== null && v5Place === placeOf(targetUri))
       fail(
         "V5_MONGODB_URI and MONGODB_URI name the same database. v6 needs its own: v5 and v6 " +
           "have collections with the same names.",
       );
-    await source.connect();
+  }
+  const source = fromDatabase ? await connect(v5Uri!, "V5_MONGODB_URI") : null;
+  const target = targetUri ? await connect(targetUri, "MONGODB_URI") : null;
+
+  // ---- v5's records
+  let v5: { performances: V5Performance[]; events: V5Event[] };
+  if (source) {
     console.log(`reading v5's database ${place(source)}`);
     v5 = await readV5Database(source.db());
   } else {
@@ -208,27 +241,22 @@ async function main() {
 
   // ---- v6's database
   let exitCode = invalid ? 1 : 0;
-  const targetUri = process.env.MONGODB_URI;
-  if (targetUri && !invalid) {
-    const target = await MongoClient.connect(targetUri);
-    try {
-      const write = has("write");
-      console.log(`${write ? "writing into" : "dry run against"} v6's database ${place(target)}`);
-      const db = target.db();
-      if (write) await ensureCollections(db);
-      const report = await writeMigration(db, result, { dryRun: !write });
-      printWrite(report);
-      if (!report.accountedFor) exitCode = 1;
-      if (!write) console.log("nothing was written: add --write to write it");
-    } finally {
-      await target.close();
-    }
+  if (target && !invalid) {
+    const write = has("write");
+    console.log(`${write ? "writing into" : "dry run against"} v6's database ${place(target)}`);
+    const db = target.db();
+    if (write) await ensureCollections(db);
+    const report = await writeMigration(db, result, { dryRun: !write });
+    printWrite(report);
+    if (!report.accountedFor) exitCode = 1;
+    if (!write) console.log("nothing was written: add --write to write it");
   } else if (invalid) {
     console.error(
       `${invalid} invalid documents: nothing was compared with or written to v6's database. ` +
         "Fix them in v5's data, or skip their event (--skip-event), and run it again.",
     );
   }
+  await target?.close();
   await source?.close();
   process.exit(exitCode);
 }

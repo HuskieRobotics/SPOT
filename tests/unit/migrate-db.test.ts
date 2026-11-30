@@ -246,6 +246,17 @@ describe("#416: npm run migrate", () => {
     expect(typo.stderr).toMatch(/There is no event 2025ilch_SPOT_TestDta in v5's data/);
   }, 60_000);
 
+  it("a database that doesn't answer: what to fix, before any work, and no stack trace", () => {
+    const nowhere = "mongodb://spot:s3cret-pass@127.0.0.1:9/spot?serverSelectionTimeoutMS=500";
+    const r = run([...files, "--out", "never-written"], { MONGODB_URI: nowhere });
+    expect(r.status).toBe(2);
+    expect(r.stderr).toMatch(/Could not reach v6's database 127\.0\.0\.1:9\/spot \(MONGODB_URI\)/);
+    expect(r.stderr).toMatch(/Nothing answered at MONGODB_URI's address/);
+    expect(r.stderr).not.toContain("s3cret-pass");
+    expect(r.stderr).not.toMatch(/^\s+at /m);
+    expect(r.stdout).not.toContain("performances"); // nothing read or migrated first
+  }, 60_000);
+
   it("refuses to write without MONGODB_URI, or into v5's own database", () => {
     const noTarget = run([...files, "--write"]);
     expect(noTarget.status).toBe(2);
