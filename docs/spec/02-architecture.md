@@ -150,8 +150,8 @@ categorized precache list. The notes below describe the current implementation.
 - **AR-24** (rewrite constraint) The rewrite targets AWS EC2 and Google Cloud and must be
   cloud-neutral; see documents 10 and 15. **[A-48]** Team 3061 runs bare Node behind nginx on
   EC2 with MongoDB Atlas; Docker is acceptable. **[A-43]** Google Cloud must stay easy for other
-  teams; AWS may involve manual steps. **v6:** the EC2 recipe is `deploy/aws` (#412); the Cloud
-  Run recipe is #415.
+  teams; AWS may involve manual steps. **v6:** the EC2 recipe is `deploy/aws` (#412), and the Cloud
+  Run recipe is `deploy/gcp` (#415); each has run on its cloud (#417, #415).
 - **AR-25** **[A-4]** Preferred stack mirrors the maintainer's software-engineering course:
   Next.js, Tailwind, MongoDB.
 

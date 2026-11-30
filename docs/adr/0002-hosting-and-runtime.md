@@ -22,7 +22,8 @@ source using buildpacks, so teams on Google Cloud need no container work either.
   build and end-to-end tests.
 - Anything requiring a container at test time is out: tests use an in-process database or
   fixtures rather than a containerized MongoDB.
-- Deployment recipes live in `deploy/`. The EC2 recipe covers a process manager and nginx;
-  the Google Cloud recipe covers source deploys.
+- Deployment recipes live in `deploy/`. The EC2 recipe covers a process manager and nginx
+  (`deploy/aws`, pm2, #412); the Google Cloud recipe covers source deploys (`deploy/gcp`, one
+  script in Cloud Shell with the secrets in Secret Manager, #415).
 - Because a single instance holds live state, a future need for multiple instances would
   require moving that state to the database. That is not in scope.

@@ -26,8 +26,8 @@ assigned robots, scout and submit, online or with a QR code offline, and an admi
 matches; the dashboard shows every module on an event's data, online or offline; and an admin
 scans QR codes, flags and deletes records, and deploys SPOT to EC2 from the recipe. That is
 gate W: v6 can be tested beside v5 at Week 0. Phase 4 (operations: the edit page, the QR
-scanner, settings, deployment, migration and demo mode) is built and audited; it closes once the
-Cloud Run recipe has run on Google Cloud and a public demo instance is up. Live status
+scanner, settings, deployment, migration and demo mode) is built and audited, and the Cloud Run recipe
+has run on Google Cloud; it closes once a public demo instance is up. Live status
 is in `docs/spec/17-rewrite-plan-and-next-steps.md` §5, and work is tracked by the "v6 Phase N"
 milestones on GitHub. The app skeleton, test tooling, and CI verify every pull request
 automatically (`docs/spec/02-architecture.md`, NF-8).
@@ -113,7 +113,8 @@ the default terminal on many school computers, refuses it. Commands with other a
 AWS EC2 (Team 3061) and Google Cloud (other teams). The app is cloud-neutral and runs as plain
 Node (`npm run build && npm start`), no Docker required. The EC2 recipe is
 [`deploy/aws/README.md`](deploy/aws/README.md): pm2, nginx with HTTPS, one command to update and
-one to go back. The Cloud Run recipe follows (#415). Check any deployed server with
+one to go back. The Cloud Run recipe is [`deploy/gcp/README.md`](deploy/gcp/README.md): one
+script, run in Cloud Shell, asks for the secrets and deploys from source. Check any deployed server with
 `npm run deploy:check -- https://<its address>`.
 
 ## Contributing

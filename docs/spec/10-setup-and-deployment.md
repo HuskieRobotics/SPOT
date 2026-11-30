@@ -197,6 +197,46 @@ Run recipe (#415).
 
 Tests: `tests/unit/deploy.test.ts`, and the shutdown test in `tests/unit/transport.test.ts`.
 
+**v6: the Cloud Run recipe (#415, decided 2026-11-29).** `deploy/gcp/README.md` takes another
+team from a Google Cloud project to SPOT on Cloud Run. It replaces ST-12 to ST-14: no Dockerfile,
+no bucket for `config.json`, and no visit to `/setup` after the deploy.
+
+- **One script, `deploy/gcp/deploy.sh`, run in Cloud Shell**, for the first deploy and every
+  update. As v5's did, it asks for what it needs: the project (when Cloud Shell has none), the
+  region (default `us-central1`, remembered), a confirmation, and the three secrets, typed
+  without showing. It checks each: a connection string must start `mongodb://` or
+  `mongodb+srv://`, have no placeholder left, and name its database (else SPOT would use
+  `test`); the admin password has at least 8 characters; the TBA key at least 16. On a later run
+  Enter keeps a secret.
+- **Secrets in Secret Manager** (`spot-mongodb-uri`, `spot-admin-password`, `spot-tba-api-key`),
+  read by the service as `:latest`. A value goes in by stdin, never on a command line. A new one
+  becomes the only version, older ones destroyed, which keeps the three within the six free.
+  Only the project's default service account, which runs SPOT, may read them.
+- **Roles.** The script turns on Cloud Run, Cloud Build, Artifact Registry and Secret Manager, and
+  gives the Compute Engine default service account, which builds and runs a source deploy, the
+  Cloud Run Builder role. The person running it is the project's Owner.
+- **The deploy** is `gcloud run deploy --source .`, built by Google's buildpacks:
+  - `--max-instances 1`, because one process owns the registry (AR-21);
+  - `--timeout 3600` and `--concurrency 1000`: every signed-in phone holds a stream (ADR 0001),
+    which reconnects each hour;
+  - `--min-instances 0`: SPOT stops between events, saving the registry (DV-15);
+  - `NEXT_MANUAL_SIG_HANDLE=true`: Cloud Run allows 10 s after SIGTERM; npm, which starts SPOT,
+    passes the signal on;
+  - `--cpu-boost`, 1 vCPU and 1 GiB;
+  - build variables `GOOGLE_NODEJS_VERSION=24.x.x` (from `.nvmrc`; `engines` allows newer) and
+    `MONGOMS_DISABLE_POSTINSTALL=1`.
+- **`.gcloudignore`** uploads what the build needs, about 4 MB: never `.env` files or
+  `config/config.json`, and not the tests, tools, docs or scripts. Built alone, that set installs
+  and builds.
+- **It confirms the deploy** with the health check (#412) and says what to fix when the database
+  does not answer. Atlas must allow `0.0.0.0/0`: Cloud Run has no fixed address.
+- **Going back** is Cloud Run's revisions; **costs** are in the recipe: within the free allowances
+  for about five full event days a month, then about a dollar a day; nothing between events.
+
+Tests: `tests/unit/deploy.test.ts` runs the script against stand-ins for `gcloud` and `curl`.
+Run on a Google Cloud project (2026-11-30): the script deployed SPOT, and `npm run deploy:check`,
+run in Cloud Shell, passed all four checks through Cloud Run's front end (ADR 0001).
+
 ## Other documented hosting paths (Quickstart) — **[A-44] no longer supported**
 
 - Glitch import from GitHub (auto-installs and runs; complete setup form).

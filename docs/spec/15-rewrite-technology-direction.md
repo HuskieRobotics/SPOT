@@ -124,15 +124,15 @@ spec should not make sub-second push a hard requirement.
     60 s and should be raised or covered by the heartbeat), one instance owning the in-memory
     registry. Conditions 4 and 5 are satisfied by default.
   - Cloud Run remains supported with `max-instances 1`; the stream-cut-every-timeout behavior
-    is covered by resync-on-reconnect.
+    is covered by resync-on-reconnect (the recipe, `deploy/gcp`, #415, sets a 3600 s timeout).
   - Serverless platforms are explicitly **out of scope**, which removes the strongest argument
     against long-lived connections and makes either SSE or WebSockets viable. SSE is still
     preferred for the Next.js fit (no custom server).
 - Consequences for configuration and state storage:
   - On EC2 the filesystem is persistent, so file-based config would work, but to stay
     cloud-neutral and avoid the GCS-bucket mount used today, store editable settings in
-    MongoDB and secrets in environment variables (a `.env` file on EC2, environment
-    variables on Cloud Run). Do not exit the process to apply changes.
+    MongoDB and secrets in environment variables (a `.env` file on EC2; on Cloud Run, Secret
+    Manager secrets the service reads into its environment, #415). Do not exit the process to apply changes.
   - The scouter registry may stay in memory on both targets because both run one instance;
     document the single-instance requirement rather than adding Redis.
 - Delivery artifact (**revised 2026-09-17: no Docker**): plain Node, `npm run build && next

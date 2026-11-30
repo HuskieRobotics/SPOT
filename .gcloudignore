@@ -1,0 +1,20 @@
+# What `gcloud run deploy --source .` leaves out of the upload (#415, deploy/gcp/README.md).
+# Google's buildpacks build SPOT from the rest: src, public, config and the build files. The
+# tests, the oracle's tools and fixtures, the docs and the scripts are not needed to run it.
+# Everything git ignores is left out too, the secrets in .env files and config/config.json first.
+#!include:.gitignore
+.git
+.gcloudignore
+config/config.json
+config/v1/
+deploy/
+docs/
+scripts/
+tests/
+tools/
+.github/
+.vscode/
+playwright.config.ts
+vitest.config.ts
+test-results/
+playwright-report/

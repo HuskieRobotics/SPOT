@@ -493,20 +493,20 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 ### Documents 02, 17 and the ADRs
 
-| Id       | Status   | Where                                                                                                                                                                                                                                                               |
-| -------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                                                |
-| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                                        |
-| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                                                    |
-| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                                                  |
-| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                                                    |
-| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                                             |
-| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                                           |
-| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                               |
-| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Through nginx, the staging server passes all four checks (#417); Cloud Run's run is #415 |
-| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412). The Cloud Run recipe is #415                                                                                                                                                                    |
-| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                                            |
-| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                                        |
+| Id       | Status   | Where                                                                                                                                                                                                                                                                                           |
+| -------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NF-1     | Done     | The browser tests scout on a Pixel 7 held sideways. The manifest does not lock the orientation (#43)                                                                                                                                                                                            |
+| NF-2     | Replaced | by SC-5 (v6)                                                                                                                                                                                                                                                                                    |
+| NF-3     | Done     | `scouting-clock`                                                                                                                                                                                                                                                                                |
+| NF-5     | Done     | The admin page polls every 2.5 s; in the browser test `tests/e2e/admin-page.spec.ts`, one admin's change shows in the other's view                                                                                                                                                              |
+| NF-6     | Done     | `schedule`, for matches; `analysis-data`, for the dashboard's TBA data (Phase 3)                                                                                                                                                                                                                |
+| NF-7     | Done     | The browser test `tests/e2e/offline.spec.ts` (the manifest and its icons); the favicon and Apple touch icon are in `src/app/layout.tsx`                                                                                                                                                         |
+| NF-11    | Done     | For scouting: the registry tests run seven scouters, and the browser tests two phones and two admins. For analysis, see the Phase 3 audit                                                                                                                                                       |
+| W-1      | Done     | #363: the browser test `tests/e2e/acceptance.spec.ts`                                                                                                                                                                                                                                           |
+| ADR 0001 | Done     | `transport`; the browser test `tests/e2e/scouter-stream.spec.ts`; `deploy` for nginx's settings and `npm run deploy:check`, which tests a server through its proxy (#412). Through nginx (the staging server, #417) and through Cloud Run (#415), all four checks pass; Cloud Run's run is #415 |
+| ADR 0002 | Done     | `deploy`: the EC2 recipe, `deploy/aws/README.md`, under pm2 (#412), and the Cloud Run recipe, `deploy/gcp/README.md` (#415)                                                                                                                                                                     |
+| ADR 0004 | Done     | As SEC-1 to SEC-10; the merge is Phase 4                                                                                                                                                                                                                                                        |
+| ADR 0006 | Done     | As RT-12a and RT-24 to RT-36                                                                                                                                                                                                                                                                    |
 
 ## Phase 3: analysis dashboard (audited 2026-11-27, #393)
 
@@ -664,12 +664,14 @@ and #434 (AD-26, F-31).
   - the public analysis page shows what is left.
 - **Staging:** an EC2 instance deployed from the recipe (#412) passes all four checks of
   `npm run deploy:check`, and SPOT comes back by itself after a reboot.
+- **Cloud Run**, though not part of the exit criterion: a service deployed from the recipe (#415)
+  passes the same four checks, run in Cloud Shell (2026-11-30).
 - **Left:** the maintainer deploys a public demo instance and plays DM-MODE-1's path on it by
   hand.
 
 Results:
 
-- `npm test`: 1082 tests pass, including the ones this audit added.
+- `npm test`: 1088 tests pass, including the ones this audit added.
 - The browser tests: 75 pass, and 4 are skipped by design, as at Phase 3.
 - Nothing in the engine changed. `npm run oracle:compare` matches all four sets entry by entry,
   through the same 22 reviewed rules. `npm run config:check` gives no errors and 8 warnings for
@@ -727,12 +729,13 @@ no document stated, and wrote them down with their fixes:
   that check them: DV-12, AD-4a, NF-5, NF-7 and W-2. So did S-2 and S-4, which had no rows.
 - The demo's browser test now checks the DEMO tag on the analysis page (AN-27).
 
-**Open, each with its issue.** Both wait for the maintainer, and Phase 4 closes when they are
-done:
+**Open, with its issue:** the public demo instance (#417), for the maintainer. Phase 4 closes
+when it is up.
 
-- **The Cloud Run recipe** (#415; ST-13, ST-14 and AR-24's Google Cloud): written in #427, and
-  waiting for a run on Google Cloud. That run also checks ADR 0001's stream through Cloud Run.
-- **The public demo instance** (#417).
+The Cloud Run recipe (#415; ST-13, ST-14 and AR-24's Google Cloud) was open when the audit began.
+It ran on a Google Cloud project on 2026-11-30 and passed all four checks of
+`npm run deploy:check`, including ADR 0001's stream (#427), so its rows above are Replaced or
+Done.
 
 Document 07's rows, AD-10 to AD-27, are in Phase 2's table above, where they were added as
 each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is in Phase 3's.
@@ -756,8 +759,8 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 | ST-2 to ST-7, ST-9 | Replaced | by the settings page (#413, R-32): secrets in the environment, the event's settings on the admin page, nothing saved there              |
 | ST-8               | Done     | `settings`: the database and TBA checks, on the settings page (#413)                                                                    |
 | ST-10, ST-11       | Replaced | by the migration into MongoDB, `npm run migrate` (#416); `migrate`, `migrate-db`                                                        |
-| ST-12              | Replaced | by the EC2 recipe (#412): plain Node under pm2, with no Docker; `deploy`                                                                |
-| ST-13, ST-14       | Open     | #415: the Cloud Run recipe, which sets the secrets (#427, waiting for a run on Google Cloud)                                            |
+| ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415); `deploy`                                       |
+| ST-14              | Replaced | by the Cloud Run recipe (#415), whose script asks for the secrets and sets them                                                         |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |
 
 ### Document 02: architecture
@@ -769,7 +772,7 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 | AR-15 | Replaced | by OF-4: the scanner keeps what it scans in the device's IndexedDB (#411)                                  |
 | AR-21 | Done     | `deploy`: pm2 runs one process, in fork mode (#412)                                                        |
 | AR-22 | Replaced | by ADR 0003 and CS-15: secrets in the environment, settings in MongoDB (DV-13); the server writes no files |
-| AR-24 | Open     | EC2 in `deploy` (#412), with staging confirmed (#417); Google Cloud is #415                                |
+| AR-24 | Done     | `deploy`: EC2 (#412), with staging confirmed (#417), and Cloud Run (#415), run on Google Cloud             |
 
 ### Document 12: security, the first run, and the exit criterion
 

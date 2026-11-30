@@ -10,7 +10,7 @@ export type SecretName = (typeof SECRET_NAMES)[number];
 
 /** Where a secret is set. Every recipe reads it from the environment as SPOT starts (R-32). */
 export const SET_A_SECRET =
-  "Secrets are set in the server's environment, which SPOT reads as it starts: restart SPOT after a change. On EC2: /srv/spot/shared/spot.env, then pm2 restart spot (deploy/aws/README.md, step 4). On Cloud Run: a variable of the service (deploy/gcp/README.md). On your own computer: .env.local.";
+  "Secrets are set in the server's environment, which SPOT reads as it starts: restart SPOT after a change. On EC2: /srv/spot/shared/spot.env, then pm2 restart spot (deploy/aws/README.md, step 4). On Cloud Run: run deploy/gcp/deploy.sh again, which keeps them in Secret Manager. On your own computer: .env.local.";
 
 /** ok; works, with something to know (warning); does not work (problem); or not set at all. */
 export type CheckState = "ok" | "warning" | "problem" | "not set";
