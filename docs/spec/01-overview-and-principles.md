@@ -105,7 +105,11 @@ tabulated in document 06.
 - **Turning it on (DM-MODE-3):** `SPOT_DEMO=true` in the server's environment, read once as SPOT
   starts.
 - **Its own database (DM-MODE-4):** a demo runs on a server and an empty database of its own. Demo
-  mode refuses a database that holds any other event, so real data is never touched.
+  mode refuses a database that holds any other event, so real data is never touched. Nothing a
+  demo opens up is open until SPOT has found its database to be its own
+  (`src/demo/database.ts`): `SPOT_DEMO=true` with `MONGODB_URI` still naming a team's database
+  leaves the admin pages shut and the matches to an admin, as on any team's server, so students'
+  names are never shown. The settings page tells the signed-in admin why.
 - **A generated event (DM-MODE-4):** the first page anyone opens seeds `demo_event` from the
   active season's configuration with document 22's generator: 60 qualifications scheduled, the
   first 40 scouted, with TBA-style results and component OPRs for those 40. The current match is

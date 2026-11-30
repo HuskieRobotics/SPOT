@@ -7,7 +7,8 @@
  *   OPRs for those 40. The current match is the 41st, so a visitor's record is the only one for
  *   its robot.
  * - A demo keeps a database of its own: seeding and resetting refuse one that holds any other
- *   event, so a reset can clear the roster, and real data is never touched (DM-MODE-4).
+ *   event, so a reset can clear the roster, and real data is never touched (DM-MODE-4). Nothing a
+ *   demo opens up is open until that check passes (`src/demo/database.ts`).
  * - The generated records name no scouter on the roster. Visitors add themselves at sign-in,
  *   and two visitors never pick the same pretend name and sign each other out.
  * - A reset (AD-27) clears the event's records, deleted records, sessions, assignments, schedule
@@ -28,6 +29,7 @@ import { saveTbaData, tbaDataCollection } from "@/db/tba-data";
 import { generate } from "@/generate/synthetic";
 import { generateTba } from "@/generate/synthetic-tba";
 import { Refusal } from "@/lib/refusal";
+import { ownDatabase } from "./database";
 import {
   DEMO_EVENT_CODE,
   DEMO_LABEL,
@@ -60,19 +62,6 @@ function activeConfig(): { ms: MatchScoutingConfig; pipeline: AnalysisPipelineCo
       "The demo is generated from config/match-scouting.json and config/analysis-pipeline.json, and one of them could not be read. npm run config:check says why.",
     );
   }
-}
-
-/** Refuse a database that holds any event but the demo's (DM-MODE-4). */
-async function ownDatabase(db: Db, tenantId: TenantId) {
-  const others = await eventCollection(db)
-    .find({ tenantId, code: { $ne: DEMO_EVENT_CODE } }, { projection: { code: 1 }, limit: 5 })
-    .toArray();
-  if (others.length > 0)
-    throw new Refusal(
-      409,
-      "demo-needs-own-database",
-      `Demo mode needs a database of its own, and this one holds other events (${others.map((e) => e.code).join(", ")}). Point MONGODB_URI at an empty database.`,
-    );
 }
 
 /** The schedule's qualifications, from the generated lineups: red first, then blue. */
@@ -137,13 +126,16 @@ export function demoEvent(db: Db, tenantId: TenantId = DEFAULT_TENANT): Promise<
   return eventCollection(db).findOne({ tenantId, code: DEMO_EVENT_CODE });
 }
 
-/** The demo's event, seeding it first if the database has none (an empty database). */
+/**
+ * The demo's event, seeding it first if the database has none (an empty database). Refuses a
+ * database with any other event, and otherwise lets the demo open (`src/demo/database.ts`).
+ */
 export async function seedDemo(db: Db, options: DemoOptions = {}): Promise<SpotEvent> {
   const tenantId = options.tenantId ?? DEFAULT_TENANT;
   const now = options.now ?? Date.now();
+  await ownDatabase(db, tenantId);
   const existing = await demoEvent(db, tenantId);
   if (existing) return existing;
-  await ownDatabase(db, tenantId);
   let event: SpotEvent;
   try {
     event = await createEvent(db, { tbaKey: DEMO_TBA_KEY, label: DEMO_LABEL, tenantId, now });

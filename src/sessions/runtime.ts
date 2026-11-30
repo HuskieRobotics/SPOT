@@ -13,7 +13,7 @@
 import type { Db } from "mongodb";
 import { checkJoinCode, type JoinCodeCheck } from "@/auth/join-code";
 import { demoMatchDone, demoWaiting, nextDemoMatch } from "@/demo/match";
-import { isDemo } from "@/demo/mode";
+import { demoActive } from "@/demo/database";
 import { getDb } from "@/db/client";
 import { Refusal, refusalResponse } from "@/lib/refusal";
 import { getEvent } from "@/db/events";
@@ -108,7 +108,7 @@ export class Runtime {
   private readonly heartbeatMs: number;
   private readonly sessions: SessionStore;
   private readonly assignments: AssignmentStore;
-  private readonly demo: boolean;
+  private readonly demo: () => boolean;
 
   constructor(options: RuntimeOptions) {
     this.db = options.db;
@@ -118,7 +118,8 @@ export class Runtime {
     this.sessions = options.sessions ?? createSessionStore(sessionCollection(options.db));
     this.assignments =
       options.assignments ?? createAssignmentStore(assignmentCollection(options.db));
-    this.demo = options.demo ?? isDemo();
+    const { demo } = options;
+    this.demo = demo === undefined ? demoActive : () => demo;
   }
 
   /** Run `task` after every earlier one, so events never interleave. */
@@ -410,7 +411,7 @@ export class Runtime {
    *   for six scouters, which a demo rarely has, or for an admin, who is not there.
    */
   private async demoTurn() {
-    if (!this.demo || !this.state?.match) return;
+    if (!this.demo() || !this.state?.match) return;
     if (demoMatchDone(this.state)) {
       const state = this.state;
       const matches = effectiveMatches(await getSchedule(this.db, state.eventId, this.tenantId));

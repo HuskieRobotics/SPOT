@@ -80,8 +80,10 @@ your team's, never the same one:
   `demo.example.org`. On EC2 that is a second small instance ([`deploy/aws/`](aws/README.md)); on
   Google Cloud, a second Cloud Run service (#415).
 - **Its own, empty database:** the same Atlas cluster will do, with another database name after
-  `.mongodb.net/` in its `MONGODB_URI`, such as `spot-demo`. Demo mode refuses a database that
-  holds any other event, so it can never touch your team's data.
+  `.mongodb.net/` in its `MONGODB_URI`, such as `spot-demo`. The database user needs the same
+  roles on it as on yours (Atlas, Database Access). Demo mode refuses a database that holds any
+  other event, and stays shut until it has checked: pointed at your team's database by mistake,
+  it shows nothing, and the settings page says why.
 - **`SPOT_DEMO=true`** in its environment (`spot.env` on EC2). SPOT reads it as it starts; nothing
   turns demo mode on or off while it runs.
 - **Its own `SPOT_ADMIN_PASSWORD`:** visitors don't need it, as they may look at every admin page

@@ -129,9 +129,9 @@ is configured, and for admin routes when `DEMO` is true); **none** = unauthentic
 Auth column: **admin** = the `spot-admin` session cookie, checked by `src/proxy.ts` for
 everything under `/admin` and `/api/admin` (SEC-4a, SEC-5a); **open** = no admin session
 needed (the scouter routes check the device's session instead, ADR 0001); **join code** = the
-active event's join code in `X-SPOT-Join-Code`. On a demo (`SPOT_DEMO=true`, #374), **admin**
-pages and GET routes are open to look at, and any other admin request without the session gets
-403 `demo` with the reason (DM-MODE-6).
+active event's join code in `X-SPOT-Join-Code`. On a demo (`SPOT_DEMO=true`, #374) whose database
+has been found to be its own, **admin** pages and GET routes are open to look at, and any other
+admin request without the session gets 403 `demo` with the reason (DM-MODE-6).
 Errors are JSON `{ error, message }`, with a message a person can act on. A route that needs
 the database answers 503 `database-not-set` (no `MONGODB_URI`) or `database-unreachable` when it
 has none or it does not answer, never 500 (ST-1, #413).

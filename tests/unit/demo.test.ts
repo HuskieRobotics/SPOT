@@ -4,7 +4,7 @@
  * visitor let in at once, and the next match coming up when they submit; visitors looking at the
  * admin pages but changing nothing; and TBA never asked about the generated event.
  */
-import type { Db } from "mongodb";
+import type { Db, MongoClient } from "mongodb";
 import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ensureCollections } from "@/db/collections";
@@ -15,6 +15,7 @@ import { addScouter, scouterCollection } from "@/db/scouters";
 import { sessionCollection } from "@/db/sessions";
 import { getSettings } from "@/db/settings";
 import { getTbaData } from "@/db/tba-data";
+import { forgetDemoDatabase } from "@/demo/database";
 import { nextDemoMatch } from "@/demo/match";
 import { DEMO_EVENT_CODE, DEMO_MATCHES, DEMO_SCOUTED, demoFrom, readsTba } from "@/demo/mode";
 import { resetDemo, seedDemo } from "@/demo/seed";
@@ -44,6 +45,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await db.dropDatabase();
   await ensureCollections(db);
+  forgetDemoDatabase();
 });
 
 afterEach(() => {
@@ -75,13 +77,28 @@ describe("DM-MODE-6: on a demo, visitors look at the admin pages, and a change s
       method,
       headers: cookie ? { cookie } : undefined,
     });
+  const client = globalThis as typeof globalThis & { __spotMongo?: { client: MongoClient } };
 
-  it("reads go through; changes get 403 and the reason; the team's admin may change anything", async () => {
+  async function demoProxy() {
     vi.stubEnv("SPOT_DEMO", "true");
     vi.stubEnv("SPOT_ADMIN_PASSWORD", "demo-test-password");
+    vi.stubEnv("MONGODB_URI", mongo.uri);
     vi.resetModules();
     const { proxy } = await import("@/proxy");
     const { ADMIN_COOKIE, createAdminSession } = await import("@/auth/admin-session");
+    return { proxy, cookie: `${ADMIN_COOKIE}=${await createAdminSession()}` };
+  }
+
+  afterEach(async () => {
+    await client.__spotMongo?.client.close().catch(() => undefined);
+    delete client.__spotMongo;
+    vi.resetModules();
+  });
+
+  it("on its own database: reads go through, changes get 403 and the reason, the admin may change anything", async () => {
+    await seedDemo(db, { now: NOW });
+    forgetDemoDatabase(); // as after a restart: proxy checks for itself
+    const { proxy, cookie } = await demoProxy();
     for (const path of ["/admin", "/admin/edit", "/admin/settings", "/api/admin/performances"])
       expect(passed(await proxy(request(path))), path).toBe(true);
     for (const [path, method] of [
@@ -96,8 +113,34 @@ describe("DM-MODE-6: on a demo, visitors look at the admin pages, and a change s
         message: expect.stringMatching(/look at every admin page, but not change anything/),
       });
     }
-    const cookie = `${ADMIN_COOKIE}=${await createAdminSession()}`;
     expect(passed(await proxy(request("/api/admin/demo", "POST", cookie)))).toBe(true);
+  });
+
+  it("pointed at a team's real database, it stays shut: students' names are never shown", async () => {
+    await createEvent(db, { tbaKey: "2026mnwi", label: "official" });
+    await addScouter(db, { id: "700001", name: "Alex Rivera" });
+    const { proxy, cookie } = await demoProxy();
+    const page = await proxy(request("/admin/edit"));
+    expect(page.status).toBe(307); // to sign-in, as on any team's server
+    expect((await proxy(request("/api/admin/scouters"))).status).toBe(401);
+    expect((await proxy(request("/api/admin/registry", "POST"))).status).toBe(401);
+    expect(passed(await proxy(request("/api/admin/scouters", "GET", cookie)))).toBe(true);
+  });
+});
+
+describe("DM-MODE-4: nothing a demo opens up is open until its database is found to be its own", () => {
+  it("the runtime waits for an admin, as at an event, until the check passes", async () => {
+    vi.stubEnv("SPOT_DEMO", "true");
+    vi.resetModules();
+    const { demoActive, ownDatabase } = await import("@/demo/database");
+    expect(demoActive()).toBe(false);
+    await createEvent(db, { tbaKey: "2026mnwi", label: "official" });
+    await expect(ownDatabase(db)).rejects.toMatchObject({ code: "demo-needs-own-database" });
+    expect(demoActive()).toBe(false);
+    await db.dropDatabase();
+    await ensureCollections(db);
+    await ownDatabase(db);
+    expect(demoActive()).toBe(true);
     vi.resetModules();
   });
 });

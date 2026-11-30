@@ -13,13 +13,21 @@ export interface DemoInfo {
   joinCode?: string | null;
   /** How many of the generated event's matches come scouted. */
   scouted?: number;
+  /** Demo mode is on, but its database is not its own, so the demo stays shut: why. */
+  problem?: string;
 }
 
 let asked: Promise<DemoInfo> | null = null;
 
 export function askDemo(fetchImpl: typeof fetch = fetch): Promise<DemoInfo> {
   asked ??= fetchImpl("/api/demo", { cache: "no-store" })
-    .then(async (r) => (r.ok ? ((await r.json()) as DemoInfo) : { demo: false }))
+    .then(async (r) => {
+      if (r.ok) return (await r.json()) as DemoInfo;
+      const refused = (await r.json().catch(() => ({}))) as { error?: string; message?: string };
+      return refused.error === "demo-needs-own-database"
+        ? { demo: false, problem: refused.message }
+        : { demo: false };
+    })
     .catch(() => {
       asked = null; // no connection: ask again next time
       return { demo: false };
