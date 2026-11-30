@@ -176,6 +176,11 @@ describe("ST-8, SEC-4, #413: the settings page says what is set and what answers
     );
     expect(databaseHint("bad auth : authentication failed")).toMatch(/user name or password/);
     expect(databaseHint("The database did not answer within 3 s.")).toMatch(/Network Access/);
+    expect(
+      databaseHint(
+        "error:0A000438:SSL routines:ssl3_read_bytes:tlsv1 alert internal error:ssl/record/rec_layer_s3.c:923:SSL alert number 80",
+      ),
+    ).toMatch(/Network Access list doesn't have the IP address/);
     expect(databaseHint("user is not allowed to do action [createCollection]")).toMatch(
       /readWrite/,
     );

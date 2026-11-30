@@ -262,6 +262,7 @@ all show the database's error and what to fix. What it means:
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `querySrv ENOTFOUND`                     | The cluster's address in `MONGODB_URI` doesn't exist. Copy the string from Atlas again (step 4).                              |
 | `The database did not answer within 3 s` | Atlas doesn't let the server in. In Atlas, **Network Access**, add the elastic IP (step 1); the change takes a minute or two. |
+| `SSL alert number 80`                    | The same: Atlas turns away an address its **Network Access** list doesn't have.                                               |
 | `bad auth` or `authentication failed`    | The user name or password in `MONGODB_URI` is wrong, or the password needs percent-encoding (step 4).                         |
 | `MONGODB_URI is not set`                 | `spot.env` has no `MONGODB_URI` line (step 4).                                                                                |
 

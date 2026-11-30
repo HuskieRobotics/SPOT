@@ -58,7 +58,8 @@
   is isolated by `eventNumber`; the analysis page can browse any event via the dropdown; the
   scouting client always writes to the configured event.
 - The recommended season workflow (README): create a new database per season; use a new event
-  code per event (and labels such as `official`, `practice`, `debugging`).
+  code per event (and labels such as `official`, `practice`, `debugging`). **v6:** one database
+  keeps every season (NF-11, decided 2026-11-29); event codes and labels are as before.
 
 ## Migration from SPOT v4
 
@@ -69,6 +70,11 @@
   print distinct `eventNumber` values, then (after editing the arrays in the file) convert
   integer `eventNumber`s to the ObjectIds of the matching event codes using an aggregation
   update. Not wired to any route.
+
+**v6 (#416):** ST-10 and ST-11 are replaced by the v5 → v6 migration, `npm run migrate`
+(document 21 §3). It reads a season's v5 database, or a `mongoexport` of it, and writes v6's
+collections, insert only, so it can run again; a dry run writes nothing. v4-era data is out of
+scope (DM-7g). The cutover is in `deploy/README.md`.
 
 ## Running locally
 

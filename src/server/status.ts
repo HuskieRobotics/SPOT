@@ -72,6 +72,9 @@ export function databaseHint(detail: string): string {
     return "The database user may not write. Give it the readWrite role (Atlas, Database Access).";
   if (/did not answer within|Server selection timed out|ETIMEDOUT|ECONNREFUSED/i.test(detail))
     return "Nothing answered at MONGODB_URI's address. For Atlas: add this server's IP address in Network Access (an EC2 instance's elastic IP); the change takes a minute or two.";
+  // Atlas ends the TLS handshake with alert 80 for an address its Network Access list lacks.
+  if (/alert internal error|SSL alert number 80/i.test(detail))
+    return "Atlas turned the connection away: its Network Access list doesn't have the IP address of the computer connecting (an EC2 instance's elastic IP, or your own computer's for npm run migrate). Add it there; the change takes a minute or two.";
   if (/scheme|URI|unescaped|parse/i.test(detail))
     return "MONGODB_URI is not a connection string the driver can read. Copy it from Atlas again, and percent-encode the password's special characters.";
   return "Check MONGODB_URI against the string Atlas shows, and Atlas's Network Access.";

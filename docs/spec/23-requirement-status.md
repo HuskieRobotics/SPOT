@@ -651,5 +651,6 @@ Rows are added as each issue lands; the phase's audit (#418) checks them.
 | ST-1               | Done     | v6: a 503 in plain words from every route, and a notice on every page (#413); `settings`; the browser test `tests/e2e/settings.spec.ts` |
 | ST-2 to ST-7, ST-9 | Replaced | by the settings page (#413, R-32): secrets in the environment, the event's settings on the admin page, nothing saved there              |
 | ST-8               | Done     | `settings`: the database and TBA checks, on the settings page (#413)                                                                    |
+| ST-10, ST-11       | Replaced | by the migration into MongoDB, `npm run migrate` (#416); `migrate`, `migrate-db`                                                        |
 | ST-14              | Replaced | by the Cloud Run recipe (#415), which sets the secrets                                                                                  |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |

@@ -20,6 +20,9 @@ run `npm run config:check` and fix every error.**
       `"../../../src/config/schema/`.
       _Check:_ `npm run config:check -- config/seasons/<last year>` finds what it found in
       `config/` before. [How](new-season.md#1-put-last-season-away)
+- [ ] **Keep the same database.** v6 keeps every season in one database: don't make a new one or
+      change `MONGODB_URI`. Last season's events stay on the analysis pages, read with the folder
+      above. [Why](new-season.md#1-put-last-season-away)
 - [ ] **Remove the drift test** (a mentor): the test in `tests/unit/config-active.test.ts` that
       keeps `config/` equal to the converter's output, since you are about to edit by hand.
       _Check:_ `npm test` passes.

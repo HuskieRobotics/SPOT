@@ -94,18 +94,67 @@ and for `countActions` compatibility.
 ## 3. The migration
 
 Scope is the **2025 and 2026 seasons only** (DM-7g). The transforms are pure functions over
-documents, and the CLI reads and writes `mongoexport` JSON rather than connecting to MongoDB,
-so a migration can be produced and inspected before anything is imported:
+documents (`src/migrate/v5-to-v6.ts`), so a migration can be produced and inspected before
+anything is written. Run it once per season, with that season's configuration (v5 kept a database
+per season):
 
 ```sh
-npm run migrate -- --performances <dump>.teamMatchPerformances.json \
-                   --events <dump>.events.json \
-                   --config config/match-scouting.json \
-                   --out <dir>
+npm run migrate -- --config config/match-scouting.json --from-database          # a dry run
+npm run migrate -- --config config/match-scouting.json --from-database --write  # writes
 ```
 
-It writes the three collections plus `report.json`, validates every document it writes, and
-exits non-zero if any document fails. Run it once per season with that season's configuration.
+It reads v5's database at `V5_MONGODB_URI`, or a `mongoexport` of it (`--performances <file>
+--events <file>`), validates every document, and prints the report. `--out <dir>` also writes
+the documents and `report.json` as files. With `MONGODB_URI` set it compares with v6's database
+and says what it would write; only `--write` writes (#416, `src/migrate/write.ts`). The addresses
+come from the environment, never the command line. A document that fails validation stops it
+before anything is written. Both databases must answer before it reads anything; if one doesn't,
+it says what to fix, as the settings page does (ST-8).
+
+**Writing is insert only, so it can run again** (#416), to finish after a failure, to check it,
+or to bring over records scouted in v5 since:
+
+- a document already there, by `_id`, is left as it is, so nothing is doubled, and a record an
+  admin corrected or flagged since keeps its changes;
+- a record an admin deleted (DV-20) is not brought back, and a v5 scouter merged into a student
+  ID (SEC-6a) is not made again;
+- an event v6 already has under the same code but another id is left out, with its records, and
+  the report names it;
+- it refuses when `V5_MONGODB_URI` and `MONGODB_URI` name the same database: v5's collections
+  `events` and `teamMatchPerformances` have v6's names;
+- the report counts each v5 record as written, already there, deleted, or left out with its
+  event, and says whether every one is accounted for (exit 1 if not).
+
+**Left out, and listed (decided 2026-11-29, from the real 2026 and 2025 databases).** All of it
+stays in v5's database. v5 kept a database per season, but each gathered more: training on older
+games, tests of the next season's configuration under an old event, and records with no event.
+
+- **a record with no match or no team**, which v5 stored as 0 when a phone submitted before
+  either was chosen. No analysis could use it. The real 2026 database had two, at
+  `2026joh_official`; 2025's had one. Any other invalid value still stops the migration before
+  anything is written;
+- **a record whose event v5's `events` don't have** (ST-10): no `eventNumber`, a v4 integer
+  that v5's conversion missed, or a deleted event's id. v6 keeps every record under its event.
+  The report groups them by what `eventNumber` holds, with their matches and dates. The real 2025
+  database had 45 with none, submitted from November 2025 to February 2026 while the 2026
+  configuration was tested; the oracle's copy of it has none;
+- **with `--season <year>`, another year's events, and records submitted in another year**
+  (UTC): the report groups the records by event. The real 2025 database had nine 2023 and 2024
+  events, whose records used those games' action ids and had no nonce, three records from March
+  2023 under `2025cur_official`, and 2026 tests: the 15 records of `2025cur_26testData` and one
+  under `2025cur_official`;
+- **an event named by `--skip-event <code>`**, or every event but those named by
+  `--event <code>`, with its records: a test event, or a misspelled one. The real 2026 database had
+  both: `2025ilch_SPOT_TestData`, 15 records scouted in February with a configuration still being
+  written (every action id the configuration cannot explain was in it), and `2026joh_offical`,
+  with none. From 2025's, the official events and the week 0 practice came over; its testing
+  events and those with no records did not. A code v5 does not have stops the migration, so a
+  typo cannot migrate the event meant to be skipped.
+
+None of it makes scouter records or counts toward the report's unknown ids, and the report counts
+it toward every v5 record.
+
+The cutover steps are in `deploy/README.md`. Tests: `tests/unit/migrate-db.test.ts`.
 
 What it does beyond renaming fields:
 
@@ -203,7 +252,17 @@ runs on documents it is given.
   the application's validator, which every write passes first, tells an integer from a fraction.
   A keyword MongoDB lacks is an error at startup, so a schema edit cannot weaken the database's
   check unnoticed (`mongo-schema.ts`). Updating a validator needs the database user's `dbAdmin`
-  role; without it the server warns and keeps the old validator.
+  role; without it the server warns and keeps the old validator, and the settings page says so
+  (#414).
+- **Changing the data model (decided 2026-11-29, #416).** One database keeps every season (NF-11),
+  so a stored document may be years old. The data model therefore changes only by adding: a new
+  optional field (`correctedFrom`, DV-21) or a new collection (`deletedPerformances`, DV-20), never
+  a renamed or removed field, a new required one, or a narrower type. Every document already
+  stored stays valid under the new validator, so nothing has to be migrated. A change that cannot
+  be made by adding ships, in the same pull request, with a migration over every document it
+  touches, run as the server starts or as a script, and tested on the oracle's 2025 and 2026 data
+  migrated into one database (`tests/e2e/server.ts` holds both). A new game is not such a change:
+  it changes the configuration, and each event is read with its own year's (CS-17).
 - **Indexes** lead with `tenantId` (DV-8). A performance's `nonce` is unique among the current
   (not superseded) records of an event, because the migration keeps v5's duplicates as
   superseded copies (§3); code that de-duplicates looks a nonce up across all records.
@@ -220,6 +279,5 @@ runs on documents it is given.
 - **Public reads for analysis** (#382, `src/public-data/`): the events by code, an event's current
   performances without scouter ids, and its TBA data (DV-19). Anyone may read them (SEC-1).
 
-Still to build: **a driver-backed runner** for the migration, which phase 4 runs against the
-real dump (document 17 §3). The transform and the report are the parts worth testing, and they
-exist now.
+- **The migration's runner** (#416, §3): `npm run migrate` reads a season's v5 database and
+  writes v6's, insert only, so it can run again.
