@@ -205,7 +205,10 @@ AD-21:
   camera, or a laptop without one. Codes are read in the browser with `jsqr` (decided 2026-11-27,
   maintainer: it works in every browser, iOS Safari included, which has no `BarcodeDetector`), so
   scanning needs no connection. The camera reads a code once, however long it stays in view; a
-  photo is read every time.
+  photo is read every time. A code read as the page opens, before it has the events and
+  configuration it reads codes with, is kept and read as soon as they arrive (#417: it was dropped
+  without a word). On a page that has never had them, first opened with no connection, a code is
+  refused with that reason.
 - A code is read with the season whose layout fingerprint it carries (DM-15a), from every event's
   season the scanner has kept (document 18), and filed at the event it names. Before anything is
   sent, the page shows the match, the team, the event, when it was submitted, whether it covers

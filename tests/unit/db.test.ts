@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Collection, type Db } from "mongodb";
 import { generate } from "@/generate/synthetic";
 import type { MatchScoutingConfig } from "@/config/types";
 import {
@@ -28,6 +28,8 @@ import {
   updateSettings,
 } from "@/db/settings";
 import { effectiveMatches, getSchedule, updateSchedule } from "@/db/schedules";
+import { saveTbaData } from "@/db/tba-data";
+import { replaceOrInsert } from "@/db/upsert";
 import { createSessionStore, sessionCollection, type SessionCollection } from "@/db/sessions";
 import { startMongo, type TestMongo } from "../support/mongo";
 
@@ -258,6 +260,54 @@ describe("database layer", () => {
       expect(effectiveMatches(s)[0].red).toEqual(["9", null, null]);
       expect(s.currentMatch).toEqual({ level: "qual", number: 1 });
       expect(s.tba?.matches).toHaveLength(1);
+    });
+
+    it("DV-14, DV-19: many first writes of a new event's schedule and TBA copy at once all succeed", async () => {
+      // Phones signing in to a new event each read TBA's schedule, and the first save of each
+      // races to insert the document (#417).
+      const eventId = oid();
+      const results = await Promise.allSettled([
+        ...Array.from({ length: 60 }, (_, i) =>
+          updateSchedule(db, eventId, { tba: { matches: [], fetchedAt: i } }),
+        ),
+        ...Array.from({ length: 60 }, (_, i) =>
+          saveTbaData(db, {
+            _id: eventId,
+            tenantId: DEFAULT_TENANT,
+            eventId,
+            tbaKey: "2026mnwi",
+            matches: [],
+            coprs: {},
+            teams: [],
+            fetchedAt: i,
+          }),
+        ),
+      ]);
+      expect(results.filter((r) => r.status === "rejected")).toEqual([]);
+    });
+
+    it("replaceOrInsert writes again once after a duplicate key, and only after one", async () => {
+      // A collection whose replaceOne fails with the given codes in turn, then succeeds.
+      const failing = (...codes: number[]) => {
+        const replaceOne = vi.fn(async () => {
+          const code = codes.shift();
+          if (code !== undefined) throw Object.assign(new Error(`code ${code}`), { code });
+        });
+        return { collection: { replaceOne } as unknown as Collection<{ _id: string }>, replaceOne };
+      };
+      const raced = failing(11000);
+      await replaceOrInsert(raced.collection, { _id: "a" }, {});
+      expect(raced.replaceOne).toHaveBeenCalledTimes(2);
+      const invalid = failing(121);
+      await expect(replaceOrInsert(invalid.collection, { _id: "a" }, {})).rejects.toThrow(
+        "code 121",
+      );
+      expect(invalid.replaceOne).toHaveBeenCalledTimes(1);
+      const twice = failing(11000, 11000);
+      await expect(replaceOrInsert(twice.collection, { _id: "a" }, {})).rejects.toThrow(
+        "code 11000",
+      );
+      expect(twice.replaceOne).toHaveBeenCalledTimes(2);
     });
 
     it("refuses a team that is not a team key (DM-1a)", async () => {

@@ -24,6 +24,10 @@ const RETRY_MS = 15_000;
 
 type Message = { text: string; error: boolean } | null;
 
+/** A code read on a page that has never had the events and configuration (no connection). */
+const CANT_READ =
+  "This page can't read codes until it has been opened once with a connection, to get the events.";
+
 /** The last record scanned and sent, for Undo: still here, stored (with its id), or already there. */
 type Last =
   | { label: string; nonce: string; state: "kept" }
@@ -37,7 +41,12 @@ const clock = (ms: number) =>
 
 export function Scanner() {
   const [store, setStore] = useState<ScannerStore | null>(null);
-  const [inputs, setInputs] = useState<ScannerInputs | null>(null);
+  /**
+   * The events and configuration codes are read with: undefined while the page loads them, null
+   * if it has none (no connection, and none kept). A ref, not state, so a code read in the moment
+   * between their arrival and the next render still finds them.
+   */
+  const inputs = useRef<ScannerInputs | null | undefined>(undefined);
   const [inputsNote, setInputsNote] = useState<string | null>(null);
   const [read, setRead] = useState<
     { ok: true; scanned: ScannedRecord } | { ok: false; message: string } | null
@@ -46,6 +55,8 @@ export function Scanner() {
   const [last, setLast] = useState<Last | null>(null);
   const [message, setMessage] = useState<Message>(null);
   const lastText = useRef<string | null>(null);
+  /** A code read before the events and configuration arrived, read as soon as they do. */
+  const early = useRef<string | null>(null);
   const sending = useRef(false);
 
   const refresh = useCallback(async (s: ScannerStore) => setPending(await s.pending()), []);
@@ -110,19 +121,25 @@ export function Scanner() {
       setStore(s);
       await refresh(s);
       const reply = await call<Omit<ScannerInputs, "savedAt">>("/api/admin/scanner");
+      let ready: ScannerInputs | null;
       if (reply.ok) {
-        const fresh = { ...reply.value, savedAt: Date.now() };
-        await s.putInputs(fresh).catch(() => undefined);
-        setInputs(fresh);
+        ready = { ...reply.value, savedAt: Date.now() };
+        await s.putInputs(ready).catch(() => undefined);
       } else {
-        const kept = await s.inputs().catch(() => null);
-        setInputs(kept);
+        ready = await s.inputs().catch(() => null);
         setInputsNote(
-          kept
-            ? `${reply.offline ? "No connection" : reply.message}: reading codes with the events and configuration kept from ${when(kept.savedAt)}.`
+          ready
+            ? `${reply.offline ? "No connection" : reply.message}: reading codes with the events and configuration kept from ${when(ready.savedAt)}.`
             : `${reply.offline ? "No connection" : reply.message}. Open this page once online, so it can read codes.`,
         );
       }
+      inputs.current = ready;
+      const text = early.current;
+      early.current = null;
+      if (text !== null && ready) {
+        setMessage(null);
+        setRead(readCode(text, ready, Date.now()));
+      } else if (text !== null) setMessage({ text: CANT_READ, error: true });
       await sync(s);
     });
     return () => {
@@ -142,17 +159,24 @@ export function Scanner() {
     };
   }, [store, sync]);
 
-  const onCode = useCallback(
-    (text: string, from: "camera" | "photo") => {
-      if (!inputs) return;
-      // The camera sees the same code many times a second: read it once. A photo is deliberate.
-      if (from === "camera" && text === lastText.current) return;
-      lastText.current = text;
-      setMessage(null);
-      setRead(readCode(text, inputs, Date.now()));
-    },
-    [inputs],
-  );
+  const onCode = useCallback((text: string, from: "camera" | "photo") => {
+    // The camera sees the same code many times a second: read it once. A photo is deliberate.
+    if (from === "camera" && text === lastText.current) return;
+    lastText.current = text;
+    const now = inputs.current;
+    if (now === undefined) {
+      // Scanned as the page opens: kept, and read once the events and configuration arrive.
+      early.current = text;
+      setMessage({ text: "Code read. It shows here once the page has loaded.", error: false });
+      return;
+    }
+    if (now === null) {
+      setMessage({ text: CANT_READ, error: true });
+      return;
+    }
+    setMessage(null);
+    setRead(readCode(text, now, Date.now()));
+  }, []);
 
   const send = async () => {
     if (!store || !read?.ok) return;

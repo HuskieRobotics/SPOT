@@ -5,6 +5,7 @@
 import type { Db } from "mongodb";
 import { assertValidDocument, COLLECTIONS } from "@/data/validate";
 import { DEFAULT_TENANT, type Scouter, type TenantId } from "@/data/types";
+import { replaceOrInsert } from "./upsert";
 
 export function scouterCollection(db: Db) {
   return db.collection<Scouter>(COLLECTIONS.scouter);
@@ -13,10 +14,10 @@ export function scouterCollection(db: Db) {
 /** Create the scouter, or replace the record with that student ID. */
 export async function saveScouter(db: Db, scouter: Scouter): Promise<void> {
   assertValidDocument("scouter", scouter);
-  await scouterCollection(db).replaceOne(
+  await replaceOrInsert(
+    scouterCollection(db),
     { _id: scouter._id, tenantId: scouter.tenantId },
     { ...scouter },
-    { upsert: true },
   );
 }
 
