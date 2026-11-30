@@ -43,7 +43,8 @@ export interface V5Performance {
   scouterId: string;
   robotNumber: V5Value;
   matchNumber: V5Value;
-  eventNumber: Ext | string;
+  /** An events document's id; v4 stored an integer (ST-10), and a record may have none. */
+  eventNumber?: Ext | string | number | null;
   matchId: string;
   matchId_rand: string;
   flagged?: boolean;
@@ -56,8 +57,16 @@ export interface V5Event {
 }
 
 /** mongoexport writes ObjectIds as `{"$oid": "..."}` and large integers as `{"$numberLong": "..."}`. */
-export function hex(value: Ext | string): string {
-  return typeof value === "string" ? value : (value.$oid ?? "");
+export function hex(value: Ext | string | number | null | undefined): string {
+  if (typeof value === "string") return value;
+  if (typeof value === "object" && value !== null) return value.$oid ?? "";
+  return "";
+}
+
+/** What a v5 record's `eventNumber` holds, as text: an id, a v4 integer (ST-10), or none. */
+function eventNumberText(value: V5Performance["eventNumber"]): string {
+  if (value === undefined || value === null) return "none";
+  return hex(value) || JSON.stringify(value);
 }
 
 export function num(value: V5Value): number {
@@ -125,7 +134,7 @@ export interface MergedScouter {
 /** A v5 record that names no match or no robot, so no analysis could use it (#416). */
 export interface BlankRecord {
   id: string;
-  /** The event's code, or its id when v5 has no such event. */
+  /** The event's code, or what `eventNumber` holds when v5 has no such event. */
   event: string;
   matchNumber: number;
   team: string;
@@ -153,6 +162,12 @@ export interface MigrationReport {
   mergedScouters: MergedScouter[];
   /** Performances whose source was a scanned QR code, so they carry no scouter. */
   qrPerformances: number;
+  /**
+   * Records whose event v5's events don't have: no `eventNumber`, a v4 integer (ST-10), or an id
+   * of no event. v6 keeps every record under its event, so these are not migrated, and the
+   * migration stops before v6's database until each has one (#416).
+   */
+  withoutEvent: BlankRecord[];
   /** What was not migrated, and why (#416). Both stay in v5's database. */
   leftOut: {
     /** Records with no match or no team: a phone submitted before either was chosen. */
@@ -282,6 +297,7 @@ export function migrate(
   // Left out before anything else is counted, so the report describes what is migrated.
   const skippedCounts = new Map([...skippedIds.values()].map((code) => [code, 0]));
   const blank: BlankRecord[] = [];
+  const withoutEvent: BlankRecord[] = [];
   const kept = input.performances.filter((p) => {
     const eventId = hex(p.eventNumber);
     const skippedCode = skippedIds.get(eventId);
@@ -291,18 +307,19 @@ export function migrate(
     }
     const matchNumber = num(p.matchNumber);
     const team = teamKeyFromV5(p.robotNumber);
-    if (isBlank(matchNumber, team)) {
-      blank.push({
-        id: hex(p._id),
-        event: codes.get(eventId) ?? eventId,
-        matchNumber,
-        team,
-        actions: (p.actionQueue ?? []).length,
-        submittedAt: num(p.timestamp),
-      });
-      return false;
-    }
-    return true;
+    const listed: BlankRecord = {
+      id: hex(p._id),
+      event: codes.get(eventId) ?? eventNumberText(p.eventNumber),
+      matchNumber,
+      team,
+      actions: (p.actionQueue ?? []).length,
+      submittedAt: num(p.timestamp),
+    };
+    // A blank record is left out whatever its event; one with no event v5 has stops the run.
+    if (isBlank(matchNumber, team)) blank.push(listed);
+    else if (!codes.has(eventId)) withoutEvent.push(listed);
+    else return true;
+    return false;
   });
 
   const unknown = new Map<string, number>();
@@ -428,6 +445,7 @@ export function migrate(
       supersededPerformances,
       mergedScouters,
       qrPerformances,
+      withoutEvent,
       leftOut: {
         blank,
         skippedEvents: [...skippedCounts].map(([code, records]) => ({ code, records })),

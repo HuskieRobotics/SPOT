@@ -22,7 +22,8 @@
  * The database addresses come from the environment, never the command line, where the shell
  * would keep their passwords. Both databases must answer before it reads anything: if one
  * doesn't, it says what to fix, as the settings page does, and exits 2. Exit 1 if a document is
- * invalid (then nothing is written), or if a v5 record is not accounted for.
+ * invalid or a record's event is not one of v5's (then nothing is written), or if a v5 record is
+ * not accounted for.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -232,6 +233,23 @@ async function main() {
   }
   for (const e of r.leftOut.skippedEvents)
     console.log(`skipped event ${e.code} (${e.records} records)`);
+  if (r.withoutEvent.length) {
+    // Grouped by what eventNumber holds, which says how each could get its event.
+    console.error(`records whose event v5's events don't have (${r.withoutEvent.length}):`);
+    const groups = Map.groupBy(r.withoutEvent, (b) => b.event);
+    const day = (ms: number) =>
+      Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10) : "?";
+    for (const [held, records] of groups) {
+      const matches = records.map((b) => b.matchNumber);
+      const times = records.map((b) => b.submittedAt).sort((a, b) => a - b);
+      console.error(
+        `  eventNumber ${held}: ${records.length} records, matches ${Math.min(...matches)}` +
+          `–${Math.max(...matches)}, submitted ${day(times[0])} to ${day(times.at(-1)!)}, ` +
+          `${records.reduce((n, b) => n + b.actions, 0)} actions`,
+      );
+    }
+    if (!outDir) console.error("  each is listed in report.json: add --out <dir>");
+  }
   if (r.mergedScouters.length)
     console.log(
       `merged scouter spellings: ` +
@@ -240,8 +258,9 @@ async function main() {
   if (outDir) console.log(`wrote ${outDir}`);
 
   // ---- v6's database
-  let exitCode = invalid ? 1 : 0;
-  if (target && !invalid) {
+  const stopped = invalid > 0 || r.withoutEvent.length > 0;
+  let exitCode = stopped ? 1 : 0;
+  if (target && !stopped) {
     const write = has("write");
     console.log(`${write ? "writing into" : "dry run against"} v6's database ${place(target)}`);
     const db = target.db();
@@ -250,11 +269,18 @@ async function main() {
     printWrite(report);
     if (!report.accountedFor) exitCode = 1;
     if (!write) console.log("nothing was written: add --write to write it");
-  } else if (invalid) {
-    console.error(
-      `${invalid} invalid documents: nothing was compared with or written to v6's database. ` +
-        "Fix them in v5's data, or skip their event (--skip-event), and run it again.",
-    );
+  } else if (stopped) {
+    console.error("nothing was compared with or written to v6's database:");
+    if (invalid)
+      console.error(
+        `  ${invalid} invalid documents. Fix them in v5's data, or skip their event ` +
+          "(--skip-event), and run it again.",
+      );
+    if (r.withoutEvent.length)
+      console.error(
+        `  ${r.withoutEvent.length} records with no event v5 has. v6 keeps every record under ` +
+          "its event, so each needs one.",
+      );
   }
   await target?.close();
   await source?.close();

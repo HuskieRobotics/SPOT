@@ -4,7 +4,8 @@
  * again, nothing doubled, the report's counts right, and nothing admins did since undone.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BSON, type Db } from "mongodb";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -255,6 +256,38 @@ describe("#416: npm run migrate", () => {
     expect(r.stderr).not.toContain("s3cret-pass");
     expect(r.stderr).not.toMatch(/^\s+at /m);
     expect(r.stdout).not.toContain("performances"); // nothing read or migrated first
+  }, 60_000);
+
+  it("ST-10: records with no event v5 has stop it before v6, grouped by what they hold", () => {
+    const dir = mkdtempSync(join(tmpdir(), "spot-migrate-"));
+    try {
+      const v5 = v5Export(2026);
+      const [a, b, c] = v5.performances;
+      delete a.eventNumber;
+      delete b.eventNumber;
+      c.eventNumber = 2; // v4 stored an integer
+      const performances = join(dir, "teamMatchPerformances.json");
+      writeFileSync(performances, JSON.stringify(v5.performances));
+      const r = run(
+        [
+          "--config",
+          "config/match-scouting.json",
+          "--performances",
+          performances,
+          "--events",
+          dump("events"),
+        ],
+        { MONGODB_URI: mongo.uri },
+      );
+      expect(r.status, r.stderr).toBe(1);
+      expect(r.stderr).toContain("records whose event v5's events don't have (3):");
+      expect(r.stderr).toMatch(/eventNumber none: 2 records, matches \d+–\d+, submitted 20/);
+      expect(r.stderr).toMatch(/eventNumber 2: 1 records/);
+      expect(r.stderr).toContain("3 records with no event v5 has");
+      expect(r.stdout).not.toContain("dry run against");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }, 60_000);
 
   it("refuses to write without MONGODB_URI, or into v5's own database", () => {

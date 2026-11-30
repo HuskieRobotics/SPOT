@@ -108,7 +108,14 @@ It reads v5's database at `V5_MONGODB_URI`, or a `mongoexport` of it (`--perform
 the documents and `report.json` as files. With `MONGODB_URI` set it compares with v6's database
 and says what it would write; only `--write` writes (#416, `src/migrate/write.ts`). The addresses
 come from the environment, never the command line. A document that fails validation stops it
-before anything is written.
+before anything is written. Both databases must answer before it reads anything; if one doesn't,
+it says what to fix, as the settings page does (ST-8).
+
+**A record whose event v5's `events` don't have also stops it** (#416, ST-10): one with no
+`eventNumber`, a v4 integer that v5's conversion missed, or the id of an event since deleted. v6
+keeps every record under its event, so the report groups these by what `eventNumber` holds, with
+their matches and dates, and nothing is compared or written until each has one. The real 2025
+database has at least one with no `eventNumber`; the oracle's copy of it has none.
 
 **Writing is insert only, so it can run again** (#416), to finish after a failure, to check it,
 or to bring over records scouted in v5 since:

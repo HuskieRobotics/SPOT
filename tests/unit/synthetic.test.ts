@@ -203,10 +203,15 @@ describe("2026 coverage, since a fixture is only useful if it exercises the seas
     ).toEqual([1, 2]);
     // The whole generated event survives the round trip through v5 ids.
     const legacy = performances.map((p) => toLegacyPerformance(config2026, p));
+    const events = [...new Set(performances.map((p) => p.eventId))].map((id) => ({
+      _id: id,
+      code: "2026syn_synthetic",
+    }));
     const back = migrate(
-      { performances: legacy as unknown as V5Performance[], events: [] },
+      { performances: legacy as unknown as V5Performance[], events },
       { config: config2026, now: 0 },
     );
+    expect(back.performances).toHaveLength(performances.length);
     back.performances.forEach((p, i) => {
       // An action before any kind was selected had no prefix of its own in v5 (`teleop…`), so
       // it comes back without its segment; every other action keeps its kind and clock slot.
