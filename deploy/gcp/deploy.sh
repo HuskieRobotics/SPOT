@@ -8,12 +8,14 @@
 # from this folder in the cloud (no Docker), and Cloud Run runs one instance of it. At the end it
 # asks the new server's health check whether SPOT and its database answer.
 #
-# SPOT_PROJECT, SPOT_REGION and SPOT_SERVICE (default spot) skip those questions.
+# SPOT_PROJECT and SPOT_REGION skip those questions.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." # the repository: what Cloud Run builds
 
-SERVICE="${SPOT_SERVICE:-spot}"
+# One SPOT per project. The secrets' names are fixed, so a second service would read the first
+# one's, and typing its own would replace them (#440). Other teams try SPOT on Team 3061's demo.
+SERVICE="spot"
 NODE_MAJOR="$(cat .nvmrc)"
 # Each secret: the variable SPOT reads, and the Secret Manager secret that holds it.
 SECRETS="MONGODB_URI:spot-mongodb-uri SPOT_ADMIN_PASSWORD:spot-admin-password TBA_API_KEY:spot-tba-api-key"

@@ -3,7 +3,8 @@
 #
 #   /srv/spot/repo/deploy/aws/rollback.sh
 #
-# Run it again to go back one more; update.sh keeps the newest three releases.
+# Run it again to go back one more; update.sh keeps the newest three releases. The public demo
+# (#440), when it runs beside SPOT, goes back with it: both run the same release.
 set -euo pipefail
 
 SPOT="${SPOT_HOME:-/srv/spot}"
@@ -19,6 +20,7 @@ echo "Going back from $(basename "$current") to $(basename "$previous")."
 ln -sfn "$previous" "$SPOT/current.next"
 mv -Tf "$SPOT/current.next" "$SPOT/current"
 pm2 delete spot >/dev/null 2>&1 || true
+pm2 delete spot-demo >/dev/null 2>&1 || true
 pm2 start "$SPOT/current/deploy/aws/ecosystem.config.cjs"
 pm2 save >/dev/null
 for _ in $(seq 1 60); do

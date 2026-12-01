@@ -125,6 +125,23 @@ describe("T-3: the archived 2025 configuration", () => {
   });
 });
 
+describe("#440, DM-MODE-4: the demo's own 2025 files (config/demo)", () => {
+  const demo = load("config", "demo");
+
+  it("have nothing for config:check to find, run on generated matches too", () => {
+    expect(checkConfiguration(sources(demo)).findings).toEqual([]);
+  });
+
+  it("are the archived 2025 game: the same buttons and modules, with v4.2.0's mistakes corrected", () => {
+    const ids = (d: Docs) => d.ms.layout.layers.flatMap((l) => l.buttons.map((b) => b.id));
+    expect(ids(demo)).toEqual(ids(season2025));
+    expect(demo.ms.timing).toEqual(season2025.ms.timing);
+    expect(demo.modules.modules.map((m) => m.name)).toEqual(
+      season2025.modules.modules.map((m) => m.name),
+    );
+  });
+});
+
 describe("CC-1: reading the files", () => {
   it("says where a JSON syntax error is, with a hint for the usual mistakes", () => {
     const text = '{\n  "version": 2,\n  "modules": [],\n}\n';

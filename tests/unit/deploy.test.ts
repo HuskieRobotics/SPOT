@@ -1,8 +1,9 @@
 /**
  * Deploying SPOT (#412, #415; deploy/aws/README.md, deploy/gcp/README.md, ADR 0001, ADR 0002,
- * AR-21, DV-15): the files the EC2 recipe installs keep the settings SPOT depends on, the Cloud
- * Run script asks for and deploys what it should, the server stops cleanly, the health check says
- * what it finds, and `npm run deploy:check` tells a good proxy from a bad one.
+ * AR-21, DV-15): the files the EC2 recipe installs keep the settings SPOT depends on, with the
+ * public demo beside SPOT when its secrets are there (#440), the Cloud Run script asks for and
+ * deploys what it should, the server stops cleanly, the health check says what it finds, and
+ * `npm run deploy:check` tells a good proxy from a bad one.
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -10,6 +11,7 @@ import {
   chmodSync,
   constants,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
@@ -57,44 +59,126 @@ describe("ADR 0002, AR-21, AR-24: pm2's settings", () => {
   it("ADR 0003: secrets from a file outside the releases; only nginx can reach SPOT", () => {
     expect(app.node_args).toBe("--env-file=/srv/spot/shared/spot.env");
     expect(app.cwd).toBe("/srv/spot/current");
-    expect(app.args).toContain("--hostname 127.0.0.1");
+    expect(app.args).toBe("start --hostname 127.0.0.1 --port 3000");
   });
 });
 
-describe("ADR 0001, SEC-4a: nginx's settings", () => {
-  const conf = readFileSync(aws("nginx", "spot.conf"), "utf8").replace(/#.*$/gm, "");
-  const block = (start: string) => {
-    const at = conf.indexOf(start);
-    let depth = 0;
-    for (let i = conf.indexOf("{", at); i < conf.length; i++) {
-      if (conf[i] === "{") depth++;
-      if (conf[i] === "}" && --depth === 0) return conf.slice(at, i);
+/** pm2's apps as `pm2 start` reads them on a machine whose SPOT_HOME has these shared files. */
+function appsWith(shared: string[]): { home: string; apps: Record<string, unknown>[] } {
+  const home = mkdtempSync(join(tmpdir(), "spot-home-"));
+  mkdirSync(join(home, "shared"));
+  for (const file of shared) writeFileSync(join(home, "shared", file), "");
+  const require = createRequire(import.meta.url);
+  const path = aws("ecosystem.config.cjs");
+  const before = process.env.SPOT_HOME;
+  process.env.SPOT_HOME = home;
+  delete require.cache[require.resolve(path)];
+  try {
+    return { home, apps: (require(path) as { apps: Record<string, unknown>[] }).apps };
+  } finally {
+    if (before === undefined) delete process.env.SPOT_HOME;
+    else process.env.SPOT_HOME = before;
+    delete require.cache[require.resolve(path)];
+  }
+}
+
+describe("#440, DM-MODE-3, DM-MODE-4: the public demo beside SPOT", () => {
+  it("runs only when its secrets are there", () => {
+    expect(appsWith(["spot.env"]).apps.map((a) => a.name)).toEqual(["spot"]);
+    expect(appsWith(["spot.env", "spot-demo.env"]).apps.map((a) => a.name)).toEqual([
+      "spot",
+      "spot-demo",
+    ]);
+  });
+
+  it("from the same release, on its own port, with its own secrets; otherwise as SPOT runs", () => {
+    const { home, apps } = appsWith(["spot.env", "spot-demo.env"]);
+    const [spot, demo] = apps;
+    expect(demo).toMatchObject({
+      cwd: `${home}/current`,
+      args: "start --hostname 127.0.0.1 --port 3001",
+      node_args: `--env-file=${home}/shared/spot-demo.env`,
+    });
+    expect(spot).toMatchObject({ node_args: `--env-file=${home}/shared/spot.env` });
+    const own = ["name", "args", "node_args"];
+    const rest = (app: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(app).filter(([key]) => !own.includes(key)));
+    expect(rest(demo)).toEqual(rest(spot));
+  });
+
+  it("update.sh and rollback.sh stop both before starting the release, so the demo never runs an older one", () => {
+    for (const script of ["update.sh", "rollback.sh"]) {
+      const text = readFileSync(aws(script), "utf8");
+      expect(text).toMatch(/^\s*pm2 delete spot >\/dev\/null 2>&1 \|\| true$/m);
+      expect(text).toMatch(/^\s*pm2 delete spot-demo >\/dev\/null 2>&1 \|\| true$/m);
     }
-    throw new Error(`no ${start}`);
-  };
-
-  it("the scouters' streams are unbuffered, and outlast the heartbeat many times over", () => {
-    const stream = block("location /api/scouter/stream");
-    expect(stream).toMatch(/proxy_buffering off;/);
-    expect(stream).toMatch(/proxy_read_timeout 1h;/);
-    expect(60 * 60 * 1000).toBeGreaterThan(10 * HEARTBEAT_MS);
   });
 
-  it("every location sends X-Forwarded-Proto: none sets headers of its own, which would drop it", () => {
-    expect(conf).toMatch(/proxy_set_header X-Forwarded-Proto \$scheme;/);
-    for (const m of conf.matchAll(/location [^{]+\{[^}]*\}/g))
-      expect(m[0]).not.toMatch(/proxy_set_header/);
+  it("update.sh checks each on the port pm2 gives it, and never goes back for the demo alone", () => {
+    const text = readFileSync(aws("update.sh"), "utf8");
+    expect(text).toMatch(/^PORT=3000\b/m);
+    expect(text).toMatch(/^DEMO_PORT=3001\b/m);
+    const demo = text.slice(text.indexOf("if has_demo; then"), text.indexOf("\nelse\n"));
+    expect(demo).toContain('wait_for "$build" "$DEMO_PORT"');
+    expect(demo).not.toMatch(/switch_to|exit 1/);
   });
 
-  it("HTTP goes to HTTPS, except certbot's renewal checks; a full batch of records fits", () => {
-    const http = conf.slice(conf.lastIndexOf("server {", conf.indexOf("listen 80;")));
-    const port80 = block(http.slice(0, http.indexOf("{") + 1));
-    expect(port80).toMatch(/return 301 https:\/\/\$host\$request_uri;/);
-    expect(port80).toMatch(/\.well-known\/acme-challenge/);
-    expect(conf).toMatch(/client_max_body_size 5m;/);
-    expect(MAX_SUBMISSIONS).toBe(50); // 5 MB is 100 KB a record
+  it("its nginx site is SPOT's with the demo's name, upstream and port, so both can be on", () => {
+    const lines = (file: string) =>
+      readFileSync(aws("nginx", file), "utf8")
+        .replace(/#.*$/gm, "")
+        .split("\n")
+        .map((l) => l.trimEnd())
+        .filter((l) => l.trim() !== "");
+    const demo = lines("spot-demo.conf");
+    expect(demo).toContain("upstream spot_demo {");
+    expect(demo).toContain("    server 127.0.0.1:3001;");
+    expect(
+      demo.map((l) =>
+        l
+          .replaceAll("demo.example.org", "spot.example.org")
+          .replaceAll("spot_demo", "spot")
+          .replace("127.0.0.1:3001", "127.0.0.1:3000"),
+      ),
+    ).toEqual(lines("spot.conf"));
   });
 });
+
+for (const site of ["spot.conf", "spot-demo.conf"])
+  describe(`ADR 0001, SEC-4a: nginx's settings (${site})`, () => {
+    const conf = readFileSync(aws("nginx", site), "utf8").replace(/#.*$/gm, "");
+    const block = (start: string) => {
+      const at = conf.indexOf(start);
+      let depth = 0;
+      for (let i = conf.indexOf("{", at); i < conf.length; i++) {
+        if (conf[i] === "{") depth++;
+        if (conf[i] === "}" && --depth === 0) return conf.slice(at, i);
+      }
+      throw new Error(`no ${start}`);
+    };
+
+    it("the scouters' streams are unbuffered, and outlast the heartbeat many times over", () => {
+      const stream = block("location /api/scouter/stream");
+      expect(stream).toMatch(/proxy_buffering off;/);
+      expect(stream).toMatch(/proxy_read_timeout 1h;/);
+      expect(60 * 60 * 1000).toBeGreaterThan(10 * HEARTBEAT_MS);
+    });
+
+    it("every location sends X-Forwarded-Proto: none sets headers of its own, which would drop it", () => {
+      expect(conf).toMatch(/proxy_set_header X-Forwarded-Proto \$scheme;/);
+      for (const m of conf.matchAll(/location [^{]+\{[^}]*\}/g))
+        expect(m[0]).not.toMatch(/proxy_set_header/);
+    });
+
+    it("HTTP goes to HTTPS, except certbot's renewal checks; a full batch of records fits", () => {
+      const http = conf.slice(conf.lastIndexOf("server {", conf.indexOf("listen 80;")));
+      const port80 = block(http.slice(0, http.indexOf("{") + 1));
+      expect(port80).toMatch(/return 301 https:\/\/\$host\$request_uri;/);
+      expect(port80).toMatch(/\.well-known\/acme-challenge/);
+      expect(conf).toMatch(/client_max_body_size 5m;/);
+      expect(MAX_SUBMISSIONS).toBe(50); // 5 MB is 100 KB a record
+    });
+  });
 
 describe("the recipe's scripts", () => {
   for (const script of [

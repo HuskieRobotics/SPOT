@@ -5,9 +5,11 @@
  * the root layout.
  *
  * - **Every page** has a small "Demo" tag in the corner. It is drawn over everything, the
- *   scouting screen too, which fills the whole screen, and taps pass through it.
+ *   scouting screen too, which fills the whole screen, and taps pass through it. A screen reader
+ *   reads it as a demo whose data is made up.
  * - **The admin and analysis pages** also have a line at the top saying what a visitor can do
- *   there.
+ *   there. The analysis pages say plainly that the teams and results are made up (#440): the
+ *   team numbers are 99001 and up, which no FRC team has.
  * - **The sign-in and waiting screens** say more about scouting (`sign-in-screen.tsx`,
  *   `waiting-page.tsx`).
  */
@@ -31,8 +33,8 @@ function noteFor(pathname: string, demo: DemoInfo): React.ReactNode {
   if (on("/analysis"))
     return (
       <>
-        This is a demo: its event is generated, with the first {demo.scouted ?? "few"} matches
-        scouted. A match you{" "}
+        This is a demo, and everything in it is made up: the teams, the matches and the results. The
+        first {demo.scouted ?? "few"} matches are already scouted. A match you{" "}
         <Link href="/" className="underline underline-offset-4">
           scout
         </Link>{" "}
@@ -59,7 +61,7 @@ export function DemoLabel() {
       )}
       <div
         role="note"
-        aria-label="This is a demo of SPOT"
+        aria-label="This is a demo of SPOT. Everything in it is made up."
         data-testid="demo-label"
         className="pointer-events-none fixed right-2 bottom-2 z-[100] rounded-full bg-amber-400 px-3 py-0.5 text-xs font-bold tracking-wide text-black shadow"
       >

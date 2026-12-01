@@ -17,7 +17,15 @@ import { getSettings } from "@/db/settings";
 import { getTbaData } from "@/db/tba-data";
 import { forgetDemoDatabase } from "@/demo/database";
 import { nextDemoMatch } from "@/demo/match";
-import { DEMO_EVENT_CODE, DEMO_MATCHES, DEMO_SCOUTED, demoFrom, readsTba } from "@/demo/mode";
+import { readFileSync } from "node:fs";
+import {
+  DEMO_EVENT_CODE,
+  DEMO_MATCHES,
+  DEMO_SCOUTED,
+  DEMO_TEAMS,
+  demoFrom,
+  readsTba,
+} from "@/demo/mode";
 import { resetDemo, seedDemo } from "@/demo/seed";
 import { tbaDataFor } from "@/public-data/tba";
 import { scheduleView } from "@/schedule/service";
@@ -178,6 +186,35 @@ describe("DM-MODE-4: a generated event, kept apart, and reset by an admin", () =
     // Seeding again finds it.
     expect((await seedDemo(db, { now: NOW + DAY }))._id).toBe(event._id);
     expect(await performanceCollection(db).countDocuments()).toBe(records.length);
+  });
+
+  it("#440: plays the demo's own 2025 files, whatever game is active, with teams no FRC team has", async () => {
+    const event = await seedDemo(db, { now: NOW });
+    const records = await performanceCollection(db).find({ eventId: event._id }).toArray();
+
+    // Every team is a made-up number, 99001 to 99048, and all 48 play.
+    expect(DEMO_TEAMS).toHaveLength(48);
+    expect(DEMO_TEAMS.every((t) => Number(t) >= 99001 && Number(t) <= 99048)).toBe(true);
+    expect(new Set(records.map((r) => r.team))).toEqual(new Set(DEMO_TEAMS));
+    const tba = await getTbaData(db, event._id);
+    expect(tba?.teams.every((t) => DEMO_TEAMS.includes(t.team) && t.nickname === null)).toBe(true);
+
+    // The records press 2025's buttons (config/demo), not the active season's (config/).
+    const buttons = (folder: string) =>
+      new Set<string>(
+        JSON.parse(readFileSync(`${folder}/match-scouting.json`, "utf8")).layout.layers.flatMap(
+          (l: { buttons: { id: string }[] }) => l.buttons.map((b) => b.id),
+        ),
+      );
+    const demo = buttons("config/demo");
+    const active = buttons("config");
+    const pressed = new Set(records.flatMap((r) => r.actions.map((a) => a.id)));
+    expect([...pressed].filter((id) => !demo.has(id))).toEqual([]);
+    expect([...pressed].some((id) => !active.has(id))).toBe(true);
+
+    // TBA's made-up results report 2025's robots (the demo's knownIds), as a real event's would.
+    const robot1 = tba?.matches[0]?.score_breakdown?.red?.endGameRobot1;
+    expect(["None", "Parked", "ShallowCage", "DeepCage"]).toContain(robot1);
   });
 
   it("refuses a database that holds any other event", async () => {

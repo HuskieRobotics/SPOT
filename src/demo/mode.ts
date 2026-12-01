@@ -24,7 +24,7 @@ export function isDemo(): boolean {
 
 /**
  * The demo's one event, `demo_event`. Its TBA key names no season folder, so the active
- * season's configuration reads it (CS-17), whichever game that is.
+ * season's configuration reads it (CS-17): on a demo, `config/demo`, the 2025 game (#440).
  */
 export const DEMO_TBA_KEY = "demo";
 export const DEMO_LABEL = "event";
@@ -34,6 +34,15 @@ export const DEMO_EVENT_CODE = `${DEMO_TBA_KEY}_${DEMO_LABEL}`;
 export const DEMO_MATCHES = 60;
 export const DEMO_SCOUTED = 40;
 export const DEMO_SEED = "spot-demo";
+
+/**
+ * The generated event's 48 teams (#440): numbers no FRC team has, 99001 to 99048, so nobody
+ * takes a made-up result for a real team's. FRC's newest teams are near 11000. No nicknames: a
+ * made-up name could look real too.
+ */
+export const DEMO_TEAMS: readonly string[] = Array.from({ length: 48 }, (_, i) =>
+  String(99001 + i),
+);
 
 /**
  * Whether SPOT reads an event's schedule and results from TBA. The demo's are generated, and TBA

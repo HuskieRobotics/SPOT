@@ -114,11 +114,19 @@ tabulated in document 06.
   leaves the admin pages shut and the matches to an admin, as on any team's server, so students'
   names are never shown. The settings page tells the signed-in admin why.
 - **A generated event (DM-MODE-4):** the first page anyone opens seeds `demo_event` from the
-  active season's configuration with document 22's generator: 60 qualifications scheduled, the
-  first 40 scouted, with TBA-style results and component OPRs for those 40. The current match is
-  the 41st, so a visitor's record is the only one for its robot. The roster starts empty, and
-  visitors add themselves. SPOT never asks TBA about the event (its key `demo` names no event and
-  no season folder, so the active season reads it).
+  demo's own files with document 22's generator: 60 qualifications scheduled, the first 40
+  scouted, with TBA-style results and component OPRs for those 40. The current match is the 41st,
+  so a visitor's record is the only one for its robot. The roster starts empty, and visitors add
+  themselves. SPOT never asks TBA about the event (its key `demo` names no event and no season
+  folder, so the active season reads it).
+- **The 2025 game, with made-up teams (DM-MODE-4, #440, decided 2026-12-01):** a demo's active
+  season is `config/demo/`, not `config/`, for the scouting screen, analysis and the generated
+  event alike (CS-17). It is the 2025 game, a typical one that shows more of SPOT than 2026's,
+  with the six errors and six warnings v4.2.0 shipped corrected; `config/seasons/2025` keeps them,
+  as the oracle's input. The demo stays on it when a new game comes, so a new season asks
+  nothing of it, and a test keeps it free of config:check findings as the schema changes. Its 48
+  teams are numbered 99001 to 99048, which no FRC team has (the newest are near 11000), and have
+  no nicknames, so nobody takes a made-up result for a real team's.
 - **Signing in (DM-MODE-1):** the landing page shows the demo's join code, with a button that
   fills it in. Sign-in is otherwise the same as at an event.
 - **Scouting alone (DM-MODE-2, RT-13):** visitors share the current match, as scouters do at an
@@ -133,7 +141,14 @@ tabulated in document 06.
 - **The label (DM-MODE-5):** one component in the root layout (`demo-label.tsx`, replacing #218's
   copies) puts a "DEMO" tag in the corner of every page, over the scouting screen too, and a line
   saying what a visitor can do at the top of the admin and analysis pages. A page learns it is a
-  demo from `/api/demo`, as demo mode is set when the server starts, not when it is built.
+  demo from `/api/demo`, as demo mode is set when the server starts, not when it is built. The
+  sign-in screen, the analysis pages' line and the tag's spoken label say that everything in it
+  is made up: the teams, the matches and the results (#440).
+- **One public demo (#440, decided 2026-12-01):** Team 3061 runs it for everyone, at
+  spotdemo.team3061.org, so other teams don't run their own. It runs beside Team 3061's server on
+  EC2, as a second pm2 app from the same release with its own port, database and password
+  (`deploy/aws/README.md`, "The public demo beside it"), until that server becomes the event
+  server. The Cloud Run recipe deploys one SPOT per project and has no demo option.
 
 ## Glossary
 

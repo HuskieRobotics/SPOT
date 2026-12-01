@@ -2,14 +2,16 @@
  * Reading a season's configuration files from disk (docs/spec/15, "Configuration storage";
  * decided 2026-11-22, #322). Node only: the scripts and the server use it, never the browser.
  *
- * The active season is the `config/` folder. Every folder under `config/seasons/` that holds a
- * `match-scouting.json` is another season, named by its folder: `2025`, or a student's
- * `practice` copy from the Configuration Guide. A page names a season, never a path, and only a
- * name this module listed is opened, so a request cannot read outside `config/`.
+ * The active season is the `config/` folder; on a demo, it is `config/demo/` (#440). Every
+ * folder under `config/seasons/` that holds a `match-scouting.json` is another season, named by
+ * its folder: `2025`, or a student's `practice` copy from the Configuration Guide. A page names a
+ * season, never a path, and only a name this module listed is opened, so a request cannot read
+ * outside `config/`.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { isDemo } from "../demo/mode";
 import { checkConfiguration } from "./check";
 import { CONFIG_FILES, type Finding } from "./check/report";
 import type { MatchScoutingConfig } from "./types";
@@ -28,9 +30,21 @@ export interface Season {
 /** The text of each of a folder's three files; a missing file is left out. */
 export type ConfigSources = Partial<Record<ConfigKind, string>>;
 
+/**
+ * The demo's own files (#440, DM-MODE-4): the 2025 game, a typical one, with the errors and
+ * warnings v4.2.0 shipped corrected. `config/seasons/2025` keeps them, as the oracle's input. The
+ * demo stays on these when a new game comes, so a new season asks nothing of it.
+ */
+export const DEMO_FOLDER = "config/demo";
+
+/** The active season: `config/`, or on a demo (`SPOT_DEMO=true`) the demo's own files. */
+export function activeSeason(demo: boolean = isDemo()): Season {
+  return { name: ACTIVE_SEASON, folder: demo ? DEMO_FOLDER : "config" };
+}
+
 /** The active season first, then the others by name. `root` is the project folder. */
-export function listSeasons(root: string = process.cwd()): Season[] {
-  const seasons: Season[] = [{ name: ACTIVE_SEASON, folder: "config" }];
+export function listSeasons(root: string = process.cwd(), demo: boolean = isDemo()): Season[] {
+  const seasons: Season[] = [activeSeason(demo)];
   const archive = join(root, "config", "seasons");
   if (!existsSync(archive)) return seasons;
   const names = readdirSync(archive, { withFileTypes: true })
