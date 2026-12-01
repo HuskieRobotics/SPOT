@@ -291,7 +291,7 @@ scouted an event in parallel with v5 without losing data.
 Last updated 2026-11-30. **Phases 0 to 4 are complete, and so are gates K, W-1, W-2 and W-3.**
 Phase 4's exit criterion was met on 2026-11-30 (#417), and its audit (#418) left nothing open.
 Next is Phase 5, hardening and the backlog core, still to be broken into issues. A lasting
-public demo, for other teams to try, is left to a later issue.
+public demo, for other teams to try, is #440.
 Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
@@ -408,7 +408,7 @@ in analysis. It replaces #218, which only tidied v5's label code. Added 2026-11-
 - **Demo:** the staging server, switched to demo mode with a database of its own as
   `deploy/README.md` describes, ran DM-MODE-1's path by hand: land, sign in with the demo's join
   code, scout a match, submit, and see the record in analysis. It went back to staging after.
-  A lasting public demo, for other teams to try, is left to a later issue.
+  A lasting public demo, for other teams to try, is #440.
 
 The test found two defects, both fixed. The QR scanner dropped, without a word, a code read
 before the page had loaded the events and configuration it reads codes with (document 07,

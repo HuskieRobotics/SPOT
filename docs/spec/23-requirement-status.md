@@ -669,7 +669,7 @@ and #434 (AD-26, F-31).
   passes the same four checks, run in Cloud Shell (2026-11-30).
 - **Demo:** the staging server, switched to demo mode with a database of its own, ran
   DM-MODE-1's path by hand. The criterion asks that a public demo instance scouts and shows a
-  match, and this one did. A lasting public demo, for other teams to try, is left to a later issue.
+  match, and this one did. A lasting public demo, for other teams to try, is #440.
 
 Results:
 
