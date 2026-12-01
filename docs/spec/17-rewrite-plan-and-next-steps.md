@@ -290,7 +290,7 @@ scouted an event in parallel with v5 without losing data.
 
 Last updated 2026-11-30. **Phases 0 to 4 are complete, and so are gates K, W-1, W-2 and W-3.**
 Phase 4's exit criterion was met on 2026-11-30 (#417), and its audit (#418) left nothing open.
-Next is Phase 5, hardening and the backlog core, broken into issues #440 to #448 (below).
+Next is Phase 5, hardening and the backlog core, broken into issues #440 to #449 (below).
 Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
@@ -420,26 +420,28 @@ tested, or replaced, and document 23 records the audit. The two items it left fo
 are done: the Cloud Run recipe's run (#415, ST-13 and ST-14) passed all four checks of
 `npm run deploy:check`, and the demo ran on the staging server (#417).
 
-**Phase 5** was broken into issues #440 to #448 on the "v6 Phase 5" milestone (2026-12-01). In
+**Phase 5** was broken into issues #440 to #449 on the "v6 Phase 5" milestone (2026-12-01). In
 build order:
 
 1. dependencies: Next 16.4.6, which fixes critical advisories, and the rest of `npm audit`, then
    Dependabot on `v6` (#441);
-2. portrait: the scouting screen asks to turn the phone, and the other pages work upright
+2. database backups: a download for admins, a timed copy on EC2, and a tested restore (#449);
+3. portrait: the scouting screen asks to turn the phone, and the other pages work upright
    (BL-43, #442);
-3. iPhones and iPads: the browser tests on WebKit, and a match scouted on a real iPhone (#443);
-4. the accessibility pass (BL-7, NF-9, #444);
-5. a lasting public demo, with a demo option in the Cloud Run recipe (#440);
-6. the Usage Guide (#445);
-7. the Quickstart (#446);
-8. the acceptance test of the exit criterion: a rehearsal before kickoff, then the 2027 game
+4. iPhones and iPads: the browser tests on WebKit, and a match scouted on a real iPhone (#443);
+5. the accessibility pass (BL-7, NF-9, #444);
+6. a lasting public demo, with a demo option in the Cloud Run recipe (#440);
+7. the Usage Guide (#445);
+8. the Quickstart (#446);
+9. the acceptance test of the exit criterion: a rehearsal before kickoff, then the 2027 game
    configured after it (#447);
-9. the audit (#448).
+10. the audit (#448).
 
-The Configuration Guide that §3 lists is done (K-4). Three issues are not in §3's scope: the
-dependencies (#441), which came up on 2026-12-01; iPhones (#443), which document 16 counts as
-covered but no test checked; and the demo (#440), which Phase 4 left. Six older issues close
-through them: #43, #4 and #44 through #442, #8 and #5 through #443, and #7 through #444.
+The Configuration Guide that §3 lists is done (K-4). Four issues are not in §3's scope: the
+dependencies (#441) and backups (#449), which came up on 2026-12-01; iPhones (#443), which
+document 16 counts as covered but no test checked; and the demo (#440), which Phase 4 left.
+Six older issues close through them: #43, #4 and #44 through #442, #8 and #5 through #443, and
+#7 through #444.
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.
