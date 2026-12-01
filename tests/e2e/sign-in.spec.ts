@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { E2E_JOIN_CODE } from "./fixtures";
+import { expectNoZoomOnFocus } from "./phone";
 
 const FEEDBACK = "https://github.com/HuskieRobotics/SPOT/issues";
 
@@ -53,11 +54,12 @@ test("SEC-3b, SEC-7, RT-26, SC-3: the QR link fills in the join code; pick a nam
   await expect(roster.getByRole("button", { name: "Zoe Park" })).toBeVisible();
 });
 
-test("SEC-2: a typed join code works, and a wrong one is refused with a message", async ({
+test("SEC-2, NF-1: a typed join code works, and a wrong one is refused with a message", async ({
   page,
 }) => {
   await page.goto("/");
   const code = page.getByLabel("Join code");
+  await expectNoZoomOnFocus(page);
   await code.fill("WRONG1");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("status")).toContainText("join code is wrong");

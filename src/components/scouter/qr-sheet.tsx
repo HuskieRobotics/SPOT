@@ -68,13 +68,13 @@ export function QrSheet({
       role="dialog"
       aria-modal="true"
       aria-label="Match QR code"
-      className="bg-background fixed inset-0 z-50 flex flex-col items-center gap-2 overflow-y-auto p-3 landscape:flex-row landscape:justify-center landscape:gap-6"
+      className="bg-background p-safe-3 fixed inset-0 z-50 flex flex-col items-center gap-2 overflow-y-auto landscape:flex-row landscape:justify-center landscape:gap-6"
       onClick={onDismiss}
     >
       {drawn && "svg" in drawn && (
         <div
           data-testid="match-qr"
-          className="aspect-square h-auto w-full max-w-[min(100%,calc(100dvh-1.5rem))] shrink-0 rounded bg-white p-1 landscape:h-[calc(100dvh-1.5rem)] landscape:w-auto [&>svg]:h-full [&>svg]:w-full"
+          className="aspect-square h-auto w-full max-w-[min(100%,calc(100dvh-var(--safe-top)-var(--safe-bottom)-1.5rem))] shrink-0 rounded bg-white p-1 landscape:h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-1.5rem)] landscape:w-auto [&>svg]:h-full [&>svg]:w-full"
           dangerouslySetInnerHTML={{ __html: drawn.svg }}
         />
       )}

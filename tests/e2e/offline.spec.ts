@@ -7,6 +7,7 @@ import { loadMatchScouting } from "../../src/config/load";
 import { decodePerformance } from "../../src/qr/codec";
 import { qrLayout } from "../../src/qr/layout";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
+import { expectNoZoomOnFocus } from "./phone";
 
 // T-8, OF-9 (#361): offline is tested, not assumed. The app is loaded online once; then, with no
 // server at all, it opens, signs a scouter in, scouts a typed match and shows a QR code that a
@@ -46,7 +47,7 @@ async function kept(page: Page) {
   });
 }
 
-test("T-8, OF-1, OF-6, SC-10, SC-41: loaded online once, SPOT opens, signs in, scouts and makes a scannable QR code with no server", async ({
+test("T-8, OF-1, OF-6, SC-10, SC-41, NF-1: loaded online once, SPOT opens, signs in, scouts and makes a scannable QR code with no server", async ({
   page,
   context,
   request,
@@ -97,6 +98,7 @@ test("T-8, OF-1, OF-6, SC-10, SC-41: loaded online once, SPOT opens, signs in, s
   // SC-10: types the match and team. The schedule kept on the device gives the alliance; a team
   // it does not have (a B team) is chosen by its bumpers.
   const form = page.getByRole("form", { name: "Scout without an assignment" });
+  await expectNoZoomOnFocus(page);
   await form.getByLabel("Match number").fill("1");
   await form.getByLabel("Team").fill("105");
   await expect(form.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");

@@ -64,7 +64,7 @@ export function SettingsMenu({
           <div className="fixed inset-0 z-40" aria-hidden onClick={close} />
           <nav
             aria-label="Settings"
-            className="bg-popover text-popover-foreground fixed top-2 left-2 z-40 flex max-h-[calc(100dvh-1rem)] w-64 flex-col gap-0.5 overflow-y-auto rounded-lg border p-1.5 shadow-lg"
+            className="bg-popover text-popover-foreground top-safe-2 left-safe-2 fixed z-40 flex max-h-[calc(100dvh-var(--safe-top)-var(--safe-bottom)-1rem)] w-64 flex-col gap-0.5 overflow-y-auto rounded-lg border p-1.5 shadow-lg"
           >
             <button
               type="button"

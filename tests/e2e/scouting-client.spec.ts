@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
+import { expectClearOfInsets, expectNoZoomOnFocus, useInsets } from "./phone";
 
 // T-7 (#359, #360): the scouting client on a phone held in landscape. A scouter signs in, waits,
 // is assigned a robot and sent into the match, scouts, reloads mid-match and finds the same
@@ -164,7 +165,7 @@ test("BL-54: a change of match before the scouter starts reaches them", async ({
   await registry({ action: "set-match", match: null });
 });
 
-test("SC-41, OF-2, RT-28: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
+test("SC-41, OF-2, RT-28, NF-1: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
   page,
   context,
   request,
@@ -172,6 +173,7 @@ test("SC-41, OF-2, RT-28: a match submitted with no connection shows its QR code
   await page.clock.install();
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
+  await useInsets(page);
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
   await page.getByRole("button", { name: "I'm not on the list" }).click();
   await page.getByLabel("Student ID").fill("e2e-client-3");
@@ -198,6 +200,9 @@ test("SC-41, OF-2, RT-28: a match submitted with no connection shows its QR code
   await expect(sheet.getByTestId("match-qr").locator("svg")).toBeVisible();
   await expect(sheet).toContainText(`Qual 1 | Team ${team}`);
   await expect(sheet).toContainText("No connection");
+  // NF-1: the sheet fills the screen, clear of an iPhone's camera cut-out, corners and home bar.
+  await expectClearOfInsets(page, sheet.getByTestId("match-qr"));
+  await expectClearOfInsets(page, sheet.getByRole("button", { name: "Tap to dismiss" }));
   await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
   await expect(sheet).toHaveCount(0);
 
@@ -224,5 +229,47 @@ test("SC-41, OF-2, RT-28: a match submitted with no connection shows its QR code
 
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
+  await registry({ action: "set-match", match: null });
+});
+
+test("NF-1: held sideways, nothing sits under an iPhone's camera cut-out, corners or home bar, and no text box makes iOS zoom in", async ({
+  page,
+  request,
+}) => {
+  const registry = await admin(request);
+  await registry({ action: "set-match", match: null });
+  await useInsets(page);
+
+  // The landing page: the menu in its corner, and boxes iOS leaves alone when they are focused.
+  await page.goto(`/?join=${E2E_JOIN_CODE}`);
+  await expect(page.getByLabel("Find your name")).toBeVisible();
+  await expectClearOfInsets(page, page.getByRole("button", { name: "Menu" }));
+  await expectNoZoomOnFocus(page);
+  await page.getByRole("button", { name: "I'm not on the list" }).click();
+  await expectNoZoomOnFocus(page);
+  await page.getByLabel("Student ID").fill("e2e-client-4");
+  await page.getByLabel("Full name").fill("Jordan Avery");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  // The waiting page's status line, and a dialog.
+  await expect(page.getByTestId("connection")).toHaveText("Connected");
+  await expectClearOfInsets(page, page.getByTestId("connection"));
+  await registry({ action: "set-match", match: { level: "qual", number: 1 } });
+  const info = page.getByRole("alertdialog", { name: "Match information" });
+  await expectClearOfInsets(page, info);
+  await info.getByRole("button", { name: "OK" }).click();
+
+  // The scouting screen, and so its status line and every button on it; and the menu.
+  await registry({ action: "start" });
+  const s = screen(page);
+  await expect(s.clock).toBeVisible();
+  await expectClearOfInsets(page, s.region);
+  await expectClearOfInsets(page, s.region.locator("[data-button]:visible"));
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expectClearOfInsets(page, page.getByRole("navigation", { name: "Settings" }));
+
+  // Not started, so signing out doesn't ask.
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in to scout" })).toBeVisible();
   await registry({ action: "set-match", match: null });
 });

@@ -61,7 +61,7 @@ export function DemoLabel() {
         role="note"
         aria-label="This is a demo of SPOT"
         data-testid="demo-label"
-        className="pointer-events-none fixed right-2 bottom-2 z-[100] rounded-full bg-amber-400 px-3 py-0.5 text-xs font-bold tracking-wide text-black shadow"
+        className="right-safe-2 bottom-safe-2 pointer-events-none fixed z-[100] rounded-full bg-amber-400 px-3 py-0.5 text-xs font-bold tracking-wide text-black shadow"
       >
         DEMO
       </div>

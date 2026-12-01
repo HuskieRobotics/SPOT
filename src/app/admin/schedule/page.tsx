@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SchedulePage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 p-4 sm:p-6">
+    <main className="min-h-safe mx-auto flex max-w-3xl flex-col gap-6 p-4 sm:p-6">
       <h1 className="text-3xl font-bold tracking-tight">Match schedule</h1>
       <ScheduleEditor />
     </main>

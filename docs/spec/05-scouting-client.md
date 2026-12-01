@@ -436,7 +436,19 @@ Decided 2026-11-24:
   lost.
 - **SC-6, CS-17** The configuration comes from `/api/config/match-scouting` and is kept on the
   device for a reload without a connection.
-- Landscape fills the screen on phones and tablets; portrait is #43.
+- **NF-1** Landscape fills the screen on phones and tablets; portrait is #43. On a phone (#451,
+  decided 2026-12-01):
+  - The match screen, the QR code, dialogs, the menu and every page keep clear of the phone's
+    camera cut-out, rounded corners and home bar. `viewportFit: "cover"` lets the background fill
+    the screen, and `src/app/globals.css` reads how far each reaches
+    (`env(safe-area-inset-*)`): the body's padding, `min-h-safe`, and `p-safe-*`, `top-safe-*`
+    and the like for what is fixed to the screen.
+  - On a touch screen, a text box is at least 16px. iOS zooms in on a smaller one when it is
+    focused and stays zoomed in, so the match screen that follows ran off the edge.
+  - In a browser tab on a touch screen, the match page is a little taller than the screen, so a
+    swipe up hides the browser's bars: Safari hides them only when a page scrolls. The match
+    screen is fixed, so it fits whether they show or not. Installed, SPOT has no bars, and the
+    page doesn't scroll.
 
 ## v6: offline (#361, document 18)
 

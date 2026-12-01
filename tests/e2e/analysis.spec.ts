@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ACTIVE_SEASON, findSeason, readSeason } from "../../src/config/load";
 import { checkAnalysisFile } from "../../src/config/serve";
+import { expectNoZoomOnFocus } from "./phone";
 
 // #383 (T-7): the analysis dashboard on the oracle's real events, which the e2e server migrates
 // from their v5 exports (tests/e2e/server.ts). It only reads, so it runs in every project.
@@ -31,7 +32,7 @@ const ilchStats = (
   }
 ).modules.find((m) => m.module === "Stats")!;
 
-test("AN-1 to AN-4, AN-11a to AN-15, SEC-8: choose an event, find a team, open it, and reload", async ({
+test("AN-1 to AN-4, AN-11a to AN-15, SEC-8, NF-1: choose an event, find a team, open it, and reload", async ({
   page,
 }) => {
   const narrow = test.info().project.name === "mobile-chromium";
@@ -56,6 +57,7 @@ test("AN-1 to AN-4, AN-11a to AN-15, SEC-8: choose an event, find a team, open i
 
   // AN-13: by number or name, forgiving a typo.
   const find = page.getByLabel("Find a team");
+  await expectNoZoomOnFocus(page);
   await find.fill("huskei");
   await expect(list.getByRole("button")).toHaveText([/^3061\s*Huskie Robotics$/]);
   await find.fill("zzzz");

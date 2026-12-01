@@ -547,8 +547,8 @@ export function ScoutingApp() {
   let page: React.ReactNode;
   if (!signedIn) {
     page = (
-      <main className="flex min-h-dvh flex-col items-center gap-5 p-4 pt-10">
-        <div className="fixed top-2 left-2">{menu()}</div>
+      <main className="min-h-safe flex flex-col items-center gap-5 p-4 pt-10">
+        <div className="top-safe-2 left-safe-2 fixed">{menu()}</div>
         <Image
           src="/img/logo.svg"
           alt="SPOT logo"
