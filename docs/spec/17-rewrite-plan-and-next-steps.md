@@ -430,7 +430,7 @@ build order:
    (BL-43, #442);
 4. iPhones and iPads: the browser tests on WebKit, and a match scouted on a real iPhone (#443);
 5. the accessibility pass (BL-7, NF-9, #444);
-6. a lasting public demo, with a demo option in the Cloud Run recipe (#440);
+6. a lasting public demo beside the staging server: the 2025 game, with made-up teams (#440);
 7. the Usage Guide (#445);
 8. the Quickstart (#446);
 9. the acceptance test of the exit criterion: a rehearsal before kickoff, then the 2027 game
