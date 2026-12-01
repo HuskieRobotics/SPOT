@@ -23,7 +23,7 @@ export default async function AdminSignInPage({
 }) {
   const { next } = await searchParams;
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6">
+    <main className="min-h-safe flex flex-col items-center justify-center gap-6 p-6">
       <h1 className="text-3xl font-bold tracking-tight">SPOT admin</h1>
       <SignInForm next={safeNext(next)} />
     </main>

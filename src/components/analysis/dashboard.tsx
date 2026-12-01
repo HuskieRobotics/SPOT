@@ -196,7 +196,7 @@ export function Dashboard() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-safe flex flex-col">
       <header className="bg-card flex flex-wrap items-center gap-3 border-b px-3 py-2">
         <Button
           variant="outline"
@@ -277,7 +277,7 @@ export function Dashboard() {
             type="search"
             aria-label="Find a team"
             placeholder="Team number or name"
-            className="bg-background h-9 rounded-md border px-3 text-sm"
+            className="bg-background h-9 rounded-md border px-3 text-sm pointer-coarse:text-base"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function EditPage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
+    <main className="min-h-safe mx-auto flex max-w-4xl flex-col gap-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">Edit data</h1>
         <nav className="flex items-center gap-4">

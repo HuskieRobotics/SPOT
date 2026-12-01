@@ -27,7 +27,7 @@ export function Dialog({
     box.current?.querySelector<HTMLElement>("button")?.focus();
   }, []);
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="p-safe-4 fixed inset-0 z-50 flex items-center justify-center bg-black/60">
       <div
         ref={box}
         role="alertdialog"

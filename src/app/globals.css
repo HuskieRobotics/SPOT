@@ -139,8 +139,66 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* NF-1: every page keeps clear of the phone's own parts of the screen (below). */
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   }
   html {
     @apply font-sans;
   }
+  /*
+   * NF-1: iOS zooms in on a text box smaller than 16px when it is focused, and stays zoomed in
+   * afterwards, so the scouting screen that follows no longer fits. On a phone or a tablet, a
+   * text box is at least 16px, or larger if its label is.
+   */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: max(1rem, 1em);
+    }
+  }
+}
+
+/*
+ * NF-1: a phone keeps parts of its screen for itself: its camera cut-out, its rounded corners and
+ * its home bar. `viewportFit: "cover"` (src/app/layout.tsx) lets the page's background fill the
+ * whole screen, so what the page shows has to keep clear of them. The phone says how far each one
+ * reaches from its side of the screen; a screen without them says 0.
+ *
+ * - The body's padding keeps every page clear of them; `min-h-safe` is a page's height inside it.
+ * - Something fixed to the screen keeps itself clear: `top-safe-2` is `top-2` measured from where
+ *   the phone's part ends, and `p-safe-3` is `p-3` measured the same way, on every side.
+ */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@utility min-h-safe {
+  min-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+
+@utility p-safe-* {
+  padding: calc(var(--safe-top) + --spacing(--value(integer)))
+    calc(var(--safe-right) + --spacing(--value(integer)))
+    calc(var(--safe-bottom) + --spacing(--value(integer)))
+    calc(var(--safe-left) + --spacing(--value(integer)));
+}
+
+@utility top-safe-* {
+  top: calc(var(--safe-top) + --spacing(--value(integer)));
+}
+
+@utility right-safe-* {
+  right: calc(var(--safe-right) + --spacing(--value(integer)));
+}
+
+@utility bottom-safe-* {
+  bottom: calc(var(--safe-bottom) + --spacing(--value(integer)));
+}
+
+@utility left-safe-* {
+  left: calc(var(--safe-left) + --spacing(--value(integer)));
 }

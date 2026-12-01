@@ -163,7 +163,10 @@ categorized precache list. The notes below describe the current implementation.
   screen fills a phone or tablet held sideways (document 05), with the same press feedback. The
   manifest is `display: standalone` and does not lock the orientation, because the admin page
   and the analysis page are used on laptops and phones held upright; whether the
-  scouting screen refuses portrait is issue #43.
+  scouting screen refuses portrait is issue #43. On a phone (#451, decided 2026-12-01), nothing
+  sits under its camera cut-out, rounded corners or home bar; no text box on a touch screen is
+  small enough for iOS to zoom in on; and in a browser tab, a swipe up during a match hides the
+  browser's bars (document 05).
 - **NF-2** Install prompt: on `beforeinstallprompt` show a modal "SPOT is better when you
   install the app!" with Install / Maybe Later (once per page load). **v6: replaced** by SC-5
   (#361): **Install SPOT?** once per device, never during a match.

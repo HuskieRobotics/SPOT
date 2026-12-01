@@ -77,7 +77,7 @@ export function WaitingPage({
 }) {
   const demo = useDemo();
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-safe flex flex-col">
       {statusLine}
       <main className="flex flex-1 flex-col items-center justify-center gap-5 p-4 text-center">
         {!compact && (
