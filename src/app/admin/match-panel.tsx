@@ -167,7 +167,7 @@ export function MatchPanel(props: Props) {
             No matches yet. TBA publishes the schedule shortly before an event, or{" "}
             <Link
               href="/admin/schedule"
-              className="text-primary underline-offset-4 hover:underline"
+              className="text-link underline-offset-4 hover:underline"
             >
               type it
             </Link>
@@ -206,7 +206,7 @@ export function MatchPanel(props: Props) {
         )}
         <Link
           href="/admin/schedule"
-          className="text-primary text-sm underline-offset-4 hover:underline"
+          className="text-link text-sm underline-offset-4 hover:underline"
         >
           Match schedule: read TBA again, or type matches
         </Link>

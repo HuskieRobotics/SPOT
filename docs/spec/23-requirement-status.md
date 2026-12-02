@@ -253,6 +253,7 @@ quotes the test's name.
 | Id       | Status | Where                                                                                                                                                         |
 | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | NF-8     | Done   | As T-1                                                                                                                                                        |
+| NF-9     | Done   | `color`, `config-check`; the browser tests `accessibility.spec.ts`, `sign-in.spec.ts` and `scouting-client.spec.ts`                                           |
 | NF-12    | Done   | `.nvmrc` is 24, and `package.json` requires Node 24 or later                                                                                                  |
 | NF-13    | Done   | `.vscode/launch.json`: `vscode-launch`                                                                                                                        |
 | NF-14    | Done   | `dependencies`; `.github/dependabot.yml` and `.github/workflows/audit.yml`, also on `main` until the cutover                                                  |
@@ -372,6 +373,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | SC-43, SC-44   | Replaced | by the connection (RT-5 to RT-8) and its status line (OF-7), and sending on connecting (RT-28)                                    |
 | SC-45          | Replaced | by the stream's `signed-out` (ADR 0001)                                                                                           |
 | SC-46 to SC-48 | Replaced | by the stream's messages, each carrying the scouter's whole view, and HTTP actions, whose reply is the acknowledgement (ADR 0001) |
+| BL-7           | Done     | The browser test `tests/e2e/accessibility.spec.ts`: axe finds no control without a name                                           |
 | BL-43          | Done     | The browser tests: `tests/e2e/scouting-client.spec.ts`, the prompt; it, `sign-in.spec.ts` and `analysis.spec.ts`, upright         |
 | BL-54          | Done     | `registry`, `scouting-client`                                                                                                     |
 | BL-93          | Done     | The browser test `tests/e2e/scouting-client.spec.ts`: the list, its QR codes and **Send now**                                     |
@@ -594,8 +596,6 @@ failed to compile when the modules file was checked before any pipeline file (#3
   held upright, and its browser tests and screenshots run on a Pixel 7 held upright. It stays
   open for the maintainer to close. Closed by #442 (BL-43), whose tests find no sideways
   scrolling upright.
-- **BL-7, the accessibility pass**, is Phase 5. Each chart already has a table a screen reader
-  reads, and the browser tests find the dashboard's controls by their names.
 - **The scanner's part of OF-9 and T-7** is Phase 4.
 
 ### Document 08: the analysis dashboard

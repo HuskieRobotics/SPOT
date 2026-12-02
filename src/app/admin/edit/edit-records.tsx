@@ -333,6 +333,8 @@ function RecordItem({
               value={reason}
               maxLength={MAX_REASON}
               onChange={(e) => setReason(e.target.value)}
+              // The admin just opened this form: the reason is their next step (NF-9).
+              // eslint-disable-next-line jsx-a11y/no-autofocus
               autoFocus
             />
           </div>

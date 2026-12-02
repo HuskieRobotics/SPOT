@@ -106,6 +106,20 @@ When a change is meant to alter how a module looks:
 A screenshot that differs without a change meant to alter it is a bug: the run's
 `playwright-report` artifact shows the expected image, the actual one and their difference.
 
+### Accessibility
+
+SPOT aims for WCAG 2.2 AA (NF-9, `docs/spec/02-architecture.md`). Two checks keep it there:
+
+- `npm run lint` runs jsx-a11y's rules, which find a control with no name, or something clickable
+  that a keyboard can't reach.
+- `tests/e2e/accessibility.spec.ts` runs axe on every page, in light and dark mode. A failure
+  names the rule, the element and what is wrong, such as "insufficient color contrast of 3.9",
+  with a link to axe's page for the rule, which says how to fix it.
+
+For text, use the theme's text colors (`text-foreground`, `text-muted-foreground`, `text-link`,
+`text-success`, `text-destructive`), not the chart colors, which are too light for text in light
+mode.
+
 ### From VS Code's Run and Debug list
 
 `.vscode/launch.json` puts these commands in VS Code's **Run and Debug** list (Ctrl+Shift+D), so

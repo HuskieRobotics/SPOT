@@ -340,7 +340,9 @@ field map. `ScoutingGrid`, `FieldMap` and `RecordedActions` are its parts.
 - **SC-14** The grid has `layout.rows` × `layout.columns` cells, and `gridArea` counts the lines
   between them, as CSS does. A `gridArea` past the grid adds rows or columns at the edge, as it
   did in v5; config:check warns about it. Text size follows the screen's width, and a label's
-  line breaks (`\n`) are kept.
+  line breaks (`\n`) are kept. **[added 2026-12-02, #444]** A button's label is its
+  `textColor`, or else black or white, whichever is easier to read on the button; a highlighted
+  button's label is always SPOT's choice (NF-9).
 - **SC-16** Press feedback starts on `pointerdown` and ends 90 ms after the finger lifts. A
   button's `touch-action: manipulation` keeps a quick double tap from zooming the page, as iOS
   otherwise does. Tested with a finger's touch events on Chromium and WebKit (#443).

@@ -19,7 +19,8 @@ export function FieldMap({ image, turned, onTap }: FieldMapProps) {
   return (
     <div className="absolute inset-0 z-20 flex items-center justify-center bg-black">
       {/* A plain img: the tap is measured against the drawn image, which next/image would wrap. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* NF-9 (#444): it takes where the tap lands, which a keyboard can't give (document 02). */}
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */}
       <img
         ref={img}
         src={image}

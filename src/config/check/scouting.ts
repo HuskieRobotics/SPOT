@@ -4,6 +4,7 @@
  * fit the grid; every layer can be reached.
  */
 import { suggest } from "@/lib/suggest";
+import { DEFAULT_BUTTON_COLOR, labelProblem } from "@/scouting/button-colors";
 import { appExecutables, type ExecutableSet } from "@/scouting/executables";
 import matchScoutingSchema from "../schema/match-scouting.schema.json";
 import type { Executable, MatchScoutingConfig } from "../types";
@@ -147,6 +148,8 @@ export function checkMatchScouting(
   layerRef(ms.layout.initialLayer, ["layout", "initialLayer"]);
   const shown = new Set<string>([ms.layout.initialLayer]);
   const { rows, columns } = ms.layout;
+  // A button on several layers is one button: its colors are checked once.
+  const colorsChecked = new Set<string>();
   layers.forEach((layer, li) => {
     const inLayer = new Set<string>();
     const areas: { id: string; area: number[] }[] = [];
@@ -161,6 +164,26 @@ export function checkMatchScouting(
         );
       }
       inLayer.add(button.id);
+      // NF-9 (#444): a label easy to read. Without a textColor, SPOT picks black or white.
+      const colors = `${button.id}|${button.color ?? ""}|${button.textColor ?? ""}`;
+      const label = colorsChecked.has(colors) ? null : labelProblem(button);
+      colorsChecked.add(colors);
+      if (label?.kind === "contrast") {
+        const ratio = Math.floor(label.ratio * 10) / 10;
+        report.warning(
+          FILE,
+          [...keys, "textColor"],
+          `The label is hard to read: "${button.textColor}" on "${button.color ?? DEFAULT_BUTTON_COLOR}" has a contrast of ${ratio}:1, and text needs 4.5:1.`,
+          'Leave out "textColor", and SPOT draws the label in black or white, whichever is easier to read on the button. Or choose a darker or lighter "textColor".',
+        );
+      } else if (label?.kind === "unread") {
+        report.warning(
+          FILE,
+          [...keys, label.color === button.textColor ? "textColor" : "color"],
+          `SPOT can't read the color "${label.color}", so it can't make sure the label is easy to read.`,
+          'Use a color code, like "#ff4436", or a color name, like "orange".',
+        );
+      }
       // The browser tolerates what follows (CSS grid adds columns past the edge, and treats an
       // end at or before its start as one row or column), so these are warnings: the screen
       // still renders, just not as intended.

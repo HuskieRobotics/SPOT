@@ -184,7 +184,30 @@ categorized precache list. The notes below describe the current implementation.
 - **NF-7** All pages include PWA meta tags, favicons, Apple touch icon, and `manifest`.
   **[A-27]** Scouters primarily use personal phones; PWA install usage is unknown.
 - **NF-9** **[A-46]** Accessibility is a requirement (helps everyone); localization is not.
-  All controls need accessible names (document 16, BL-7).
+  All controls need accessible names (document 16, BL-7). **v6 (decided 2026-12-02, #444):**
+  NF-9 means WCAG 2.2 level AA.
+  - The browser tests run axe (`@axe-core/playwright`) with WCAG 2.2's A and AA rules on every
+    page, in light and dark mode, on a phone and a desktop: signing in, the waiting page, the
+    scouting screen through a match in each season, the QR code, the admin's pages and the
+    analysis views (`tests/e2e/accessibility.spec.ts`). Anything axe finds fails the test.
+  - Lint runs jsx-a11y's recommended rules (`eslint.config.mjs`), so a control with no name, or
+    something clickable that a keyboard can't reach, fails lint.
+  - From a keyboard, every Tab stop on the admin and analysis pages is on the screen and shows
+    focus, and an admin can find a team and change the view with keys alone. The QR code's
+    dialog takes focus and closes with Escape.
+  - Where a brand color is too light for text on a light background (the blue, orange and green),
+    text uses a darker shade (`--link`, `--accent-alt`, `--success` in `src/app/globals.css`);
+    charts keep the brand colors.
+  - A scouting button's label with no `textColor` is black or white, whichever is easier to read
+    on the button, which always reaches 4.5:1 (SC-14). `config:check` warns about a `textColor`
+    under 4.5:1, and about a color it can't read (new-game checklist, K-6).
+  - **Not met**, and why:
+    - The field map (SC-32) takes where a finger lands on it, which a keyboard can't give.
+      Scouting is done on a phone's touch screen (NF-1).
+    - A `textColor` a season's configuration sets is drawn as set, however hard to read:
+      `config:check` warns, but the team decides.
+    - Charts are drawn by Plotly; each has a table a screen reader reads instead (document 09,
+      "Accessibility").
 - **NF-10** **[A-47]** Keep the SPOT name and logo; fonts and color palette may change.
 - **NF-11** **[A-26]** Scale target: about 6 concurrent scouters plus 1–2 admins, ~450 TMPs per
   event, ~6 events per database, a new database each season. **v6 (decided 2026-11-29, #416):**

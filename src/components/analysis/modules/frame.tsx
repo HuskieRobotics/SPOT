@@ -30,9 +30,9 @@ export function ModuleFrame({
 
 /** v5's rank colours (MO-4): accent, green, orange, then plain. */
 const BAND: Record<RankBand, string> = {
-  top5: "text-primary",
+  top5: "text-link",
   top25: "text-success",
-  top50: "text-chart-2",
+  top50: "text-accent-alt",
   top100: "text-muted-foreground",
 };
 

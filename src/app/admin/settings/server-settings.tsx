@@ -174,7 +174,7 @@ export function ServerSettings() {
 
       <p className="text-muted-foreground text-sm">
         The event, its join code, the start rules and the field&apos;s orientation are on the{" "}
-        <Link href="/admin" className="text-primary underline underline-offset-4">
+        <Link href="/admin" className="text-link underline underline-offset-4">
           admin page
         </Link>
         , and apply at once.

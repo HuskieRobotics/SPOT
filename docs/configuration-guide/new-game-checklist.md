@@ -49,9 +49,10 @@ File: `match-scouting.json` ([Match scouting](match-scouting.md)).
 - [ ] **Screens and buttons.** Sketch each screen on paper (auto, teleop, endgame, and any screen
       a button opens), then write the layers and buttons: ids that say what they are, the right
       type, a place in the grid, colors, and what each button opens. Decide per scoring button
-      whether it is one button for every phase or one per phase.
+      whether it is one button for every phase or one per phase. Leave out `"textColor"`: SPOT
+      draws each label in black or white, whichever is easier to read on its color.
       _Check:_ `config:check` (overlapping buttons, buttons past the grid, screens nothing
-      opens); `config:preview --all` (every button you will analyze is counted somewhere, with no
+      opens, a label color too hard to read); `config:preview --all` (every button you will analyze is counted somewhere, with no
       ⚠ `0 for every performance`). [Buttons](match-scouting.md#buttons)
 - [ ] **Field positions**, if a heatmap will show where things happened: a `position` executable
       on those buttons, and the new game's field picture in `public/img/`, named in

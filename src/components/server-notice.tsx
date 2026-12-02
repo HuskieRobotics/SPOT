@@ -53,7 +53,7 @@ export function ServerNotice() {
       <p>
         {notice.text}{" "}
         {pathname !== SETTINGS_PAGE && (
-          <Link href={SETTINGS_PAGE} className="text-primary underline underline-offset-4">
+          <Link href={SETTINGS_PAGE} className="text-link underline underline-offset-4">
             {notice.link}
           </Link>
         )}
