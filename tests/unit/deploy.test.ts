@@ -61,6 +61,20 @@ describe("ADR 0002, AR-21, AR-24: pm2's settings", () => {
     expect(app.cwd).toBe("/srv/spot/current");
     expect(app.args).toBe("start --hostname 127.0.0.1 --port 3000");
   });
+
+  it("#463, ADR 0003: the secrets come from that file only, never the terminal that starts SPOT", () => {
+    const filtered = (name: string) => (app.filter_env as string[]).some((p) => name.startsWith(p));
+    // Every secret .env.example names (PORT is not one: pm2's args set the port), the demo's
+    // switch, and the TBA address the tests use.
+    const secrets = [...readFileSync(join(root, ".env.example"), "utf8").matchAll(/^([A-Z_]+)=/gm)]
+      .map((m) => m[1])
+      .filter((name) => name !== "PORT");
+    expect(secrets).toEqual(["MONGODB_URI", "SPOT_ADMIN_PASSWORD", "TBA_API_KEY"]);
+    for (const name of [...secrets, "SPOT_DEMO", "TBA_API_URL"])
+      expect(filtered(name), name).toBe(true);
+    // What pm2's settings set themselves still reaches SPOT.
+    for (const name of Object.keys(app.env as object)) expect(filtered(name), name).toBe(false);
+  });
 });
 
 /** pm2's apps as `pm2 start` reads them on a machine whose SPOT_HOME has these shared files. */
@@ -583,6 +597,8 @@ describe("ST-15, #449: backups on EC2", () => {
   it("which reads SPOT's own secrets and keeps the timer's backups in a folder of their own", () => {
     const script = readFileSync(aws("backup.sh"), "utf8");
     expect(script).toMatch(/--env-file="\$SPOT\/shared\/spot\.env"/);
+    // #463: never a database a terminal exported, which Node would prefer to the file's.
+    expect(script).toMatch(/^unset MONGODB_URI$/m);
     expect(script).toMatch(/scripts\/backup\.ts "\$SPOT\/backups" --rotate/);
     accessSync(join(root, "node_modules", "tsx", "dist", "cli.mjs"));
   });

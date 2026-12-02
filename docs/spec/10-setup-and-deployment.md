@@ -165,7 +165,9 @@ Run recipe (#415).
   - one process in fork mode, because the registry lives in its memory (AR-21);
   - bound to 127.0.0.1, so only nginx reaches it;
   - secrets read by Node's `--env-file` from `/srv/spot/shared/spot.env`, outside every release
-    (ADR 0003).
+    (ADR 0003), and from there only: pm2's `filter_env` keeps a terminal's exported
+    `MONGODB_URI`, `SPOT_` and `TBA_` variables, which Node would prefer, from reaching SPOT
+    (#463).
 - **Stopping cleanly** (DV-15, DV-16). On SIGINT or SIGTERM, Next's own handler waits for every
   open connection to close, and a scouter's stream never closes on its own. So pm2, which kills a
   process 1.6 s after SIGINT unless told otherwise, would kill SPOT before the registry's last
