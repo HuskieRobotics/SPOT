@@ -290,6 +290,13 @@ run in Cloud Shell, passed all four checks through Cloud Run's front end (ADR 00
 - README mentions Render as the easy deployment target.
 - MongoDB Atlas is the recommended database; local MongoDB Community Server works for dev.
 
+**v6 (#446):** `docs/quickstart.md` replaces v5's Quickstart, a Google Doc. It takes a team from
+nothing to its first scouted match: the public demo first, Atlas's free cluster, the three
+secrets, then Google Cloud Run, recommended for most teams (A-43), or EC2, each through its
+recipe, then the season's configuration and the first event. It links to the recipes and guides
+rather than repeating them; `tests/unit/quickstart.test.ts` checks its links, commands, files and
+the controls it names.
+
 ## Configuration change procedure (for configurers)
 
 1. Edit `config/match-scouting.json`, `analysis-pipeline.json`, `analysis-modules.json` (or

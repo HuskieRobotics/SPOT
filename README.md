@@ -13,6 +13,8 @@ MongoDB). It is not yet usable at events.
 - Try it with nothing to install on the public demo,
   [spotdemo.team3061.org](https://spotdemo.team3061.org): scout a match of the 2025 game and see
   it in analysis. Its teams and results are made up (`deploy/README.md`, "The public demo").
+- A team new to SPOT: the [Quickstart](docs/quickstart.md), from nothing to a scouted match on a
+  server of your own.
 - Students configuring SPOT for a game: start with the
   [Configuration Guide](docs/configuration-guide/README.md).
 - Scouters, scouting admins and readers of the data at an event: the

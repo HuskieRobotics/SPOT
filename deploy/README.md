@@ -4,6 +4,9 @@ SPOT v6 runs as plain Node: `npm ci && npm run build && npm start` (Next.js, por
 `PORT`, default 3000). Configuration comes from environment variables (`.env.example`).
 **No Docker** (decided 2026-09-17): students develop and deploy with only Node 24 installed.
 
+New to SPOT? The [Quickstart](../docs/quickstart.md) gets the database and the secrets ready,
+helps choose between the two recipes below, and goes on to the first scouted match.
+
 | Target                                                                                                                                                         | Who         | Recipe                                                                                      |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------- |
 | AWS EC2: Node 24, `npm run build`, `next start` under pm2, nginx reverse proxy with TLS, MongoDB Atlas                                                         | Team 3061   | [`deploy/aws/`](aws/README.md) (#412)                                                       |
