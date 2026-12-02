@@ -30,7 +30,8 @@ export function ScoutingScreen({ session, status, showGrid }: ScoutingScreenProp
       data-status={state.status}
       className="bg-background [container-type:size] relative flex size-full flex-col overflow-hidden"
     >
-      <div className="flex h-[7cqh] min-h-5 shrink-0 items-center justify-between gap-2 px-[1cqw] text-[max(10px,3.2cqh)] leading-none">
+      {/* At least 40 px, so the menu button in it is easy to tap on a phone (#471). */}
+      <div className="flex h-[max(7cqh,2.5rem)] shrink-0 items-center justify-between gap-2 px-[1cqw] text-[max(10px,3.2cqh)] leading-none">
         <span className="text-muted-foreground truncate">{status}</span>
         <span data-testid="last-actions" className="truncate font-medium">
           {readout(state).join(" ➔ ")}

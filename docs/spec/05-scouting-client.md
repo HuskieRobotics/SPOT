@@ -347,7 +347,8 @@ field map. `ScoutingGrid`, `FieldMap` and `RecordedActions` are its parts.
   button's `touch-action: manipulation` keeps a quick double tap from zooming the page, as iOS
   otherwise does. Tested with a finger's touch events on Chromium and WebKit (#443).
 - **SC-1, SC-2** The status line shows the last-actions readout on the right. The preview shows
-  the layer on screen on the left, where the scouting client shows the match and team.
+  the layer on screen on the left, where the scouting client shows the match and team. It is 7%
+  of the screen's height, and at least 40 px (#471).
 - **SC-27b** A locked button is disabled and drawn at 60% opacity. The lock's message is shown
   over the middle of the screen and does not block the buttons under it.
 - **SC-32** While the position lock runs, every button with a `position` executable on the screen
@@ -438,7 +439,8 @@ Decided 2026-11-24:
   first paint), Analysis and Admin in a new tab, Give feedback (the GitHub issues page; v5's
   email link is gone), Reload, Change join code, Sign out (asking first during a started match,
   whose record is kept), and Reset app data, which says how many matches not yet sent would be
-  lost.
+  lost. **[added 2026-12-02, #471]** The menu button is at least 44 px wide and 40 px tall (NF-1,
+  below).
 - **SC-6, CS-17** The configuration comes from `/api/config/match-scouting` and is kept on the
   device for a reload without a connection.
 - **NF-1** Landscape fills the screen on phones and tablets; held upright, the scouting screen
@@ -450,6 +452,10 @@ Decided 2026-11-24:
     and the like for what is fixed to the screen.
   - On a touch screen, a text box is at least 16px. iOS zooms in on a smaller one when it is
     focused and stays zoomed in, so the match screen that follows ran off the edge.
+  - The menu button is at least 44 px wide and 40 px tall, as Apple asks of a touch target, and
+    the status line it sits in is at least 40 px tall (#471). At 28 px, at the top edge of an
+    iPhone held sideways, it took many tries to open. Held sideways, the taller status line takes
+    about 4% of the grid's height.
   - In a browser tab on a touch screen, the match page is a little taller than the screen, so a
     swipe up hides the browser's bars: Safari hides them only when a page scrolls. The match
     screen is fixed, so it fits whether they show or not. Installed, SPOT has no bars, and the
