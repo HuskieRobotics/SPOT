@@ -148,6 +148,7 @@ quotes the test's name.
 | Id            | Status | Where                                         |
 | ------------- | ------ | --------------------------------------------- |
 | SY-1 to SY-11 | Done   | `synthetic`; SY-4 also by the CLI's own check |
+| SY-12         | Done   | `qual-schedule` (#440)                        |
 
 ### Document 21: data model v2 (Phase 0, which the engine reads)
 
@@ -744,14 +745,14 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 
 ### Document 01: demo mode (#374)
 
-| Id        | Status | Where                                                                                                                                                                           |
-| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own; by hand on the staging server in demo mode (#417); the public demo beside Team 3061's server (#440)     |
-| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                               |
-| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                                                                                                                        |
-| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27); from the demo's own 2025 files with made-up teams (#440), which `config-check` finds nothing in |
-| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218), and the made-up data said plainly (#440)                                                        |
-| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                               |
+| Id        | Status | Where                                                                                                                                                                       |
+| --------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own; by hand on the staging server in demo mode (#417); the public demo beside Team 3061's server (#440) |
+| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                           |
+| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                                                                                                                    |
+| DM-MODE-4 | Done   | `demo`: a generated event, own database, reset by an admin (AD-27); the demo's own 2025 files, 2025ilch's size, made-up teams (#440); `config-check` finds nothing          |
+| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218), and the made-up data said plainly (#440)                                                    |
+| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                           |
 
 ### Document 10: setup and deployment
 

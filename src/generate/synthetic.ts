@@ -48,6 +48,11 @@ export interface GenerateOptions {
   idleTeams?: TeamKey[];
   /** Number of matches to play. */
   matches: number;
+  /**
+   * Each match's teams, red's then blue's, one entry per match (`qualSchedule`, #440). By
+   * default each match draws its robots at random, so a team may play twice in a row.
+   */
+  lineups?: readonly (readonly TeamKey[])[];
   /** Robots scouted per match; six is a full field. */
   robotsPerMatch?: number;
   eventId?: string;
@@ -449,8 +454,13 @@ export function generate(options: GenerateOptions): GeneratedDataset {
   const actionsByPhase: Record<string, number> = {};
   let actionCount = 0;
 
+  if (options.lineups && options.lineups.length !== matches)
+    throw new Error(`${options.lineups.length} lineups for ${matches} matches.`);
+
   for (let matchNumber = 1; matchNumber <= matches; matchNumber++) {
-    const lineup = random.shuffle(teams).slice(0, robotsPerMatch);
+    const lineup = options.lineups
+      ? [...options.lineups[matchNumber - 1]]
+      : random.shuffle(teams).slice(0, robotsPerMatch);
     // An idle robot plays at least every sixth match, so it is never left out by chance.
     idleTeams.forEach((team, j) => {
       if ((matchNumber - 1 + j) % 6 === 0 && !lineup.includes(team)) {

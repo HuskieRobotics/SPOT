@@ -154,7 +154,7 @@ describe("DM-MODE-4: nothing a demo opens up is open until its database is found
 });
 
 describe("DM-MODE-4: a generated event, kept apart, and reset by an admin", () => {
-  it("seeds 60 scheduled matches, the first 40 scouted, the 41st current, and makes it active", async () => {
+  it("#440: seeds a regional's 70 qualifications, the first 51 scouted, the 52nd current, and makes it active", async () => {
     const event = await seedDemo(db, { now: NOW });
     expect(event).toMatchObject({ code: DEMO_EVENT_CODE, joinCode: expect.any(String) });
 
@@ -188,13 +188,32 @@ describe("DM-MODE-4: a generated event, kept apart, and reset by an admin", () =
     expect(await performanceCollection(db).countDocuments()).toBe(records.length);
   });
 
+  it("#440: the schedule is the size of 2025ilch's, and made as an event's is", async () => {
+    const event = await seedDemo(db, { now: NOW });
+    const matches = effectiveMatches(await getSchedule(db, event._id));
+    // 38 teams, 11 qualifications each: 70, two teams playing a twelfth to fill the last.
+    expect(DEMO_TEAMS).toHaveLength(38);
+    expect(DEMO_MATCHES).toBe(70);
+    expect(DEMO_SCOUTED).toBe(51);
+    const played = new Map<string, number[]>();
+    for (const m of matches)
+      for (const team of [...m.red, ...m.blue])
+        played.set(team!, [...(played.get(team!) ?? []), m.number]);
+    const counts = [...played.values()].map((n) => n.length);
+    expect(counts.filter((n) => n === 11)).toHaveLength(36);
+    expect(counts.filter((n) => n === 12)).toHaveLength(2);
+    // A team waits at least four matches between its own, as at 2025ilch.
+    const gaps = [...played.values()].flatMap((n) => n.slice(1).map((x, i) => x - n[i]));
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(4);
+  });
+
   it("#440: plays the demo's own 2025 files, whatever game is active, with teams no FRC team has", async () => {
     const event = await seedDemo(db, { now: NOW });
     const records = await performanceCollection(db).find({ eventId: event._id }).toArray();
 
-    // Every team is a made-up number, 99001 to 99048, and all 48 play.
-    expect(DEMO_TEAMS).toHaveLength(48);
-    expect(DEMO_TEAMS.every((t) => Number(t) >= 99001 && Number(t) <= 99048)).toBe(true);
+    // Every team is a made-up number, 99001 to 99038, and all 38 play.
+    expect(DEMO_TEAMS).toHaveLength(38);
+    expect(DEMO_TEAMS.every((t) => Number(t) >= 99001 && Number(t) <= 99038)).toBe(true);
     expect(new Set(records.map((r) => r.team))).toEqual(new Set(DEMO_TEAMS));
     const tba = await getTbaData(db, event._id);
     expect(tba?.teams.every((t) => DEMO_TEAMS.includes(t.team) && t.nickname === null)).toBe(true);
@@ -259,17 +278,20 @@ describe("DM-MODE-2, RT-13: a lone visitor goes in at once, and the next match c
   const entry = async (runtime: Runtime, id: string) =>
     (await runtime.snapshot())!.entries.find((e) => e.scouterId === id)!;
 
-  it("in, scout, submit, and straight into the next match; after the last, back to the 41st", async () => {
+  it("in, scout, submit, and straight into the next match; after the last, back to the first unscouted", async () => {
     const event = await seedDemo(db, { now: NOW });
     const runtime = new Runtime({ db, demo: true });
     const v = await visitor(runtime, "visitor-1", event.joinCode);
-    expect(await entry(runtime, v.id)).toMatchObject({ matchNumber: 41, entered: true });
+    expect(await entry(runtime, v.id)).toMatchObject({
+      matchNumber: DEMO_SCOUTED + 1,
+      entered: true,
+    });
 
     await runtime.act(v.id, `device-${v.id}-0001`, "start");
     await runtime.act(v.id, `device-${v.id}-0001`, "finish");
-    expect((await runtime.snapshot())!.match).toMatchObject({ number: 42 });
+    expect((await runtime.snapshot())!.match).toMatchObject({ number: DEMO_SCOUTED + 2 });
     expect(await entry(runtime, v.id)).toMatchObject({
-      matchNumber: 42,
+      matchNumber: DEMO_SCOUTED + 2,
       status: "waiting",
       entered: true,
     });
@@ -277,9 +299,9 @@ describe("DM-MODE-2, RT-13: a lone visitor goes in at once, and the next match c
     await runtime.flush();
 
     const matches = effectiveMatches(await getSchedule(db, event._id));
-    expect(nextDemoMatch(matches, { level: "qual", number: 45 })).toEqual({
+    expect(nextDemoMatch(matches, { level: "qual", number: DEMO_SCOUTED + 5 })).toEqual({
       level: "qual",
-      number: 46,
+      number: DEMO_SCOUTED + 6,
     });
     expect(nextDemoMatch(matches, { level: "qual", number: DEMO_MATCHES })).toEqual({
       level: "qual",
@@ -294,10 +316,13 @@ describe("DM-MODE-2, RT-13: a lone visitor goes in at once, and the next match c
     await runtime.act(gone.id, `device-${gone.id}-0001`, "start");
     gone.abort.abort(); // closed the page while scouting
     const v = await visitor(runtime, "visitor-3", event.joinCode);
-    expect(await entry(runtime, v.id)).toMatchObject({ matchNumber: 41, entered: true });
+    expect(await entry(runtime, v.id)).toMatchObject({
+      matchNumber: DEMO_SCOUTED + 1,
+      entered: true,
+    });
     await runtime.act(v.id, `device-${v.id}-0001`, "start");
     await runtime.act(v.id, `device-${v.id}-0001`, "finish");
-    expect((await runtime.snapshot())!.match).toMatchObject({ number: 42 });
+    expect((await runtime.snapshot())!.match).toMatchObject({ number: DEMO_SCOUTED + 2 });
     v.abort.abort();
     await runtime.flush();
 

@@ -114,9 +114,11 @@ tabulated in document 06.
   leaves the admin pages shut and the matches to an admin, as on any team's server, so students'
   names are never shown. The settings page tells the signed-in admin why.
 - **A generated event (DM-MODE-4):** the first page anyone opens seeds `demo_event` from the
-  demo's own files with document 22's generator: 60 qualifications scheduled, the first 40
-  scouted, with TBA-style results and component OPRs for those 40. The current match is the 41st,
-  so a visitor's record is the only one for its robot. The roster starts empty, and visitors add
+  demo's own files with document 22's generator. It is a regional's qualifications, the size of
+  2025ilch's (#440, decided 2026-12-01): 38 teams playing 11 each, so 70, scheduled as an event's
+  are (SY-12), with no playoffs. The first 51 are scouted, as 2025ilch's first day played, with
+  TBA-style results and component OPRs for those 51. The current match is the 52nd, so a
+  visitor's record is the only one for its robot. The roster starts empty, and visitors add
   themselves. SPOT never asks TBA about the event (its key `demo` names no event and no season
   folder, so the active season reads it).
 - **The 2025 game, with made-up teams (DM-MODE-4, #440, decided 2026-12-01):** a demo's active
@@ -124,15 +126,15 @@ tabulated in document 06.
   event alike (CS-17). It is the 2025 game, a typical one that shows more of SPOT than 2026's,
   with the six errors and six warnings v4.2.0 shipped corrected; `config/seasons/2025` keeps them,
   as the oracle's input. The demo stays on it when a new game comes, so a new season asks
-  nothing of it, and a test keeps it free of config:check findings as the schema changes. Its 48
-  teams are numbered 99001 to 99048, which no FRC team has (the newest are near 11000), and have
+  nothing of it, and a test keeps it free of config:check findings as the schema changes. Its 38
+  teams are numbered 99001 to 99038, which no FRC team has (the newest are near 11000), and have
   no nicknames, so nobody takes a made-up result for a real team's.
 - **Signing in (DM-MODE-1):** the landing page shows the demo's join code, with a button that
   fills it in. Sign-in is otherwise the same as at an event.
 - **Scouting alone (DM-MODE-2, RT-13):** visitors share the current match, as scouters do at an
   event. SPOT does what an admin would: everyone waiting with a robot is let in at once, and when
   the current match is over (submitted, and no connected scouter still holds a robot in it
-  unfinished), the next one comes up. After the 60th, it goes back to the 41st. The waiting
+  unfinished), the next one comes up. After the 70th, it goes back to the 52nd. The waiting
   screen says that at a real event scouters wait until six are ready, or until an admin lets them
   in, so nobody takes a demo's speed for the real thing, or a real event's wait for a fault.
 - **The admin pages (DM-MODE-6):** open to look at without the password. Every change a visitor

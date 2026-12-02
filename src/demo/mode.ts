@@ -8,6 +8,8 @@
  *
  * Constants only, and no database: `src/proxy.ts` reads it too.
  */
+import { qualCount } from "@/generate/qual-schedule";
+
 type Env = Readonly<Record<string, string | undefined>>;
 
 /** Whether an environment asks for demo mode. */
@@ -30,19 +32,25 @@ export const DEMO_TBA_KEY = "demo";
 export const DEMO_LABEL = "event";
 export const DEMO_EVENT_CODE = `${DEMO_TBA_KEY}_${DEMO_LABEL}`;
 
-/** The generated event (docs/spec/22): 60 qualifications, the first 40 already scouted. */
-export const DEMO_MATCHES = 60;
-export const DEMO_SCOUTED = 40;
-export const DEMO_SEED = "spot-demo";
-
 /**
- * The generated event's 48 teams (#440): numbers no FRC team has, 99001 to 99048, so nobody
+ * The generated event's 38 teams (#440): numbers no FRC team has, 99001 to 99038, so nobody
  * takes a made-up result for a real team's. FRC's newest teams are near 11000. No nicknames: a
  * made-up name could look real too.
  */
-export const DEMO_TEAMS: readonly string[] = Array.from({ length: 48 }, (_, i) =>
+export const DEMO_TEAMS: readonly string[] = Array.from({ length: 38 }, (_, i) =>
   String(99001 + i),
 );
+
+/**
+ * The generated event (docs/spec/22) is the size of 2025ilch, a regional (#440): 38 teams playing
+ * 11 qualifications each, so 70 qualifications, two teams playing a twelfth to fill the last
+ * one. No playoffs. The first 51 are scouted, as 2025ilch's first day played: a visitor scouts
+ * from the second morning on.
+ */
+export const DEMO_MATCHES_PER_TEAM = 11;
+export const DEMO_MATCHES = qualCount(DEMO_TEAMS.length, DEMO_MATCHES_PER_TEAM);
+export const DEMO_SCOUTED = 51;
+export const DEMO_SEED = "spot-demo";
 
 /**
  * Whether SPOT reads an event's schedule and results from TBA. The demo's are generated, and TBA

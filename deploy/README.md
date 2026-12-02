@@ -90,18 +90,19 @@ A demo is a second deployment, never the team's own server:
 - **No `TBA_API_KEY`:** the demo's event is made up, and SPOT never asks TBA about it.
 - **Its own game, in `config/demo/`:** the 2025 game, a typical one, with the errors v4.2.0
   shipped corrected. A demo reads these files as its active season, whatever game the team's
-  server plays, and keeps them when a new game comes. Its 48 teams are numbered 99001 to 99048,
+  server plays, and keeps them when a new game comes. Its 38 teams are numbered 99001 to 99038,
   which no FRC team has, so nobody takes a made-up result for a real team's. Every page says it
   is a demo, and the sign-in screen and analysis pages say that everything in it is made up.
 
 Team 3061's runs on the same EC2 instance as its own server, from the same release
 ([`deploy/aws/`](aws/README.md), "The public demo beside it").
 
-The first page anyone opens makes the demo's event, `demo_event`: 60 matches scheduled and the
-first 40 scouted, so the analysis pages have every team to show. The landing page shows the join
-code. A visitor who signs in goes into the 41st match at once, and into the next one when they
-submit. The waiting screen explains that at a real event, scouters wait until six are ready, or
-until an admin lets them in.
+The first page anyone opens makes the demo's event, `demo_event`, the size of a regional
+(2025ilch's): 38 teams playing 11 qualifications each, 70 in all, scheduled as an event's are.
+The first 51 are scouted, as 2025ilch's first day played, so the analysis pages have every team to
+show. The landing page shows the join code. A visitor who signs in goes into the 52nd match at
+once, and into the next one when they submit. The waiting screen explains that at a real event,
+scouters wait until six are ready, or until an admin lets them in.
 
 To clear what visitors added, the demo's admin opens **Settings**, follows its link to sign in
 with the demo's admin password, and presses **Reset the demo**. Reset it too after an update that changes `config/demo/`.

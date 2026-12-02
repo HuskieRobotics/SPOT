@@ -3,9 +3,10 @@
  * analysis has every team to show beside a visitor's match. It plays the demo's own files,
  * `config/demo` (the 2025 game), with made-up team numbers (#440).
  *
- * - 60 qualifications are scheduled and the first 40 scouted, with TBA-style results and component
- *   OPRs for those 40. The current match is the 41st, so a visitor's record is the only one for
- *   its robot.
+ * - A regional's qualifications, the size of 2025ilch's: 38 teams playing 11 each, 70 in all,
+ *   scheduled as an event's are (`qualSchedule`: each team's matches spread out, partners rarely
+ *   twice). The first 51 are scouted, with TBA-style results and component OPRs for those 51. The
+ *   current match is the 52nd, so a visitor's record is the only one for its robot.
  * - A demo keeps a database of its own: seeding and resetting refuse one that holds any other
  *   event, so a reset can clear the roster, and real data is never touched (DM-MODE-4). Nothing a
  *   demo opens up is open until that check passes (`src/demo/database.ts`).
@@ -26,6 +27,8 @@ import { scouterCollection } from "@/db/scouters";
 import { assignmentCollection, sessionCollection } from "@/db/sessions";
 import { updateSettings } from "@/db/settings";
 import { saveTbaData, tbaDataCollection } from "@/db/tba-data";
+import { Random } from "@/generate/random";
+import { qualSchedule } from "@/generate/qual-schedule";
 import { generate } from "@/generate/synthetic";
 import { generateTba } from "@/generate/synthetic-tba";
 import { Refusal } from "@/lib/refusal";
@@ -34,6 +37,7 @@ import {
   DEMO_EVENT_CODE,
   DEMO_LABEL,
   DEMO_MATCHES,
+  DEMO_MATCHES_PER_TEAM,
   DEMO_SCOUTED,
   DEMO_SEED,
   DEMO_TBA_KEY,
@@ -88,6 +92,7 @@ async function fill(db: Db, event: SpotEvent, now: number, options: DemoOptions)
     seed: DEMO_SEED,
     matches: DEMO_MATCHES,
     teams: [...DEMO_TEAMS],
+    lineups: qualSchedule(DEMO_TEAMS, DEMO_MATCHES_PER_TEAM, new Random(DEMO_SEED)),
     eventId: event._id,
     eventCode: event.code,
     tenantId: event.tenantId,

@@ -10,6 +10,7 @@
  * - DM-MODE-6: the admin pages are open to look at, and a change is refused with the reason.
  */
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { DEMO_SCOUTED, DEMO_TEAMS } from "../../src/demo/mode";
 import { E2E_ADMIN_PASSWORD } from "./fixtures";
 
 function screen(page: Page) {
@@ -53,11 +54,11 @@ test("DM-MODE-1, DM-MODE-2, DM-MODE-5, AN-27, #440: sign in with the shown code,
   await held!.continue();
   await page.unroute("**/api/scouter/stream**");
 
-  // A robot in the 41st match, the first the generated event left unscouted, and in at once.
+  // A robot in the first match the generated event left unscouted (the 52nd), and in at once.
   const dialog = page.getByRole("alertdialog", { name: "Match information" });
-  await expect(dialog).toContainText(/You have been assigned team \d+ in Qual 41\./);
+  await expect(dialog).toContainText(`in Qual ${DEMO_SCOUTED + 1}.`);
   const team = /team (\d+)/.exec((await dialog.textContent())!)![1];
-  expect(Number(team)).toBeGreaterThanOrEqual(99001); // no FRC team's number (#440)
+  expect(DEMO_TEAMS).toContain(team); // 99001 to 99038: no FRC team's number (#440)
   await dialog.getByRole("button", { name: "OK" }).click();
   const s = screen(page);
   await expect(s.clock).toBeVisible();
@@ -83,7 +84,7 @@ test("DM-MODE-1, DM-MODE-2, DM-MODE-5, AN-27, #440: sign in with the shown code,
   await s.clock.click();
 
   // The next match comes up at once, with a robot in it (DM-MODE-2).
-  await expect(dialog).toContainText(/You have been assigned team \d+ in Qual 42\./);
+  await expect(dialog).toContainText(`in Qual ${DEMO_SCOUTED + 2}.`);
 
   // DM-MODE-1: the match is in the team's view.
   await analysis.reload();

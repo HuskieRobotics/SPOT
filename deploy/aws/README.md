@@ -353,7 +353,7 @@ an event, the demo's visitors would share the processor with the scouters.
 6. If the demo's database held an earlier demo, such as one made from another season's files,
    open the demo's `/admin/settings`, follow its link to sign in with the demo's admin password,
    and press **Reset the demo**. The page says `demo_event was generated again.` Its event is
-   then made again from `config/demo/`: its teams are numbered 99001 to 99048.
+   then made again from `config/demo/`: its teams are numbered 99001 to 99038.
 7. Check it as in step 7 above, with the demo's admin password:
    `npm run deploy:check -- https://demo.example.org`. Then, on a phone, follow a visitor's path:
    open the demo, sign in with the join code it shows, scout a match, submit it, and find it on
