@@ -69,7 +69,7 @@ export function DemoReset() {
           Only the demo&apos;s own admin can reset it, after{" "}
           <Link
             href={`${ADMIN_SIGN_IN_PAGE}?next=${encodeURIComponent(SETTINGS_PAGE)}`}
-            className="text-primary underline underline-offset-4"
+            className="text-link underline underline-offset-4"
           >
             signing in
           </Link>{" "}

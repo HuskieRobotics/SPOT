@@ -7,7 +7,7 @@
  *
  * The code is black on white in either theme, so a scanner reads it in a dark stand.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { encodePerformance, QrError } from "@/qr/codec";
 import { qrLayout } from "@/qr/layout";
@@ -55,6 +55,10 @@ export function QrSheet({
   onDismiss(): void;
 }) {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
+  // NF-9 (#444): from a keyboard too. Focus moves to the button when the sheet opens, and Escape
+  // closes it, as with any dialog.
+  const dismiss = useRef<HTMLButtonElement>(null);
+  useEffect(() => dismiss.current?.focus(), []);
   useEffect(() => {
     let cancelled = false;
     void draw(record, config).then((d) => !cancelled && setDrawn(d));
@@ -64,12 +68,15 @@ export function QrSheet({
   }, [record, config]);
 
   return (
+    // A tap anywhere closes it, for a scouter in a hurry; the button and Escape do too.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Match QR code"
       className="bg-background p-safe-3 fixed inset-0 z-50 flex flex-col items-center gap-2 overflow-y-auto landscape:flex-row landscape:justify-center landscape:gap-6"
       onClick={onDismiss}
+      onKeyDown={(e) => e.key === "Escape" && onDismiss()}
     >
       {drawn && "svg" in drawn && (
         <div
@@ -86,7 +93,7 @@ export function QrSheet({
             {drawn.error}
           </p>
         )}
-        <Button size="lg" onClick={onDismiss}>
+        <Button ref={dismiss} size="lg" onClick={onDismiss}>
           Tap to dismiss
         </Button>
       </div>

@@ -287,14 +287,14 @@ export function Dashboard() {
                 <button
                   type="button"
                   aria-current={t.team === team ? "page" : undefined}
-                  aria-label={t.nickname ? `${t.team} ${t.nickname}` : t.team}
                   onClick={() => chooseTeam(t.team)}
                   className={cn(
                     "hover:bg-accent flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left",
                     t.team === team && "bg-accent",
                   )}
                 >
-                  <span className="w-14 shrink-0 font-semibold">{t.team}</span>
+                  {/* The space makes the name "3061 Huskie Robotics", as it reads (WCAG 2.5.3). */}
+                  <span className="w-14 shrink-0 font-semibold">{t.team}</span>{" "}
                   <span className="text-muted-foreground truncate text-sm">{t.nickname}</span>
                 </button>
               </li>

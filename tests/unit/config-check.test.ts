@@ -653,6 +653,51 @@ describe("CC-3: references within match-scouting.json", () => {
   });
 });
 
+describe("NF-9: a scouting button's label is easy to read (#444)", () => {
+  const broken = (d: Docs, colors: { color?: string; textColor?: string }) => {
+    for (const layer of d.ms.layout.layers)
+      for (const b of layer.buttons) if (b.id === "broken") Object.assign(b, colors);
+  };
+
+  it("warns once about a textColor under 4.5:1, for a button on every layer", () => {
+    const found = check((d) => broken(d, { textColor: "#ffffff", color: "#ffa347" }));
+    expect(found.map(brief)).toEqual([
+      {
+        severity: "warning",
+        file: "match-scouting",
+        where: 'layer "layer-1" › button "broken" › textColor',
+        message:
+          'The label is hard to read: "#ffffff" on "#ffa347" has a contrast of 1.9:1, and text needs 4.5:1.',
+        hint: 'Leave out "textColor", and SPOT draws the label in black or white, whichever is easier to read on the button. Or choose a darker or lighter "textColor".',
+      },
+    ]);
+  });
+
+  it("says nothing without a textColor, nor with one easy to read", () => {
+    expect(check((d) => broken(d, { color: "#ffa347" }))).toEqual([]);
+    expect(check((d) => broken(d, { color: "#ffa347", textColor: "black" }))).toEqual([]);
+  });
+
+  it("warns about a color it can't read, so can't check", () => {
+    const found = check((d) => broken(d, { color: "oklch(0.7 0.1 30)" }));
+    expect(found.map((f) => [f.where, f.message])).toEqual([
+      [
+        'layer "layer-1" › button "broken" › color',
+        "SPOT can't read the color \"oklch(0.7 0.1 30)\", so it can't make sure the label is easy to read.",
+      ],
+    ]);
+  });
+
+  it("finds nothing in the shipped configurations, which leave the label's color to SPOT", () => {
+    for (const docs of [season2025, season2026]) {
+      const report = checkConfiguration(sources(docs), filesOnly);
+      expect(report.findings.filter((f) => /label|can't read the color/.test(f.message))).toEqual(
+        [],
+      );
+    }
+  });
+});
+
 describe("CC-7: matches go through a QR code (#358)", () => {
   it("every season's generated matches come back from a code unchanged", () => {
     for (const d of [season2025, season2026]) {

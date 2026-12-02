@@ -157,7 +157,7 @@ export function Camera({ onCode }: { onCode: OnCode }) {
             </select>
           </>
         )}
-        <label className="text-primary cursor-pointer text-sm underline-offset-4 hover:underline">
+        <label className="text-link cursor-pointer text-sm underline-offset-4 hover:underline">
           Scan a photo
           <input
             type="file"

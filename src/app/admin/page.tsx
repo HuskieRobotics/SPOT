@@ -17,19 +17,19 @@ export default function AdminPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold tracking-tight">SPOT admin</h1>
         <nav className="flex items-center gap-4">
-          <Link href="/analysis" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/analysis" className="text-link underline-offset-4 hover:underline">
             Analysis
           </Link>
-          <Link href="/admin/schedule" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/admin/schedule" className="text-link underline-offset-4 hover:underline">
             Match schedule
           </Link>
-          <Link href="/admin/edit" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/admin/edit" className="text-link underline-offset-4 hover:underline">
             Edit data
           </Link>
-          <Link href="/admin/scanner" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/admin/scanner" className="text-link underline-offset-4 hover:underline">
             QR scanner
           </Link>
-          <Link href="/admin/settings" className="text-primary underline-offset-4 hover:underline">
+          <Link href="/admin/settings" className="text-link underline-offset-4 hover:underline">
             Settings
           </Link>
           <SignOutButton />

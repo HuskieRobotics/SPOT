@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expectAccessible } from "./axe";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
 import {
   expectClearOfInsets,
@@ -196,7 +197,7 @@ test("BL-54: a change of match before the scouter starts reaches them", async ({
   await registry({ action: "set-match", match: null });
 });
 
-test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
+test("SC-41, OF-2, RT-28, NF-1, NF-9, BL-43: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
   page,
   context,
   request,
@@ -231,6 +232,9 @@ test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection show
   // NF-1: the sheet fills the screen, clear of an iPhone's camera cut-out, corners and home bar.
   await expectClearOfInsets(page, sheet.getByTestId("match-qr"), insets);
   await expectClearOfInsets(page, sheet.getByRole("button", { name: "Tap to dismiss" }), insets);
+  // NF-9 (#444): focus goes to the sheet's button, and the sheet passes axe.
+  await expect(sheet.getByRole("button", { name: "Tap to dismiss" })).toBeFocused();
+  await expectAccessible(page, "the QR code");
   await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
   await expect(sheet).toHaveCount(0);
 
@@ -241,13 +245,16 @@ test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection show
   await expect(page.getByRole("heading", { name: "Waiting to be assigned…" })).toBeVisible();
   const list = page.getByRole("list", { name: "Matches not sent" });
   await expect(list).toContainText(`Qual 1 | Team ${team}`);
+  await expectAccessible(page, "the waiting page, with a match not sent");
   // BL-43: upright, the waiting page and its list of matches not sent fit the screen.
   await turn(page, "upright");
   await expectNoSidewaysScroll(page);
   await turn(page, "sideways");
   await list.getByRole("button", { name: "QR code" }).click();
   await expect(sheet.getByTestId("match-qr").locator("svg")).toBeVisible();
-  await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
+  // NF-9: Escape closes it, as with any dialog.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
   await page.getByRole("button", { name: "Send now" }).click();
   await expect(page.getByRole("status")).toHaveText(
     "No connection. The matches are kept on this device.",

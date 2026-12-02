@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectAccessible } from "./axe";
 import { E2E_JOIN_CODE } from "./fixtures";
 import { expectNoSidewaysScroll, expectNoZoomOnFocus } from "./phone";
 
@@ -10,7 +11,7 @@ const FEEDBACK = "https://github.com/HuskieRobotics/SPOT/issues";
 // A signed-in device holds its scouter's session, so each project signs in a different scouter:
 // two devices with the same scouter would sign each other out (SEC-6).
 
-test("SEC-3b, SEC-7, RT-26, SC-3: the QR link fills in the join code; pick a name; a reload keeps it; the menu", async ({
+test("SEC-3b, SEC-7, RT-26, SC-3, NF-9: the QR link fills in the join code; pick a name; a reload keeps it; the menu", async ({
   page,
 }) => {
   const [search, name] = (
@@ -34,6 +35,8 @@ test("SEC-3b, SEC-7, RT-26, SC-3: the QR link fills in the join code; pick a nam
 
   await page.reload();
   await expect(page.getByText(`Signed in as ${name}`)).toBeVisible();
+  // NF-9 (#444): the waiting page passes axe's WCAG 2.2 AA rules (tests/e2e/accessibility.spec.ts).
+  await expectAccessible(page, "the waiting page");
 
   // SC-3: the menu. Dark mode is kept on the device; the other pages open in a new tab.
   const menu = page.getByRole("navigation", { name: "Settings" });
@@ -42,6 +45,8 @@ test("SEC-3b, SEC-7, RT-26, SC-3: the QR link fills in the join code; pick a nam
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await expect(page.getByText(`Signed in as ${name}`)).toBeVisible();
+  await expectAccessible(page, "the waiting page, dark");
   await page.getByRole("button", { name: "Menu" }).click();
   await menu.getByRole("button", { name: "Light mode" }).click();
   await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);

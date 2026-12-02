@@ -8,14 +8,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { GridArea } from "@/config/types";
 import { cn } from "@/lib/utils";
+import { buttonColors } from "@/scouting/button-colors";
 import type { ButtonView } from "@/scouting/view";
 
-/** v5's colors: a highlighted button, its ring, and the position lock's flash (SC-32, SC-34). */
-const HIGHLIGHT = "#2f5f77";
+/** v5's colors: a highlighted button's ring, and the position lock's flash (SC-32, SC-34). */
 const HIGHLIGHT_RING = "#fff6c1";
 const POSITION_LOCK = "#00ffa5";
-/** A button with no color of its own, and the press feedback's outline (SC-16). */
-const DEFAULT_COLOR = "#707070";
+/** The press feedback's outline (SC-16). */
 const PRESSED_RING = "rgba(76, 136, 3, 0.9)";
 /** How long the press feedback stays after the finger lifts (SC-16). */
 const PRESSED_MS = 90;
@@ -96,10 +95,13 @@ function GridButton({
   else if (button.highlighted) rings.push(`inset 0 0 0 0.4cqmin ${HIGHLIGHT_RING}`);
   rings.push("0 0 0.6cqmin 0 rgb(0 0 0 / 0.35)");
 
+  // NF-9 (#444): the label is black or white, whichever is easier to read, unless the
+  // configuration chose its color.
+  const colors = buttonColors(button, button.highlighted);
   const style = {
     gridArea: areaOf(button.gridArea),
-    backgroundColor: button.highlighted ? HIGHLIGHT : (button.color ?? DEFAULT_COLOR),
-    color: button.textColor ?? "#ffffff",
+    backgroundColor: colors.background,
+    color: colors.text,
     boxShadow: rings.join(", "),
   };
   const content = (

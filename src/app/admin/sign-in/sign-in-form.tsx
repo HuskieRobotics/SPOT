@@ -39,6 +39,8 @@ export function SignInForm({ next }: { next: string }) {
         id="admin-password"
         type="password"
         autoComplete="current-password"
+        // The page's one field: the admin came here to type it (NF-9).
+        // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
         required
         value={password}
