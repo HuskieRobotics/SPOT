@@ -260,13 +260,22 @@ test("T-8, OF-4, OF-5, OF-9: the QR scanner opens offline once it has opened onl
   context,
 }) => {
   // Opened online once, by a signed-in admin. The first time, the worker does not control the
-  // page yet, so the page asks it to keep a copy once it does (`keepPage`).
+  // page yet, so the page asks it to keep a copy once it does (`keepPage`). The worker answers
+  // that request only once the copy is stored. Wait for the answer, not for `caches.match`:
+  // Chromium lists the entry while its body is still being written, and going offline then
+  // loses it (the reload failed with ERR_FAILED in about one run in five).
+  const copy = page.waitForResponse(
+    (r) =>
+      new URL(r.url()).pathname === "/admin/scanner" &&
+      r.request().headers()["x-spot-keep-page"] === "1",
+  );
   await page.goto("/admin/scanner");
   await page.getByLabel("Admin password").fill(E2E_ADMIN_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "QR scanner" })).toBeVisible();
   await kept(page);
-  await page.waitForFunction(async () => (await caches.match("/admin/scanner")) !== undefined);
+  const stored = await copy;
+  expect(stored.ok() && stored.fromServiceWorker()).toBe(true);
 
   // No server: the page and what it needs to read codes come from the device.
   await context.setOffline(true);
