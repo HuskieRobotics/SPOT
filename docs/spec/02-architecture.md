@@ -213,6 +213,18 @@ categorized precache list. The notes below describe the current implementation.
   `npm run dev` runs), because VS Code opens the browser only for an address printed in the
   Debug Console, not in a terminal (tried 2026-11-22). Checked by `vscode-launch`; the
   Configuration Guide's README and the main README name every entry.
+- **NF-14** **[added 2026-12-01, #441]** What the server installs has no known high or critical
+  security advisory (`npm audit --omit=dev`), and dependencies are kept current.
+  - Dependabot (`.github/dependabot.yml`) opens a pull request each Monday with every minor and
+    patch update to npm packages, and one with those to GitHub Actions; each major update comes
+    on its own. They are reviewed, tested by CI and merged like any other work. `@types/node`
+    stays on Node 24's major (NF-12).
+  - `.github/workflows/audit.yml` runs `npm audit --omit=dev --audit-level=high` on `v6` every
+    Monday, and from the Actions tab on demand. GitHub emails the maintainer when it fails.
+  - A pull request's own checks don't audit (decided 2026-12-01): an advisory published while a
+    PR is open would mark it red though the PR didn't cause it.
+  - GitHub reads both files only from the default branch, so until the cutover identical copies
+    are on `main` (document 17 §1).
 - **NF-8** (rewrite requirement, added 2026-09-16) The rewrite MUST ship an automated test
   suite that verifies existing features so new features can be merged without repeating the
   manual System Test Plan by hand. The current code base has no tests (`npm test` is a

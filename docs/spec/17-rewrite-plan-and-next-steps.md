@@ -23,6 +23,10 @@ until cutover, and the old code is preserved as a `v5` branch plus a tag, not as
   `v6` into `main` (the tree replacement is intentional; do it with a merge commit so history
   stays linear for both lines). Anyone needing the old code checks out `v5` or the tag; the
   full history remains in the repository.
+- Until cutover, `.github/dependabot.yml` and `.github/workflows/audit.yml` are on `main` as well
+  as `v6`, identical, because GitHub reads Dependabot's settings and runs scheduled workflows
+  only from the default branch (NF-14, #441). Both name `v6`: Dependabot's `target-branch`
+  lines and the audit's `ref`. After the merge, remove those lines, so they watch `main`.
 - Do **not** keep the old app in a `legacy/` subfolder of the new tree: it confuses tooling
   (two `package.json`s, two lockfiles, two Docker contexts), students, and search results.
   The one exception is assets that carry over unchanged (logo, field SVGs, icons, archived
