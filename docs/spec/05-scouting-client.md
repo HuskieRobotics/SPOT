@@ -341,7 +341,9 @@ field map. `ScoutingGrid`, `FieldMap` and `RecordedActions` are its parts.
   between them, as CSS does. A `gridArea` past the grid adds rows or columns at the edge, as it
   did in v5; config:check warns about it. Text size follows the screen's width, and a label's
   line breaks (`\n`) are kept.
-- **SC-16** Press feedback starts on `pointerdown` and ends 90 ms after the finger lifts.
+- **SC-16** Press feedback starts on `pointerdown` and ends 90 ms after the finger lifts. A
+  button's `touch-action: manipulation` keeps a quick double tap from zooming the page, as iOS
+  otherwise does. Tested with a finger's touch events on Chromium and WebKit (#443).
 - **SC-1, SC-2** The status line shows the last-actions readout on the right. The preview shows
   the layer on screen on the left, where the scouting client shows the match and team.
 - **SC-27b** A locked button is disabled and drawn at 60% opacity. The lock's message is shown
@@ -402,7 +404,8 @@ Decided 2026-11-24:
 - **RT-26, F-23** The device keeps who is signed in, what the registry last said, the field
   orientation and event, the configuration, and the match in progress with the configuration it
   began with, saved after every press. A reload resumes the same presses, screens, highlights and
-  clock: the clock is read from real time (NF-3), so it stands where it would have.
+  clock: the clock is read from real time (NF-3), so it stands where it would have, from the first
+  frame after the reload (#443; before, it showed the saved time until its first tick).
 - **RT-27, RT-28** Whatever the registry missed while the connection was down (an OK, a start, a
   finish) is sent again the next time it says where the scouter is.
 - **SC-39** Submit keeps the match on the device as a finished record (its actions, match, team,

@@ -31,8 +31,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      # Chromium for most tests; WebKit, Safari's engine, for an iPhone's (#443).
+      - name: Install Playwright Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
       - name: End-to-end
         run: npm run test:e2e
         env:

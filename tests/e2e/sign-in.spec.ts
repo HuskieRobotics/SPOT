@@ -13,8 +13,13 @@ const FEEDBACK = "https://github.com/HuskieRobotics/SPOT/issues";
 test("SEC-3b, SEC-7, RT-26, SC-3: the QR link fills in the join code; pick a name; a reload keeps it; the menu", async ({
   page,
 }) => {
-  const [search, name] =
-    test.info().project.name === "mobile-chromium" ? ["ri", "Alex Rivera"] : ["lee", "Jordan Lee"];
+  const [search, name] = (
+    {
+      "mobile-chromium": ["ri", "Alex Rivera"],
+      "desktop-chromium": ["lee", "Jordan Lee"],
+      "webkit-phone": ["singh", "Maya Singh"],
+    } as Record<string, [string, string]>
+  )[test.info().project.name];
   // The old sign-in page's link still works, and the code leaves the address bar.
   await page.goto(`/sign-in?join=${E2E_JOIN_CODE.toLowerCase()}`);
   await expect(page.getByRole("heading", { name: "Sign in to scout" })).toBeVisible();

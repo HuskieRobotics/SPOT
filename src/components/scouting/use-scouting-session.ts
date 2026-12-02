@@ -61,8 +61,14 @@ export function useScoutingSession(
   options: SessionOptions = {},
 ): ScoutingSession {
   const context = useMemo(() => ({ config, settings }), [config, settings]);
-  const [state, setState] = useState(() => options.initial ?? initialState(config));
-  const [now, setNow] = useState(0);
+  // A state kept on the device (RT-26) is brought to the time now, as the first tick would, so the
+  // first frame after a reload mid-match shows the clock where it is, not where it was saved
+  // (#443). A new match has nothing to bring forward, and before a match starts nothing on the
+  // screen reads the time, so a page rendered on the server matches the browser's.
+  const [state, setState] = useState(() =>
+    options.initial ? advance(options.initial, context, Date.now()) : initialState(config),
+  );
+  const [now, setNow] = useState(() => Date.now());
 
   // Report the state an operation produced, once React has it.
   const changed = useRef(false);

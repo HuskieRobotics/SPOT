@@ -9,6 +9,15 @@ import { qrLayout } from "../../src/qr/layout";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
 import { expectNoZoomOnFocus } from "./phone";
 
+// #443: on Playwright's WebKit, a page the service worker controls fails to load with no
+// connection ("WebKit encountered an internal error"), where Chromium loads it from the worker
+// (tried 2026-12-02, Playwright 1.63). Every test here needs that, so on WebKit each says so, and
+// an iPhone's offline journey is checked by hand on a real one (document 23, NF-1).
+test.skip(
+  ({ browserName }) => browserName === "webkit",
+  "Playwright's WebKit can't load a page from the service worker offline; checked on a real iPhone",
+);
+
 // T-8, OF-9 (#361): offline is tested, not assumed. The app is loaded online once; then, with no
 // server at all, it opens, signs a scouter in, scouts a typed match and shows a QR code that a
 // decoder reads back from a screenshot. Back online, the match is sent and stored once.

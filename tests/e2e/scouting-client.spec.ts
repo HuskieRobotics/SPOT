@@ -4,8 +4,7 @@ import {
   expectClearOfInsets,
   expectNoSidewaysScroll,
   expectNoZoomOnFocus,
-  SIDEWAYS,
-  UPRIGHT,
+  turn,
   useInsets,
 } from "./phone";
 
@@ -17,8 +16,23 @@ import {
 
 test.describe.configure({ mode: "serial" });
 
-const ID = "e2e-client-1";
-const NAME = "Taylor Quinn";
+/**
+ * A scouter of this project's own (SEC-6): one scouter on two devices signs one of them out, so
+ * the WebKit run (#443) signs in others, under names no other test uses.
+ */
+function scouter(id: string, name: string, onWebKit: string): { id: string; name: string } {
+  return test.info().project.name === "webkit-scouting"
+    ? { id: `${id}-webkit`, name: onWebKit }
+    : { id, name };
+}
+
+/** Add this scouter to the roster and sign in as them. */
+async function addSelf(page: Page, who: { id: string; name: string }) {
+  await page.getByRole("button", { name: "I'm not on the list" }).click();
+  await page.getByLabel("Student ID").fill(who.id);
+  await page.getByLabel("Full name").fill(who.name);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
 
 async function admin(request: APIRequestContext) {
   expect(
@@ -37,7 +51,7 @@ function screen(page: Page) {
   };
 }
 
-test("T-7, SC-12, SC-13, RT-6, RT-26: sign in, wait, get assigned, scout, reload mid-match, submit", async ({
+test("T-7, SC-12, SC-13, SC-16, RT-6, RT-26: sign in, wait, get assigned, scout with a finger, reload mid-match, submit", async ({
   page,
   request,
 }) => {
@@ -48,10 +62,8 @@ test("T-7, SC-12, SC-13, RT-6, RT-26: sign in, wait, get assigned, scout, reload
   // Sign in from the admin page's link (SEC-3b), as a scouter new to the roster (SEC-7).
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
   await expect(page.getByRole("heading", { name: "SPOT", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "I'm not on the list" }).click();
-  await page.getByLabel("Student ID").fill(ID);
-  await page.getByLabel("Full name").fill(NAME);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  const { id: ID, name: NAME } = scouter("e2e-client-1", "Taylor Quinn", "Sasha Kim");
+  await addSelf(page, { id: ID, name: NAME });
 
   // SC-12, OF-7: the waiting page, connected.
   await expect(page.getByRole("heading", { name: "Waiting to be assigned…" })).toBeVisible();
@@ -76,11 +88,23 @@ test("T-7, SC-12, SC-13, RT-6, RT-26: sign in, wait, get assigned, scout, reload
   const s = screen(page);
   await expect(s.clock).toBeVisible();
   await expect(page.getByTestId("scouting-info")).toHaveText(`Qual 2 | Team ${team}`);
-  await s.button("preloadFuel").click();
-  await s.clock.click();
+  // A finger's taps, as a phone sends them: touch, not a mouse's click.
+  await s.button("preloadFuel").tap();
+  await s.clock.tap();
   await expect(s.clock).toContainText("| Auto");
-  await s.button("AttemptL1").click();
-  await s.button("StartShooting").click();
+
+  // SC-16: a finger on a button shows it pressed until a moment after it lifts, and two quick
+  // taps never zoom the page (#443: iOS zooms on a double tap unless touch-action says not to).
+  const attempt = s.button("AttemptL1");
+  await expect(attempt).toHaveCSS("touch-action", "manipulation");
+  await attempt.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true });
+  await expect(attempt).toHaveClass(/brightness-90/);
+  await attempt.dispatchEvent("pointerup", { pointerType: "touch", isPrimary: true });
+  await page.clock.runFor(200);
+  await expect(attempt).not.toHaveClass(/brightness-90/);
+
+  await attempt.tap();
+  await s.button("StartShooting").tap();
   await expect(s.readout).toHaveText("startGame ➔ AttemptL1 ➔ StartShooting");
   const before = parseFloat((await s.clock.textContent())!);
 
@@ -90,9 +114,12 @@ test("T-7, SC-12, SC-13, RT-6, RT-26: sign in, wait, get assigned, scout, reload
   await expect(s.readout).toHaveText("startGame ➔ AttemptL1 ➔ StartShooting");
   await expect(s.button("StartShooting")).toHaveAttribute("aria-pressed", "true");
   await expect(s.clock).toContainText("| Auto");
+  // From the first frame, the clock is where it is, not where it was saved (#443): 3 s of match
+  // time, and the reload's own moment.
   const after = parseFloat((await s.clock.textContent())!);
-  expect(before - after).toBeGreaterThanOrEqual(3);
-  expect(before - after).toBeLessThan(8);
+  const read = `the clock read ${before}, then ${after} after 3 s and a reload`;
+  expect(before - after, read).toBeGreaterThanOrEqual(3);
+  expect(before - after, read).toBeLessThan(8);
 
   // BL-230: the 2× clock is behind the menu and a confirmation.
   await page.getByRole("button", { name: "Menu" }).click();
@@ -141,10 +168,7 @@ test("BL-54: a change of match before the scouter starts reaches them", async ({
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
-  await page.getByRole("button", { name: "I'm not on the list" }).click();
-  await page.getByLabel("Student ID").fill("e2e-client-2");
-  await page.getByLabel("Full name").fill("Morgan Ellis");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await addSelf(page, scouter("e2e-client-2", "Morgan Ellis", "Noor Haddad"));
   await expect(page.getByTestId("connection")).toHaveText("Connected");
 
   await registry({ action: "set-match", match: { level: "qual", number: 1 } });
@@ -180,12 +204,9 @@ test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection show
   await page.clock.install();
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
-  await useInsets(page);
+  const insets = await useInsets(page);
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
-  await page.getByRole("button", { name: "I'm not on the list" }).click();
-  await page.getByLabel("Student ID").fill("e2e-client-3");
-  await page.getByLabel("Full name").fill("Riley Chen");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await addSelf(page, scouter("e2e-client-3", "Riley Chen", "Quinn Okafor"));
   await expect(page.getByTestId("connection")).toHaveText("Connected");
 
   await registry({ action: "set-match", match: { level: "qual", number: 1 } });
@@ -208,8 +229,8 @@ test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection show
   await expect(sheet).toContainText(`Qual 1 | Team ${team}`);
   await expect(sheet).toContainText("No connection");
   // NF-1: the sheet fills the screen, clear of an iPhone's camera cut-out, corners and home bar.
-  await expectClearOfInsets(page, sheet.getByTestId("match-qr"));
-  await expectClearOfInsets(page, sheet.getByRole("button", { name: "Tap to dismiss" }));
+  await expectClearOfInsets(page, sheet.getByTestId("match-qr"), insets);
+  await expectClearOfInsets(page, sheet.getByRole("button", { name: "Tap to dismiss" }), insets);
   await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
   await expect(sheet).toHaveCount(0);
 
@@ -221,9 +242,9 @@ test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection show
   const list = page.getByRole("list", { name: "Matches not sent" });
   await expect(list).toContainText(`Qual 1 | Team ${team}`);
   // BL-43: upright, the waiting page and its list of matches not sent fit the screen.
-  await page.setViewportSize(UPRIGHT!);
+  await turn(page, "upright");
   await expectNoSidewaysScroll(page);
-  await page.setViewportSize(SIDEWAYS!);
+  await turn(page, "sideways");
   await list.getByRole("button", { name: "QR code" }).click();
   await expect(sheet.getByTestId("match-qr").locator("svg")).toBeVisible();
   await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
@@ -249,35 +270,36 @@ test("NF-1: held sideways, nothing sits under an iPhone's camera cut-out, corner
 }) => {
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
-  await useInsets(page);
+  const insets = await useInsets(page);
 
   // The landing page: the menu in its corner, and boxes iOS leaves alone when they are focused.
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
   await expect(page.getByLabel("Find your name")).toBeVisible();
-  await expectClearOfInsets(page, page.getByRole("button", { name: "Menu" }));
+  await expectClearOfInsets(page, page.getByRole("button", { name: "Menu" }), insets);
   await expectNoZoomOnFocus(page);
   await page.getByRole("button", { name: "I'm not on the list" }).click();
   await expectNoZoomOnFocus(page);
-  await page.getByLabel("Student ID").fill("e2e-client-4");
-  await page.getByLabel("Full name").fill("Jordan Avery");
+  const who = scouter("e2e-client-4", "Jordan Avery", "Tomas Reyes");
+  await page.getByLabel("Student ID").fill(who.id);
+  await page.getByLabel("Full name").fill(who.name);
   await page.getByRole("button", { name: "Sign in" }).click();
 
   // The waiting page's status line, and a dialog.
   await expect(page.getByTestId("connection")).toHaveText("Connected");
-  await expectClearOfInsets(page, page.getByTestId("connection"));
+  await expectClearOfInsets(page, page.getByTestId("connection"), insets);
   await registry({ action: "set-match", match: { level: "qual", number: 1 } });
   const info = page.getByRole("alertdialog", { name: "Match information" });
-  await expectClearOfInsets(page, info);
+  await expectClearOfInsets(page, info, insets);
   await info.getByRole("button", { name: "OK" }).click();
 
   // The scouting screen, and so its status line and every button on it; and the menu.
   await registry({ action: "start" });
   const s = screen(page);
   await expect(s.clock).toBeVisible();
-  await expectClearOfInsets(page, s.region);
-  await expectClearOfInsets(page, s.region.locator("[data-button]:visible"));
+  await expectClearOfInsets(page, s.region, insets);
+  await expectClearOfInsets(page, s.region.locator("[data-button]:visible"), insets);
   await page.getByRole("button", { name: "Menu" }).click();
-  await expectClearOfInsets(page, page.getByRole("navigation", { name: "Settings" }));
+  await expectClearOfInsets(page, page.getByRole("navigation", { name: "Settings" }), insets);
 
   // Not started, so signing out doesn't ask.
   await page.getByRole("button", { name: "Sign out" }).click();
@@ -292,14 +314,11 @@ test("BL-43: held upright, the scouting screen asks to turn the phone; turned ba
   await page.clock.install();
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
-  await page.setViewportSize(UPRIGHT!);
+  await turn(page, "upright");
 
   // Upright, the pages before a match fit the screen.
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
-  await page.getByRole("button", { name: "I'm not on the list" }).click();
-  await page.getByLabel("Student ID").fill("e2e-client-5");
-  await page.getByLabel("Full name").fill("Rowan Blake");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await addSelf(page, scouter("e2e-client-5", "Rowan Blake", "Ellis Novak"));
   await expect(page.getByTestId("connection")).toHaveText("Connected");
   await expectNoSidewaysScroll(page);
   await registry({ action: "set-match", match: { level: "qual", number: 1 } });
@@ -310,15 +329,15 @@ test("BL-43: held upright, the scouting screen asks to turn the phone; turned ba
   // The match starts with the phone upright: the prompt covers the screen.
   await registry({ action: "start" });
   const s = screen(page);
-  const turn = page.getByTestId("turn-sideways");
-  await expect(turn).toBeVisible();
-  await expect(turn).toContainText("Turn your phone sideways");
-  await expect(turn).toContainText(`Qual 1 | Team ${team}`);
+  const prompt = page.getByTestId("turn-sideways");
+  await expect(prompt).toBeVisible();
+  await expect(prompt).toContainText("Turn your phone sideways");
+  await expect(prompt).toContainText(`Qual 1 | Team ${team}`);
   await expect(s.clock).toBeHidden();
 
   // Sideways, the scouting screen; the scouter starts the match.
-  await page.setViewportSize(SIDEWAYS!);
-  await expect(turn).toBeHidden();
+  await turn(page, "sideways");
+  await expect(prompt).toBeHidden();
   await s.button("preloadFuel").click();
   await s.clock.click();
   await s.button("AttemptL1").click();
@@ -326,11 +345,11 @@ test("BL-43: held upright, the scouting screen asks to turn the phone; turned ba
   const before = parseFloat((await s.clock.textContent())!);
 
   // Upright mid-match: the prompt again, and the clock keeps running beneath it.
-  await page.setViewportSize(UPRIGHT!);
-  await expect(turn).toBeVisible();
+  await turn(page, "upright");
+  await expect(prompt).toBeVisible();
   await page.clock.runFor(5_000);
-  await page.setViewportSize(SIDEWAYS!);
-  await expect(turn).toBeHidden();
+  await turn(page, "sideways");
+  await expect(prompt).toBeHidden();
   await expect(s.readout).toHaveText("preloadFuel ➔ startGame ➔ AttemptL1");
   expect(before - parseFloat((await s.clock.textContent())!)).toBeGreaterThanOrEqual(5);
 
