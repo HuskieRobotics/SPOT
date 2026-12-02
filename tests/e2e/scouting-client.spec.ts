@@ -3,6 +3,7 @@ import { expectAccessible } from "./axe";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
 import {
   expectClearOfInsets,
+  expectEasyToTap,
   expectNoSidewaysScroll,
   expectNoZoomOnFocus,
   turn,
@@ -271,18 +272,20 @@ test("SC-41, OF-2, RT-28, NF-1, NF-9, BL-43: a match submitted with no connectio
   await registry({ action: "set-match", match: null });
 });
 
-test("NF-1: held sideways, nothing sits under an iPhone's camera cut-out, corners or home bar, and no text box makes iOS zoom in", async ({
+test("NF-1, SC-3: held sideways, nothing sits under an iPhone's camera cut-out, corners or home bar, no text box makes iOS zoom in, and the menu button is easy to tap", async ({
   page,
   request,
 }) => {
   const registry = await admin(request);
   await registry({ action: "set-match", match: null });
   const insets = await useInsets(page);
+  const menu = page.getByRole("button", { name: "Menu" });
 
   // The landing page: the menu in its corner, and boxes iOS leaves alone when they are focused.
   await page.goto(`/?join=${E2E_JOIN_CODE}`);
   await expect(page.getByLabel("Find your name")).toBeVisible();
-  await expectClearOfInsets(page, page.getByRole("button", { name: "Menu" }), insets);
+  await expectClearOfInsets(page, menu, insets);
+  await expectEasyToTap(menu);
   await expectNoZoomOnFocus(page);
   await page.getByRole("button", { name: "I'm not on the list" }).click();
   await expectNoZoomOnFocus(page);
@@ -294,18 +297,21 @@ test("NF-1: held sideways, nothing sits under an iPhone's camera cut-out, corner
   // The waiting page's status line, and a dialog.
   await expect(page.getByTestId("connection")).toHaveText("Connected");
   await expectClearOfInsets(page, page.getByTestId("connection"), insets);
+  await expectEasyToTap(menu);
   await registry({ action: "set-match", match: { level: "qual", number: 1 } });
   const info = page.getByRole("alertdialog", { name: "Match information" });
   await expectClearOfInsets(page, info, insets);
   await info.getByRole("button", { name: "OK" }).click();
 
-  // The scouting screen, and so its status line and every button on it; and the menu.
+  // The scouting screen, and so its status line and every button on it; and the menu, which a
+  // finger opens (#471).
   await registry({ action: "start" });
   const s = screen(page);
   await expect(s.clock).toBeVisible();
   await expectClearOfInsets(page, s.region, insets);
   await expectClearOfInsets(page, s.region.locator("[data-button]:visible"), insets);
-  await page.getByRole("button", { name: "Menu" }).click();
+  await expectEasyToTap(menu);
+  await menu.tap();
   await expectClearOfInsets(page, page.getByRole("navigation", { name: "Settings" }), insets);
 
   // Not started, so signing out doesn't ask.

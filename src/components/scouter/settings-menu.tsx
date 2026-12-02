@@ -48,15 +48,19 @@ export function SettingsMenu({
 
   return (
     <>
+      {/*
+       * SC-3, NF-1 (#471): at least 44 px wide and 40 px tall, as Apple asks of a touch target.
+       * At 28 px, at the top edge of an iPhone held sideways, it took many tries to open.
+       */}
       <Button
         variant="ghost"
-        size="icon-sm"
+        size={null}
         aria-label="Menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="shrink-0"
+        className="min-h-10 w-11 shrink-0"
       >
-        <Menu />
+        <Menu className="size-5" />
       </Button>
       {open && (
         <>

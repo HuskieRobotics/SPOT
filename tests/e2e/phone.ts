@@ -42,6 +42,35 @@ export async function expectClearOfInsets(page: Page, elements: Locator, insets:
 }
 
 /**
+ * SC-3, NF-1 (#471): a finger finds the control at the first try. It is at least 44 px wide and
+ * 40 px tall, as Apple asks of a touch target, and nothing covers or cuts off any part of it: a
+ * tap just inside each edge, and in the middle, reaches it. At 28 px, at the top edge of an
+ * iPhone held sideways, the menu button took many tries to open.
+ */
+export async function expectEasyToTap(control: Locator) {
+  const box = await control.boundingBox();
+  expect(box).not.toBeNull();
+  const where = `${await control.evaluate((e) => e.outerHTML.slice(0, 80))} at ${JSON.stringify(box)}`;
+  expect(box!.width, where).toBeGreaterThanOrEqual(44);
+  expect(box!.height, where).toBeGreaterThanOrEqual(40);
+  const missed = await control.evaluate((e) => {
+    const { left, right, top, bottom } = e.getBoundingClientRect();
+    const [x, y] = [(left + right) / 2, (top + bottom) / 2];
+    const points = [
+      [x, y],
+      [left + 2, y],
+      [right - 2, y],
+      [x, top + 2],
+      [x, bottom - 2],
+    ];
+    return points
+      .filter(([px, py]) => !e.contains(document.elementFromPoint(px, py)))
+      .map(([px, py]) => `${Math.round(px)},${Math.round(py)}`);
+  });
+  expect(missed, `${where}: taps that miss it`).toEqual([]);
+}
+
+/**
  * No text box on the page is small enough for iOS to zoom in when it is focused: under 16px, it
  * does, and stays zoomed in, so the scouting screen that follows no longer fits. Only a touch
  * screen zooms, so with a mouse there is nothing to check.
