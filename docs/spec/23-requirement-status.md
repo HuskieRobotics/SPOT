@@ -424,7 +424,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
 | AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
-| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**                                                      |
+| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**, and its link to signing in (#440)                   |
 
 ### Document 18: offline, for scouting
 

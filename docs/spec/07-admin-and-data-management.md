@@ -172,7 +172,9 @@ project, run after the others, because it drives the registry every test shares)
   **Reset the demo**. It signs every device out, forgets the event's sessions and assignments,
   clears the records, deleted records, schedule, TBA copy and roster, and generates the demo's
   event again, with the same id and join code (DM-MODE-4). A visitor who presses it is told why
-  not (DM-MODE-6); the team's admin, signed in, resets it. Tests: `tests/unit/demo.test.ts`.
+  not (DM-MODE-6); the team's admin, signed in, resets it. No admin page on a demo asks for the
+  password, so until this browser is signed in, the panel links to the sign-in page, which returns
+  to Settings (#440). Tests: `tests/unit/demo.test.ts`, `tests/e2e/demo.spec.ts`.
 - **AD-17** is replaced by the QR scanner's AN-8 (#411, below).
 
 Tests: `tests/unit/edit-page.test.ts`, `tests/e2e/edit-page.spec.ts`.

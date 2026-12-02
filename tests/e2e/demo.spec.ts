@@ -10,6 +10,7 @@
  * - DM-MODE-6: the admin pages are open to look at, and a change is refused with the reason.
  */
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { E2E_ADMIN_PASSWORD } from "./fixtures";
 
 function screen(page: Page) {
   const region = page.getByRole("region", { name: "Scouting screen" });
@@ -89,7 +90,7 @@ test("DM-MODE-1, DM-MODE-2, DM-MODE-5, AN-27, #440: sign in with the shown code,
   await expect(notes).toContainText(`${before + 1} matches scouted`);
 });
 
-test("DM-MODE-5, DM-MODE-6: the admin pages are open to look at, and a change says why it is refused", async ({
+test("DM-MODE-5, DM-MODE-6, AD-27: the admin pages are open to look at, a change says why it is refused, and Settings links the demo's admin to signing in", async ({
   page,
 }) => {
   await page.goto("/admin/settings");
@@ -109,4 +110,21 @@ test("DM-MODE-5, DM-MODE-6: the admin pages are open to look at, and a change sa
   // The edit page lists the generated records.
   await page.goto("/admin/edit");
   await expect(page.getByTestId("demo-note")).toBeVisible();
+
+  // #440: no admin page asks for the password on a demo, so the reset panel links the demo's
+  // admin to signing in, and back to Settings, where the link is no longer needed.
+  await page.goto("/admin/settings");
+  const signIn = page.getByTestId("demo-sign-in");
+  await expect(signIn).toContainText("Only the demo's own admin can reset it");
+  await signIn.getByRole("link", { name: "signing in" }).click();
+  await page.getByLabel("Admin password").fill(E2E_ADMIN_PASSWORD);
+  // Back on Settings, the panel asks whether this browser is signed in.
+  const asked = page.waitForResponse(
+    (r) => r.url().endsWith("/api/admin/session") && r.request().method() === "GET",
+  );
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/admin\/settings$/);
+  expect(await (await asked).json()).toMatchObject({ signedIn: true });
+  await expect(page.getByRole("button", { name: "Reset the demo" })).toBeVisible();
+  await expect(signIn).toHaveCount(0);
 });

@@ -103,5 +103,5 @@ code. A visitor who signs in goes into the 41st match at once, and into the next
 submit. The waiting screen explains that at a real event, scouters wait until six are ready, or
 until an admin lets them in.
 
-To clear what visitors added, the demo's admin signs in, opens **Settings**, and presses **Reset
-the demo**. Reset it too after an update that changes `config/demo/`.
+To clear what visitors added, the demo's admin opens **Settings**, follows its link to sign in
+with the demo's admin password, and presses **Reset the demo**. Reset it too after an update that changes `config/demo/`.
