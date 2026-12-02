@@ -52,6 +52,24 @@ describe("generated data is reproducible", () => {
   it("produces different datasets from different seeds", () => {
     expect(run(config2026, "one")).not.toEqual(run(config2026, "two"));
   });
+
+  it("#440: plays the lineups it is given, red's then blue's, as TBA's alliances", () => {
+    const lineups = [
+      ["1", "2", "3", "4", "5", "6"],
+      ["7", "8", "9", "1", "2", "3"],
+    ];
+    const { performances } = generate({ config: config2025, seed: "x", matches: 2, lineups });
+    expect(performances.map((p) => [p.matchNumber, p.team])).toEqual(
+      lineups.flatMap((teams, i) => teams.map((t) => [i + 1, t])),
+    );
+    const pipeline = load("config", "seasons", "2025", "analysis-pipeline.json") as unknown;
+    const { enrichment } = pipeline as AnalysisPipelineConfig;
+    const tba = generateTba(performances, { enrichment: enrichment.tba, seed: "x" });
+    expect(tba.matches[1].alliances.red.team_keys).toEqual(["frc7", "frc8", "frc9"]);
+    expect(() => generate({ config: config2025, seed: "x", matches: 3, lineups })).toThrow(
+      "2 lineups for 3 matches",
+    );
+  });
 });
 
 describe.each([

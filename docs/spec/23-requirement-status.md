@@ -148,6 +148,7 @@ quotes the test's name.
 | Id            | Status | Where                                         |
 | ------------- | ------ | --------------------------------------------- |
 | SY-1 to SY-11 | Done   | `synthetic`; SY-4 also by the CLI's own check |
+| SY-12         | Done   | `qual-schedule` (#440)                        |
 
 ### Document 21: data model v2 (Phase 0, which the engine reads)
 
@@ -424,7 +425,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
 | AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
-| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**                                                      |
+| AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**, and its link to signing in (#440)                   |
 
 ### Document 18: offline, for scouting
 
@@ -596,34 +597,34 @@ failed to compile when the modules file was checked before any pipeline file (#3
 
 ### Document 08: the analysis dashboard
 
-| Id              | Status | Where                                                                                                                |
-| --------------- | ------ | -------------------------------------------------------------------------------------------------------------------- |
-| AN-1, AN-2      | Done   | `analysis-dashboard`; the browser test `tests/e2e/analysis.spec.ts`                                                  |
-| AN-3            | Done   | `analysis-data`; the browser test `tests/e2e/analysis.spec.ts`                                                       |
-| AN-4            | Done   | The browser test `tests/e2e/analysis.spec.ts`: a loading message, then the event                                     |
-| AN-5            | Done   | The browser test `tests/e2e/offline.spec.ts`, which opens the analysis page first                                    |
-| AN-6            | Done   | `analysis-data`                                                                                                      |
-| AN-8            | Done   | `scanner` (#411)                                                                                                     |
-| AN-11a          | Done   | `analysis-data`; the browser test `tests/e2e/analysis.spec.ts`                                                       |
-| AN-12           | Done   | `analysis-data`, `analysis-dashboard`                                                                                |
-| AN-13           | Done   | `analysis-dashboard`; the browser test `tests/e2e/analysis.spec.ts`                                                  |
-| AN-14, AN-15    | Done   | `analysis-dashboard`; the browser tests `tests/e2e/analysis.spec.ts` and `tests/e2e/modules.spec.ts`                 |
-| AN-16 to AN-18  | Done   | `filter-teams` (Compare's values and bubbles); the browser test `tests/e2e/analysis.spec.ts`                         |
-| AN-18a          | Done   | `analysis-data`, `analysis-dashboard`                                                                                |
-| AN-19 to AN-21a | Done   | `filter-teams` (#408: 2025's bands); the browser test `tests/e2e/analysis.spec.ts`                                   |
-| AN-22           | Done   | The browser test `tests/e2e/analysis.spec.ts`: a card per team, which opens its view                                 |
-| AN-23           | Done   | `analysis-data` (the schedule), `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                          |
-| AN-24           | Done   | `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                                                          |
-| AN-26, AN-26b   | Done   | `csv`; the browser test `tests/e2e/analysis.spec.ts`                                                                 |
-| AN-27           | Done   | As DM-MODE-5 (#374): the browser test `tests/e2e/demo.spec.ts`                                                       |
-| CS-17           | Done   | `analysis-data`, `config-load`: the analysis files with their findings, and each event read with its season's (#383) |
-| DV-19           | Done   | `analysis-data`, `data-schema`                                                                                       |
-| DV-20           | Done   | `edit-page`, `data-schema` (#410)                                                                                    |
-| DV-21           | Done   | `edit-page`, `data-schema` (#414)                                                                                    |
-| BL-208, A-12    | Done   | As AN-18a                                                                                                            |
-| BL-232, A-11    | Done   | As AN-26a                                                                                                            |
-| BL-299, A-6     | Done   | As AN-23 and AN-24                                                                                                   |
-| A-36, A-37      | Done   | As AN-11a and AN-12                                                                                                  |
+| Id              | Status | Where                                                                                                                                                                      |
+| --------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AN-1, AN-2      | Done   | `analysis-dashboard`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                        |
+| AN-3            | Done   | `analysis-data`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                             |
+| AN-4            | Done   | The browser test `tests/e2e/analysis.spec.ts`: a loading message, then the event                                                                                           |
+| AN-5            | Done   | The browser test `tests/e2e/offline.spec.ts`, which opens the analysis page first                                                                                          |
+| AN-6            | Done   | `analysis-data`                                                                                                                                                            |
+| AN-8            | Done   | `scanner` (#411)                                                                                                                                                           |
+| AN-11a          | Done   | `analysis-data`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                             |
+| AN-12           | Done   | `analysis-data`, `analysis-dashboard`                                                                                                                                      |
+| AN-13           | Done   | `analysis-dashboard`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                        |
+| AN-14, AN-15    | Done   | `analysis-dashboard`; the browser tests `tests/e2e/analysis.spec.ts` and `tests/e2e/modules.spec.ts`                                                                       |
+| AN-16 to AN-18  | Done   | `filter-teams` (Compare's values and bubbles); the browser test `tests/e2e/analysis.spec.ts`                                                                               |
+| AN-18a          | Done   | `analysis-data`, `analysis-dashboard`                                                                                                                                      |
+| AN-19 to AN-21a | Done   | `filter-teams` (#408: 2025's bands); the browser test `tests/e2e/analysis.spec.ts`                                                                                         |
+| AN-22           | Done   | The browser test `tests/e2e/analysis.spec.ts`: a card per team, which opens its view                                                                                       |
+| AN-23           | Done   | `analysis-data` (the schedule), `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                                                                                |
+| AN-24           | Done   | `win-chance`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                                |
+| AN-26, AN-26b   | Done   | `csv`; the browser test `tests/e2e/analysis.spec.ts`                                                                                                                       |
+| AN-27           | Done   | As DM-MODE-5 (#374): the browser test `tests/e2e/demo.spec.ts`                                                                                                             |
+| CS-17           | Done   | `analysis-data`, `config-load`: the analysis files with their findings, and each event read with its season's (#383); on a demo, the active season is `config/demo` (#440) |
+| DV-19           | Done   | `analysis-data`, `data-schema`                                                                                                                                             |
+| DV-20           | Done   | `edit-page`, `data-schema` (#410)                                                                                                                                          |
+| DV-21           | Done   | `edit-page`, `data-schema` (#414)                                                                                                                                          |
+| BL-208, A-12    | Done   | As AN-18a                                                                                                                                                                  |
+| BL-232, A-11    | Done   | As AN-26a                                                                                                                                                                  |
+| BL-299, A-6     | Done   | As AN-23 and AN-24                                                                                                                                                         |
+| A-36, A-37      | Done   | As AN-11a and AN-12                                                                                                                                                        |
 
 ### Document 09: modules
 
@@ -744,14 +745,14 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 
 ### Document 01: demo mode (#374)
 
-| Id        | Status | Where                                                                                                                     |
-| --------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
-| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own; by hand on the staging server in demo mode (#417) |
-| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                         |
-| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                                                                  |
-| DM-MODE-4 | Done   | `demo`: a generated event, in a database of its own, reset by an admin (AD-27)                                            |
-| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218)                                            |
-| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                         |
+| Id        | Status | Where                                                                                                                                                                       |
+| --------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DM-MODE-1 | Done   | The browser test `tests/e2e/demo.spec.ts`, on a demo server of its own; by hand on the staging server in demo mode (#417); the public demo beside Team 3061's server (#440) |
+| DM-MODE-2 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                           |
+| DM-MODE-3 | Done   | `demo`: `SPOT_DEMO=true`, read once as the server starts                                                                                                                    |
+| DM-MODE-4 | Done   | `demo`: a generated event, own database, reset by an admin (AD-27); the demo's own 2025 files, 2025ilch's size, made-up teams (#440); `config-check` finds nothing          |
+| DM-MODE-5 | Done   | The browser test `tests/e2e/demo.spec.ts`: one label in the root layout (#218), and the made-up data said plainly (#440)                                                    |
+| DM-MODE-6 | Done   | `demo`; the browser test `tests/e2e/demo.spec.ts`                                                                                                                           |
 
 ### Document 10: setup and deployment
 

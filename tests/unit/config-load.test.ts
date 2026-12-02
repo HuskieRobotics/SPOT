@@ -8,6 +8,8 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import {
   ACTIVE_SEASON,
+  activeSeason,
+  DEMO_FOLDER,
   findSeason,
   listSeasons,
   loadMatchScouting,
@@ -57,6 +59,16 @@ describe("CS-17: seasons are config/ and the folders under config/seasons/", () 
     for (const name of ["..", "../..", "2025/..", "seasons/2025", "/etc", "notes", ""]) {
       expect(findSeason(name, root)).toBeUndefined();
     }
+  });
+
+  it("#440: on a demo, the active season is the demo's own files; on a team's server, config/", () => {
+    const root = project({ "2025": ["match-scouting.json"] });
+    expect(listSeasons(root, true)[0]).toEqual({ name: ACTIVE_SEASON, folder: DEMO_FOLDER });
+    expect(listSeasons(root, false)[0]).toEqual({ name: ACTIVE_SEASON, folder: "config" });
+    expect(listSeasons(root, true).slice(1)).toEqual(listSeasons(root, false).slice(1));
+    // Tests run as a team's server does: SPOT_DEMO is not set.
+    expect(activeSeason()).toEqual({ name: ACTIVE_SEASON, folder: "config" });
+    expect(Object.keys(readSeason(activeSeason(true)))).toHaveLength(3);
   });
 
   it("reads each of a season's three files, leaving out a missing one and an old qr.json", () => {

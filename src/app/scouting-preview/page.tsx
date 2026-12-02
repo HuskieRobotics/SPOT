@@ -20,7 +20,9 @@ export const metadata: Metadata = {
   description: "Play a match on a season's scouting screen, as a scouter will see it.",
 };
 
-const seasonLabel = (name: string) => (name === ACTIVE_SEASON ? "Active (config/)" : name);
+/** The active season names its folder: `config/`, or a demo's `config/demo/` (#440). */
+const seasonLabel = ({ name, folder }: { name: string; folder: string }) =>
+  name === ACTIVE_SEASON ? `Active (${folder}/)` : name;
 
 function Findings({ folder, findings }: { folder: string; findings: Finding[] }) {
   return (
@@ -126,7 +128,7 @@ export default async function ScoutingPreviewPage({
                 s.name === season?.name ? "font-semibold" : "text-muted-foreground",
               )}
             >
-              {seasonLabel(s.name)}
+              {seasonLabel(s)}
             </Link>
           ))}
         </nav>

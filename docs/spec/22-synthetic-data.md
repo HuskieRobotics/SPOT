@@ -68,6 +68,14 @@ is that the same input produces the same output and that every code path is exer
   numbered them, per kind from the selection (`activeShift2` is the second active shift), so the
   synthetic v5 input looks like real v5 data and migrates back to the same kinds and clock slots.
   The committed 2026 input was regenerated for this; the 2025 input is unchanged.
+- **SY-12** `qualSchedule` (`src/generate/qual-schedule.ts`; #440, decided 2026-12-01) draws a
+  qualification schedule as an event's scheduler would, for the demo's event. Every team plays
+  the same number of matches, a few once more to fill the last one; a team's matches are spread
+  through the event, as far apart as the field allows (4 for 38 teams, as at 2025ilch); and
+  partners and opponents rarely repeat, each team red about as often as blue. `generate` plays it
+  given `lineups`; without them each match still draws its robots at random, so the oracle's
+  inputs, config:check and the preview are unchanged. Tests: `tests/unit/qual-schedule.test.ts`, which
+  measures 2025ilch's real schedule beside it.
 
 ## 3. Using it
 

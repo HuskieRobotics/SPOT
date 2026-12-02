@@ -194,6 +194,15 @@ Run recipe (#415).
   - HTTP isn't sent to HTTPS;
   - the stream is buffered, or cut off within 70 s by quiet gaps of 25 s;
   - with the admin password in the environment, the admin cookie isn't `Secure`.
+- **The public demo beside it (#440, decided 2026-12-01).** Team 3061's demo (document 01) runs
+  on the same instance when `/srv/spot/shared/spot-demo.env` holds its secrets (`SPOT_DEMO=true`,
+  its own database and admin password, no TBA key). `ecosystem.config.cjs` then adds a second
+  app, `spot-demo`, on port 3001, with every other setting as SPOT's, and
+  `deploy/aws/nginx/spot-demo.conf` is `spot.conf` with the demo's name, upstream and port.
+  `update.sh` restarts both from the same release and checks each on its port; a demo that alone
+  doesn't answer is reported, and SPOT keeps the new release. `rollback.sh` moves both back. Two
+  copies of SPOT fit a t3.small, and a build uses the swap file. The demo comes off before the
+  instance becomes the event server.
 
 Tests: `tests/unit/deploy.test.ts`, and the shutdown test in `tests/unit/transport.test.ts`.
 
@@ -211,7 +220,10 @@ no bucket for `config.json`, and no visit to `/setup` after the deploy.
 - **Secrets in Secret Manager** (`spot-mongodb-uri`, `spot-admin-password`, `spot-tba-api-key`),
   read by the service as `:latest`. A value goes in by stdin, never on a command line. A new one
   becomes the only version, older ones destroyed, which keeps the three within the six free.
-  Only the project's default service account, which runs SPOT, may read them.
+  Only the project's default service account, which runs SPOT, may read them. The names are
+  fixed, so the script deploys one service, `spot`, per project: a second would share and replace
+  the first one's secrets. Other teams try SPOT on Team 3061's public demo instead of deploying a
+  demo of their own (#440).
 - **Roles.** The script turns on Cloud Run, Cloud Build, Artifact Registry and Secret Manager, and
   gives the Compute Engine default service account, which builds and runs a source deploy, the
   Cloud Run Builder role. The person running it is the project's Owner.

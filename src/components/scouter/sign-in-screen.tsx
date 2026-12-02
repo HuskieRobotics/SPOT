@@ -130,7 +130,8 @@ export function SignInScreen({
             className="flex flex-col gap-2 rounded-md border border-amber-400 p-3 text-sm"
           >
             <p>
-              This is a demo of SPOT. Its join code is{" "}
+              This is a demo of SPOT. Everything in it is made up: the teams, the matches and the
+              results. Its join code is{" "}
               <strong className="font-mono tracking-widest">{demoCode}</strong>. Then add yourself,
               scout a pretend match, and see it on the{" "}
               <a href="/analysis" className="underline underline-offset-4">

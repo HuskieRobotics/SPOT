@@ -86,6 +86,9 @@ git clone --branch v6 https://github.com/HuskieRobotics/SPOT.git /srv/spot/repo
 | `/srv/spot/current`         | A link to the release that is running                                   |
 | `/srv/spot/shared/spot.env` | The secrets, outside every release, so an update never touches them     |
 
+The public demo, if it runs beside SPOT, adds `/srv/spot/shared/spot-demo.env` ("The public demo
+beside it", below).
+
 ## 4. The secrets
 
 ```sh
@@ -230,14 +233,17 @@ The season's configuration files are part of the release. To change them, change
 repository, as the Configuration Guide describes, and update. An edit made on the server is lost
 at the next update.
 
+If the public demo runs beside SPOT, the script restarts it from the same release and checks it
+too. If the demo alone doesn't answer, the script says so and leaves SPOT on the new release.
+
 ## Going back
 
 ```sh
 /srv/spot/repo/deploy/aws/rollback.sh
 ```
 
-It starts the release before the running one. Run it again to go back one more. The newest three
-releases are kept.
+It starts the release before the running one, and the demo's too if it runs beside SPOT. Run it
+again to go back one more. The newest three releases are kept.
 
 ## Logs and status
 
@@ -250,6 +256,8 @@ releases are kept.
 | All of it, in a browser  | `https://spot.example.org/admin/settings`  |
 | Which release is running | `cat /srv/spot/current/RELEASE`            |
 | nginx's errors           | `sudo tail -n 50 /var/log/nginx/error.log` |
+| The demo's log           | `pm2 logs spot-demo`                       |
+| The demo's health check  | `curl -s http://127.0.0.1:3001/api/health` |
 
 The log files themselves are in `~/.pm2/logs/`. pm2-logrotate rotates them at 10 MB and keeps 30.
 
@@ -280,13 +288,98 @@ robots (`src/server/shutdown.ts`). pm2 waits up to 10 s for it (`kill_timeout` i
 [`ecosystem.config.cjs`](ecosystem.config.cjs)). Don't use `pm2 kill` or `kill -9` during an
 event: they don't wait.
 
+## The public demo beside it
+
+Team 3061's public demo, where other teams try SPOT (`deploy/README.md`, "The public demo"), runs
+on the same instance as SPOT. It is a second pm2 app, `spot-demo`, started from the same release,
+with its own name, its own database and admin password, and `SPOT_DEMO=true`. Two copies of SPOT
+fit in a t3.small's memory, and a build, one at a time, uses the swap file.
+
+Take the demo off, or move it to another instance, before this one becomes the event server. At
+an event, the demo's visitors would share the processor with the scouters.
+
+1. In the domain's DNS, add an **A record** from the demo's name, such as `demo.example.org`, to
+   the same elastic IP.
+2. Write the demo's secrets:
+
+   ```sh
+   nano /srv/spot/shared/spot-demo.env
+   ```
+
+   ```sh
+   SPOT_DEMO=true
+   MONGODB_URI=mongodb+srv://scout:PASSWORD@cluster0.ab1cd.mongodb.net/spot-demo?retryWrites=true&w=majority
+   SPOT_ADMIN_PASSWORD=another long password, not SPOT's
+   ```
+
+   Use the same cluster and user as `spot.env`, with another database's name after `mongodb.net/`:
+   `spot-demo`. Demo mode refuses a database that holds any other event. A string copied from
+   `spot.env` with the name unchanged leaves the demo shut, and its settings page says why. There
+   is no `TBA_API_KEY`: the demo's event is made up, and SPOT never asks TBA about it.
+
+   ```sh
+   chmod 600 /srv/spot/shared/spot-demo.env
+   ```
+
+3. Start it:
+
+   ```sh
+   /srv/spot/repo/deploy/aws/update.sh
+   ```
+
+   With `spot-demo.env` there, the script starts the demo beside SPOT and waits for both.
+
+4. Its certificate, as in step 5, with the demo's name:
+
+   ```sh
+   sudo certbot certonly --webroot -w /var/www/html -d demo.example.org \
+     --deploy-hook "systemctl reload nginx"
+   ```
+
+5. Its nginx site. certbot only fetches the certificate: until nginx has the demo's site, it
+   doesn't answer HTTPS for the demo's name, and a browser says the site doesn't support a secure
+   connection.
+
+   ```sh
+   sudo cp /srv/spot/repo/deploy/aws/nginx/spot-demo.conf /etc/nginx/sites-available/spot-demo
+   sudo sed -i 's/demo.example.org/YOUR.DEMO.NAME/g' /etc/nginx/sites-available/spot-demo
+   sudo ln -sf /etc/nginx/sites-available/spot-demo /etc/nginx/sites-enabled/spot-demo
+   sudo nginx -t && sudo systemctl reload nginx
+   ```
+
+   [`nginx/spot-demo.conf`](nginx/spot-demo.conf) is `spot.conf` with the demo's name and port.
+   It comes with the release step 3 started, so run that first.
+
+6. If the demo's database held an earlier demo, such as one made from another season's files,
+   open the demo's `/admin/settings`, follow its link to sign in with the demo's admin password,
+   and press **Reset the demo**. The page says `demo_event was generated again.` Its event is
+   then made again from `config/demo/`: its teams are numbered 99001 to 99038.
+7. Check it as in step 7 above, with the demo's admin password:
+   `npm run deploy:check -- https://demo.example.org`. Then, on a phone, follow a visitor's path:
+   open the demo, sign in with the join code it shows, scout a match, submit it, and find it on
+   the analysis page.
+
+To take the demo off:
+
+```sh
+pm2 delete spot-demo && pm2 save
+rm /srv/spot/shared/spot-demo.env # otherwise the next update starts it again
+sudo rm /etc/nginx/sites-enabled/spot-demo && sudo nginx -t && sudo systemctl reload nginx
+sudo certbot delete --cert-name demo.example.org
+```
+
+Its database stays in Atlas until you drop it there. On an instance of its own, the demo is that
+instance's only SPOT: follow steps 1 to 7, with `SPOT_DEMO=true`, the demo's database and no TBA
+key in `spot.env`.
+
 ## Why pm2's settings are what they are
 
 [`ecosystem.config.cjs`](ecosystem.config.cjs), and `tests/unit/deploy.test.ts` keeps these from
 changing by mistake:
 
 - **One process, in fork mode.** The registry of scouters and their robots lives in that process's
-  memory (AR-21). pm2's cluster mode, or a second instance, would split it.
+  memory (AR-21). pm2's cluster mode, or a second instance, would split it. The demo is a second
+  SPOT, not a second copy of this one: it has its own registry, database and port.
 - **`NEXT_MANUAL_SIG_HANDLE=true`** and **`kill_timeout` of 10 s.** pm2 stops a process with SIGINT,
   then kills it after `kill_timeout` (1.6 s unless set). Next's own handler waits for every open
   connection to close, and a scouter's stream never closes on its own, so pm2 would kill SPOT

@@ -10,6 +10,9 @@ MongoDB). It is not yet usable at events.
 
 - The current production app (v5, Express/EJS) is on `main` until cutover and on the `v5`
   branch afterwards. Its documentation links are in that branch's README.
+- Try it with nothing to install on the public demo,
+  [spotdemo.team3061.org](https://spotdemo.team3061.org): scout a match of the 2025 game and see
+  it in analysis. Its teams and results are made up (`deploy/README.md`, "The public demo").
 - Students configuring SPOT for a game: start with the
   [Configuration Guide](docs/configuration-guide/README.md).
 - The full requirements specification for the rewrite is in [`docs/spec/`](docs/spec/README.md).
