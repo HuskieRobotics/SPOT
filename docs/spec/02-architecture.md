@@ -225,6 +225,11 @@ categorized precache list. The notes below describe the current implementation.
     PR is open would mark it red though the PR didn't cause it.
   - GitHub reads both files only from the default branch, so until the cutover identical copies
     are on `main` (document 17 §1).
+  - **[added 2026-12-02]** Every package's peer dependencies are met (`npm ls`, a unit test), so
+    an update outside the range another package lists fails CI rather than installing with
+    warnings. ESLint 10 (#461) is the one exception: `eslint-config-next`'s import, jsx-a11y and
+    react plugins work on it but don't list it yet, so `overrides` in `package.json` accepts it,
+    and a unit test checks that their rules still run.
 - **NF-8** (rewrite requirement, added 2026-09-16) The rewrite MUST ship an automated test
   suite that verifies existing features so new features can be merged without repeating the
   manual System Test Plan by hand. The current code base has no tests (`npm test` is a

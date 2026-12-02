@@ -3,6 +3,7 @@
  * itself needs the network, so it runs in `.github/workflows/audit.yml`, not here; these keep its
  * settings and Dependabot's from changing by mistake.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -10,6 +11,7 @@ const read = (path: string) => readFileSync(path, "utf8");
 const pkg = JSON.parse(read("package.json")) as {
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
+  overrides?: Record<string, unknown>;
 };
 
 /** `16.4.6` as [16, 4, 6]; a range's first version. */
@@ -30,6 +32,50 @@ describe("NF-14: dependencies kept current", () => {
     // eslint-config-next moves with Next.
     expect(pkg.devDependencies["eslint-config-next"]).toBe(pkg.dependencies.next);
   });
+
+  it("every package's peer dependencies are met, so a major update a plugin doesn't accept yet fails here", () => {
+    // npm installs such an update with warnings only: ESLint 10 (#461) was outside the range of
+    // eslint-config-next's plugins (import, jsx-a11y, react), and only `npm ls` says so.
+    const ls = spawnSync("npm ls --all --json", { shell: true, encoding: "utf8" });
+    const problems = ((JSON.parse(ls.stdout) as { problems?: string[] }).problems ?? []).filter(
+      (p) => p.startsWith("invalid:"),
+    );
+    expect(
+      problems,
+      "Run `npm ci`. If it still fails, a package needs a version of another that isn't installed " +
+        '(README.md, "Dependency updates").',
+    ).toEqual([]);
+  }, 30_000);
+
+  it("ESLint still runs the rules of the plugins package.json's overrides let run on a newer ESLint", async () => {
+    // eslint-config-next's import, jsx-a11y and react plugins don't list ESLint 10 yet, though they
+    // work on it; `overrides` tells npm so, which also hides it from `npm ls`. This lints code that
+    // breaks a rule of each, so an ESLint they truly can't run on fails here.
+    const { ESLint } = await import("eslint");
+    const eslint = new ESLint();
+    const jsx = `export function Probe({ items }: { items: string[] }) {
+  return <div>{items.map((i) => <img src={i} />)}</div>;
+}
+`;
+    const results = [
+      ...(await eslint.lintText(jsx, { filePath: "src/lint-probe.tsx" })),
+      ...(await eslint.lintText("export default { a: 1 };\n", { filePath: "src/lint-probe.ts" })),
+    ];
+    const rules = results.flatMap((r) => r.messages.map((m) => m.ruleId ?? m.message));
+    expect(rules).toEqual(
+      expect.arrayContaining([
+        "jsx-a11y/alt-text",
+        "react/jsx-key",
+        "import/no-anonymous-default-export",
+      ]),
+    );
+    const plugins = Object.keys(pkg.overrides ?? {}).sort();
+    expect(plugins).toEqual([
+      "eslint-plugin-import",
+      "eslint-plugin-jsx-a11y",
+      "eslint-plugin-react",
+    ]);
+  }, 60_000);
 
   it("Dependabot updates v6 every week: npm and GitHub Actions, minor and patch in one PR", () => {
     const config = read(".github/dependabot.yml");
