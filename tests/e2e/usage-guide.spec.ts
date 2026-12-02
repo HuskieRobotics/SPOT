@@ -33,9 +33,14 @@ async function phone(browser: Browser) {
 /**
  * Stop the phone's clock, so the hint on the waiting page, the match clock and the time a match
  * was submitted are the same on every run. It runs until then: the app loads on a timer.
+ *
+ * It stops on a frame: the fake clock draws one every 16 ms from `MORNING`, and the match clock
+ * shows the time of the last one drawn. Stopped between two, a match started there would read
+ * 156.01 one run and 156.00 the next.
  */
 async function stopClock(page: Page) {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);
+  const since = (await page.evaluate(() => Date.now())) + 100 - MORNING.getTime();
+  await page.clock.pauseAt(MORNING.getTime() + Math.ceil(since / 16) * 16);
 }
 
 /**
@@ -114,6 +119,8 @@ test("#445: the Usage Guide's screenshots: a scouter, an admin and a reader of t
     await scoutAuto(scouter);
     // Four seconds into the match, with the presses' feedback over.
     await scouter.clock.runFor(4_000);
+    // Exactly four seconds, to the hundredth: the clock stopped on a frame (stopClock).
+    await expect(screen(scouter).clock).toHaveText(/^\d+\.00 \| /);
     await shot(scouter, "scouting-screen");
   });
 
