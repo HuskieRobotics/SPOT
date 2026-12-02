@@ -245,8 +245,8 @@ in `tests/e2e/offline.spec.ts`.
   (`{ team_number, nickname: "temp team" }` for every distinct robot) which the analysis
   `/teams` endpoint prefers over TBA when non-empty. Not persisted across restarts.
 - **AD-25a** **[A-8]** Manual schedule is low priority (few events lack TBA) and could be
-  dropped; if kept it must work as the Usage Guide documents, including per-row lock/unlock.
-- **NOTE** The Usage Guide describes lock/unlock buttons per row; the current implementation
+  dropped; if kept it must work as v5's Usage Guide documents, including per-row lock/unlock.
+- **NOTE** v5's Usage Guide describes lock/unlock buttons per row; the current implementation
   has no locks and saves on every input. `tempTeams` de-dup compares numbers against objects
   and therefore never de-duplicates.
 

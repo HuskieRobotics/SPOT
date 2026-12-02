@@ -12,7 +12,11 @@ The purpose of these documents is to allow a **from-scratch rewrite** of SPOT th
 its behavior and configurability without requiring the reader to reverse-engineer the existing
 code. Every document is derived from the actual source in `src/` and `config/`, plus the
 attached Configuration Guide, Quickstart, Usage Guide, and System Test Plan. Where the docs
-and the code disagree, the code wins and the discrepancy is called out.
+and the code disagree, the code wins and the discrepancy is called out. Those four were v5's
+Google Docs; v6's guides, written from these documents, replace the first three:
+[`docs/configuration-guide/`](../configuration-guide/README.md) (#321),
+[`docs/quickstart.md`](../quickstart.md) (#446) and [`docs/usage-guide/`](../usage-guide/README.md)
+(#445). The automated tests replace the System Test Plan (NF-8).
 
 Architecture decisions and their rationale live in [`docs/adr/`](../adr/README.md); the
 requirements they produce are folded into the documents below.

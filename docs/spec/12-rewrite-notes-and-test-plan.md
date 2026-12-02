@@ -298,7 +298,10 @@ Rationale in [ADR 0004](../adr/0004-authentication-and-privacy.md).
 - **SEC-3b** **[decided 2026-11-24]** The admin page shows the join code as text and as a QR
   code. Scanning it opens SPOT with the code filled in, so scouters need not type it at the start
   of an event. Typing it always works too, for a device without a camera or a scouter who
-  prefers to. Rotating the code changes both.
+  prefers to. Rotating the code changes both. **[added 2026-12-02, #445]** On an iPhone, the
+  camera opens the link in Safari, which keeps its storage apart from SPOT added to the home
+  screen, so a scouter who scouts from the home screen types the code there (checked on a real
+  iPhone, 2026-12-02). The Usage Guide says so.
 
 ## Dead or vestigial code (safe to drop or restore deliberately)
 
@@ -352,7 +355,7 @@ Rationale in [ADR 0004](../adr/0004-authentication-and-privacy.md).
 | Extension model                                   | **Decided 2026-09-17:** build-time registry, one import line plus a rebuild; option schema required for every extension; installing needs host filesystem access (ADR 0005)                                                                                                                                          | 15 part 2        |
 | CSV export                                        | **Decided 2026-09-17:** generated in the browser from the computed dataset (ADR 0005, BL-232); fixes F-7 and S-5                                                                                                                                                                                                     | 08 AN-25/26      |
 | D-3 QR id encoding                                | Replace catalog layer with derived ids [A-23]; composite ids stay compatible [A-22]; actions also carry `phase`/`segment` (doc 20 §2.1). Revised 2026-11-19 by CS-16: composite ids are not stored or analyzed, and the QR encodes a button index plus the period (Phase 2)                                          | 04 CF-9/9a       |
-| D-4 persistence of schedule/match                 | Manual schedule low priority; if kept, must match Usage Guide incl. row locks [A-8]                                                                                                                                                                                                                                  | 07 AD-25a        |
+| D-4 persistence of schedule/match                 | Manual schedule low priority; if kept, must match v5's Usage Guide incl. row locks [A-8]                                                                                                                                                                                                                             | 07 AD-25a        |
 | D-5 self-HTTP and one pipeline                    | Confirmed; CSV client-side [A-11, BL-232]                                                                                                                                                                                                                                                                            | 08 AN-26a        |
 | D-6 restore Simulate Match / Auto Pick            | Yes, toggled by config [A-6, BL-299]                                                                                                                                                                                                                                                                                 | 08               |
 | D-7 robot id type                                 | unchanged (normalize)                                                                                                                                                                                                                                                                                                | 03               |
@@ -420,7 +423,9 @@ that a new feature can be verified not to break existing behavior. Requirements:
 
 - **T-1** Tests run in CI on every pull request and must pass before merge; a local
   single-command run (`npm test`) executes the fast layers, and a second command runs the
-  end-to-end layer.
+  end-to-end layer. **[added 2026-12-02, #445]** CI's job may run 30 minutes. A run takes about
+  8, but Ubuntu's package mirror has taken up to 14 to install the browsers' system libraries,
+  and a run cancelled at the limit uploads no screenshots (`.github/workflows/ci.yml`).
 - **T-2** Unit tests (fast, no browser, no database) cover the pure logic that carries the
   platform's behavioral contract:
   - every transformer in document 09 (options, edge cases: empty TMPs, missing paths,
