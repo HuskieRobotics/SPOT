@@ -336,7 +336,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 - **ADR 0001's stream through nginx and Cloud Run** is tested with their recipes (W-3).
 - **The migration's driver-backed runner** (document 21 §6) runs against the real dump in
   Phase 4.
-- **Portrait on the scouting screen** is #43.
+- **Portrait on the scouting screen** is #43. Done in #442 (BL-43): a prompt to turn the phone.
 
 ### Document 05: the scouting client
 
@@ -372,6 +372,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | SC-43, SC-44   | Replaced | by the connection (RT-5 to RT-8) and its status line (OF-7), and sending on connecting (RT-28)                                    |
 | SC-45          | Replaced | by the stream's `signed-out` (ADR 0001)                                                                                           |
 | SC-46 to SC-48 | Replaced | by the stream's messages, each carrying the scouter's whole view, and HTTP actions, whose reply is the acknowledgement (ADR 0001) |
+| BL-43          | Done     | The browser tests: `tests/e2e/scouting-client.spec.ts`, the prompt; it, `sign-in.spec.ts` and `analysis.spec.ts`, upright         |
 | BL-54          | Done     | `registry`, `scouting-client`                                                                                                     |
 | BL-93          | Done     | The browser test `tests/e2e/scouting-client.spec.ts`: the list, its QR codes and **Send now**                                     |
 | BL-230         | Done     | `scouting-client`                                                                                                                 |
@@ -591,7 +592,8 @@ failed to compile when the modules file was checked before any pipeline file (#3
 - **AN-27**, the DEMO label, comes with demo mode (#374, Phase 4).
 - **#44, analysis portrait styles** (Phase 5), looks met: the dashboard is laid out for phones
   held upright, and its browser tests and screenshots run on a Pixel 7 held upright. It stays
-  open for the maintainer to close.
+  open for the maintainer to close. Closed by #442 (BL-43), whose tests find no sideways
+  scrolling upright.
 - **BL-7, the accessibility pass**, is Phase 5. Each chart already has a table a screen reader
   reads, and the browser tests find the dashboard's controls by their names.
 - **The scanner's part of OF-9 and T-7** is Phase 4.

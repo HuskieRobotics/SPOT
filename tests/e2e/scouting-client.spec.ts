@@ -1,6 +1,13 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { E2E_ADMIN_PASSWORD, E2E_JOIN_CODE } from "./fixtures";
-import { expectClearOfInsets, expectNoZoomOnFocus, useInsets } from "./phone";
+import {
+  expectClearOfInsets,
+  expectNoSidewaysScroll,
+  expectNoZoomOnFocus,
+  SIDEWAYS,
+  UPRIGHT,
+  useInsets,
+} from "./phone";
 
 // T-7 (#359, #360): the scouting client on a phone held in landscape. A scouter signs in, waits,
 // is assigned a robot and sent into the match, scouts, reloads mid-match and finds the same
@@ -165,7 +172,7 @@ test("BL-54: a change of match before the scouter starts reaches them", async ({
   await registry({ action: "set-match", match: null });
 });
 
-test("SC-41, OF-2, RT-28, NF-1: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
+test("SC-41, OF-2, RT-28, NF-1, BL-43: a match submitted with no connection shows its QR code, waits, and is sent on reconnecting", async ({
   page,
   context,
   request,
@@ -213,6 +220,10 @@ test("SC-41, OF-2, RT-28, NF-1: a match submitted with no connection shows its Q
   await expect(page.getByRole("heading", { name: "Waiting to be assigned…" })).toBeVisible();
   const list = page.getByRole("list", { name: "Matches not sent" });
   await expect(list).toContainText(`Qual 1 | Team ${team}`);
+  // BL-43: upright, the waiting page and its list of matches not sent fit the screen.
+  await page.setViewportSize(UPRIGHT!);
+  await expectNoSidewaysScroll(page);
+  await page.setViewportSize(SIDEWAYS!);
   await list.getByRole("button", { name: "QR code" }).click();
   await expect(sheet.getByTestId("match-qr").locator("svg")).toBeVisible();
   await sheet.getByRole("button", { name: "Tap to dismiss" }).click();
@@ -271,5 +282,64 @@ test("NF-1: held sideways, nothing sits under an iPhone's camera cut-out, corner
   // Not started, so signing out doesn't ask.
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to scout" })).toBeVisible();
+  await registry({ action: "set-match", match: null });
+});
+
+test("BL-43: held upright, the scouting screen asks to turn the phone; turned back and forth, nothing is lost", async ({
+  page,
+  request,
+}) => {
+  await page.clock.install();
+  const registry = await admin(request);
+  await registry({ action: "set-match", match: null });
+  await page.setViewportSize(UPRIGHT!);
+
+  // Upright, the pages before a match fit the screen.
+  await page.goto(`/?join=${E2E_JOIN_CODE}`);
+  await page.getByRole("button", { name: "I'm not on the list" }).click();
+  await page.getByLabel("Student ID").fill("e2e-client-5");
+  await page.getByLabel("Full name").fill("Rowan Blake");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByTestId("connection")).toHaveText("Connected");
+  await expectNoSidewaysScroll(page);
+  await registry({ action: "set-match", match: { level: "qual", number: 1 } });
+  const dialog = page.getByRole("alertdialog", { name: "Match information" });
+  const team = /team (\d+)/.exec((await dialog.textContent())!)![1];
+  await dialog.getByRole("button", { name: "OK" }).click();
+
+  // The match starts with the phone upright: the prompt covers the screen.
+  await registry({ action: "start" });
+  const s = screen(page);
+  const turn = page.getByTestId("turn-sideways");
+  await expect(turn).toBeVisible();
+  await expect(turn).toContainText("Turn your phone sideways");
+  await expect(turn).toContainText(`Qual 1 | Team ${team}`);
+  await expect(s.clock).toBeHidden();
+
+  // Sideways, the scouting screen; the scouter starts the match.
+  await page.setViewportSize(SIDEWAYS!);
+  await expect(turn).toBeHidden();
+  await s.button("preloadFuel").click();
+  await s.clock.click();
+  await s.button("AttemptL1").click();
+  await expect(s.readout).toHaveText("preloadFuel ➔ startGame ➔ AttemptL1");
+  const before = parseFloat((await s.clock.textContent())!);
+
+  // Upright mid-match: the prompt again, and the clock keeps running beneath it.
+  await page.setViewportSize(UPRIGHT!);
+  await expect(turn).toBeVisible();
+  await page.clock.runFor(5_000);
+  await page.setViewportSize(SIDEWAYS!);
+  await expect(turn).toBeHidden();
+  await expect(s.readout).toHaveText("preloadFuel ➔ startGame ➔ AttemptL1");
+  expect(before - parseFloat((await s.clock.textContent())!)).toBeGreaterThanOrEqual(5);
+
+  // And the match finishes as any other.
+  await page.clock.fastForward("03:00");
+  await expect(s.clock).toHaveText("Submit Match");
+  await s.clock.click();
+  await expect(page.getByRole("status")).toHaveText("Match sent.");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await registry({ action: "set-match", match: null });
 });

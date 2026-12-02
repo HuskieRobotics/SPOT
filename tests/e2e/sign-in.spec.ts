@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { E2E_JOIN_CODE } from "./fixtures";
-import { expectNoZoomOnFocus } from "./phone";
+import { expectNoSidewaysScroll, expectNoZoomOnFocus } from "./phone";
 
 const FEEDBACK = "https://github.com/HuskieRobotics/SPOT/issues";
 
@@ -95,4 +95,22 @@ test("OF-1, SEC-7: offline, a scouter adds themselves; the next connection adds 
   const roster = page.getByRole("list", { name: "Roster" });
   await expect(roster.getByRole("button", { name: "Sam Offline", exact: true })).toBeVisible();
   await expect(roster.getByText("(added here)")).toHaveCount(0);
+});
+
+test("BL-43: held upright, the landing page and each step of signing in fit the screen", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a phone held upright");
+  await page.goto("/");
+  const code = page.getByLabel("Join code");
+  await expect(code).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await code.fill(E2E_JOIN_CODE);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByLabel("Find your name")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "I'm not on the list" }).click();
+  await expect(page.getByLabel("Student ID")).toBeVisible();
+  await expectNoSidewaysScroll(page);
 });

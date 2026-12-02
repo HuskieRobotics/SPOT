@@ -162,8 +162,8 @@ categorized precache list. The notes below describe the current implementation.
   press feedback (`pointerdown` → `.pressed`, cleared 90 ms after release). **v6:** the scouting
   screen fills a phone or tablet held sideways (document 05), with the same press feedback. The
   manifest is `display: standalone` and does not lock the orientation, because the admin page
-  and the analysis page are used on laptops and phones held upright; whether the
-  scouting screen refuses portrait is issue #43. On a phone (#451, decided 2026-12-01), nothing
+  and the analysis page are used on laptops and phones held upright; held upright, the
+  scouting screen asks to turn the phone (BL-43, #442). On a phone (#451, decided 2026-12-01), nothing
   sits under its camera cut-out, rounded corners or home bar; no text box on a touch screen is
   small enough for iOS to zoom in on; and in a browser tab, a swipe up during a match hides the
   browser's bars (document 05).

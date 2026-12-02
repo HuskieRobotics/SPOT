@@ -436,8 +436,8 @@ Decided 2026-11-24:
   lost.
 - **SC-6, CS-17** The configuration comes from `/api/config/match-scouting` and is kept on the
   device for a reload without a connection.
-- **NF-1** Landscape fills the screen on phones and tablets; portrait is #43. On a phone (#451,
-  decided 2026-12-01):
+- **NF-1** Landscape fills the screen on phones and tablets; held upright, the scouting screen
+  asks to turn the phone (BL-43, below). On a phone (#451, decided 2026-12-01):
   - The match screen, the QR code, dialogs, the menu and every page keep clear of the phone's
     camera cut-out, rounded corners and home bar. `viewportFit: "cover"` lets the background fill
     the screen, and `src/app/globals.css` reads how far each reaches
@@ -449,6 +449,19 @@ Decided 2026-11-24:
     swipe up hides the browser's bars: Safari hides them only when a page scrolls. The match
     screen is fixed, so it fits whether they show or not. Installed, SPOT has no bars, and the
     page doesn't scroll.
+- **BL-43** (#442, decided 2026-12-01) Held upright, the match page covers the scouting screen
+  with **Turn your phone sideways**, the match and team, and how to undo a rotation lock (on an
+  iPhone, Portrait Orientation Lock in Control Center; on Android, Auto-rotate).
+  - A prompt only, never a portrait layout: a web page can lock the orientation only in
+    fullscreen on Android, and never on an iPhone, and the grid and the field map are laid out
+    for landscape. No setting turns it off.
+  - The scouting screen stays beneath it, only hidden, so its clock keeps running and turning
+    back shows it as it was. Dialogs, such as an assignment, still show upright.
+  - The pages before and after a match (landing, each step of signing in, waiting, and the
+    matches not sent) and the analysis pages work upright, with no sideways scrolling (#4, #44).
+  - Tests: `tests/e2e/scouting-client.spec.ts` starts a match upright, turns the phone back and
+    forth mid-match, and submits with nothing lost; it and `sign-in.spec.ts` and
+    `analysis.spec.ts` find no sideways scrolling upright.
 
 ## v6: offline (#361, document 18)
 
