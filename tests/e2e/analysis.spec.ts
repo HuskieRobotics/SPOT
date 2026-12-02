@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { ACTIVE_SEASON, findSeason, readSeason } from "../../src/config/load";
 import { checkAnalysisFile } from "../../src/config/serve";
-import { expectNoZoomOnFocus } from "./phone";
+import { expectNoSidewaysScroll, expectNoZoomOnFocus } from "./phone";
 
 // #383 (T-7): the analysis dashboard on the oracle's real events, which the e2e server migrates
 // from their v5 exports (tests/e2e/server.ts). It only reads, so it runs in every project.
@@ -32,7 +32,7 @@ const ilchStats = (
   }
 ).modules.find((m) => m.module === "Stats")!;
 
-test("AN-1 to AN-4, AN-11a to AN-15, SEC-8, NF-1: choose an event, find a team, open it, and reload", async ({
+test("AN-1 to AN-4, AN-11a to AN-15, SEC-8, NF-1, BL-43: choose an event, find a team, open it, and reload", async ({
   page,
 }) => {
   const narrow = test.info().project.name === "mobile-chromium";
@@ -48,6 +48,8 @@ test("AN-1 to AN-4, AN-11a to AN-15, SEC-8, NF-1: choose an event, find a team, 
   await expect(page.getByRole("heading", { name: "2025ilch_official" })).toBeVisible();
   await expect(page).toHaveURL(/\/analysis\?event=2025ilch_official$/);
   await expect(page.getByTestId("event-summary")).toContainText(`${ilchTeams.size} teams`);
+  // BL-43 (#44): on a phone held upright too, the event's page fits the screen.
+  await expectNoSidewaysScroll(page);
 
   // AN-1, AN-12: every team with data, by number and TBA's nickname; on a phone, behind Teams.
   if (narrow) await page.getByRole("button", { name: "Teams" }).click();
@@ -84,6 +86,8 @@ test("AN-1 to AN-4, AN-11a to AN-15, SEC-8, NF-1: choose an event, find a team, 
       .filter({ hasText: /^#\d+ / })
       .first(),
   ).toBeVisible();
+  // BL-43 (#44): and so does the team's, every module drawn.
+  await expectNoSidewaysScroll(page);
 
   // A reload opens the same event and team.
   await page.reload();
@@ -262,7 +266,9 @@ test("#386, A-20, SC-28: the heatmap draws a team's shooting positions on the fi
   ).toBeVisible();
 });
 
-test("#387 AN-16 to AN-22, T-7: compare an event's teams, and filter them", async ({ page }) => {
+test("#387 AN-16 to AN-22, T-7, BL-43: compare an event's teams, and filter them", async ({
+  page,
+}) => {
   const narrow = test.info().project.name === "mobile-chromium";
   const views = page.getByRole("navigation", { name: "Views" });
   const openView = async (name: string) => {
@@ -281,6 +287,8 @@ test("#387 AN-16 to AN-22, T-7: compare an event's teams, and filter them", asyn
   expect(bubbles).toBeGreaterThan(10);
   await expect(chart.locator("g.trace.scatter path.point")).toHaveCount(bubbles);
   await expect(table.locator("thead th")).toHaveCount(4);
+  // BL-43 (#44): the chart and its table fit a phone held upright.
+  await expectNoSidewaysScroll(page);
   await page.getByLabel("Bubble size").selectOption("constant");
   await expect(table.locator("thead th")).toHaveCount(3);
   await expect(chart).toHaveAttribute("data-drawn", "light");

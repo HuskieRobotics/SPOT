@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { devices, expect, type Locator, type Page } from "@playwright/test";
 
 /**
  * NF-1: what the browser tests need to see a page as a phone shows it.
@@ -58,4 +58,17 @@ export async function expectNoZoomOnFocus(page: Page) {
   if (!touch) return;
   expect(boxes.length).toBeGreaterThan(0);
   expect(boxes.filter((b) => b.size < 16)).toEqual([]);
+}
+
+/** A Pixel 7 held upright and held sideways, to turn a phone mid-test (BL-43). */
+export const UPRIGHT = devices["Pixel 7"].viewport;
+export const SIDEWAYS = devices["Pixel 7 landscape"].viewport;
+
+/** BL-43: the page fits the screen's width, so nothing needs sideways scrolling. */
+export async function expectNoSidewaysScroll(page: Page) {
+  const { scroll, width } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    width: window.innerWidth,
+  }));
+  expect(scroll, `the page is ${scroll}px wide on a ${width}px screen`).toBeLessThanOrEqual(width);
 }
