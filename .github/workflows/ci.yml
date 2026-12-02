@@ -37,7 +37,7 @@ jobs:
         run: npm run test:e2e
         env:
           CI: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -45,7 +45,7 @@ jobs:
           retention-days: 7
       # A module screenshot that is missing is written by the run, which fails (#392). Download
       # this into tests/e2e/__screenshots__ and commit it (README.md, "Screenshots").
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: screenshots
