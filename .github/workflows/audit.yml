@@ -1,0 +1,34 @@
+name: Audit
+
+# NF-14 (#441): a new security advisory in what the server installs, found within a week.
+# A pull request's own checks don't audit (decided 2026-12-01), so an advisory published while a
+# PR is open doesn't mark it red. When this fails, GitHub emails whoever last changed the schedule
+# below. Fix it with `npm audit fix` (never `--force` without reading what it changes), or merge
+# Dependabot's next pull request.
+#
+# GitHub runs a schedule only from the default branch. Until the cutover, that is `main` (v5), so
+# an identical copy is there too, and both check out `v6`. After `v6` is merged into `main`,
+# remove the `ref` line (docs/spec/17 §1).
+
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays, 13:00 UTC: early morning in Illinois
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # npm reads the lockfile; nothing needs installing.
+      - name: Advisories in what the server installs, high or critical
+        run: npm audit --omit=dev --audit-level=high
