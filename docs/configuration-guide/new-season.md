@@ -58,6 +58,11 @@ layers as the scouter will see them, and play a match on it. **Show grid** numbe
 you can find each button's `"gridArea"` ([the tutorial](tutorial.md#3-find-the-teleop-buttons)
 explains the numbers).
 
+Once `config/` holds the new screens, a mentor changes the browser tests that scout a match,
+which press last season's buttons (`tests/e2e/scouting.ts`), and retakes the
+[Usage Guide](../usage-guide/scouting.md#scouting-the-match)'s picture of the scouting screen
+(the main README, "Screenshots").
+
 ## 4. The calculations: `analysis-pipeline.json`
 
 Follow [the 2025 steps](analysis-pipeline.md#the-2025-pipeline-step-by-step):

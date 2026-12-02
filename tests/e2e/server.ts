@@ -10,6 +10,9 @@
  * It also holds the oracle's 2025ilch and 2026mnwi events, migrated from their v5 exports, for the
  * analysis dashboard.
  *
+ * With `E2E_GUIDE=1`, the same seed on ports of its own, for the Usage Guide's screenshots (#445),
+ * with the active event labelled "practice".
+ *
  * The seed is test data, not a secret: tests/e2e names the same join code and TBA key.
  */
 import { spawn } from "node:child_process";
@@ -31,6 +34,8 @@ import { updateSettings } from "../../src/db/settings";
 import {
   E2E_DEMO_MONGO_PORT,
   E2E_DEMO_PORT,
+  E2E_GUIDE_MONGO_PORT,
+  E2E_GUIDE_PORT,
   E2E_JOIN_CODE,
   E2E_MONGO_PORT,
   E2E_MONGO_URI,
@@ -103,16 +108,17 @@ async function seedOracleEvents(db: Db) {
   }
 }
 
-async function main() {
-  const mongo = await MongoMemoryServer.create({ instance: { port: E2E_MONGO_PORT } });
-  const uri = E2E_MONGO_URI;
+async function main(guide = false) {
+  const mongoPort = guide ? E2E_GUIDE_MONGO_PORT : E2E_MONGO_PORT;
+  const mongo = await MongoMemoryServer.create({ instance: { port: mongoPort } });
+  const uri = guide ? `mongodb://127.0.0.1:${mongoPort}/spot-guide` : E2E_MONGO_URI;
   const tba = await recordedTba();
   const client = await MongoClient.connect(uri);
   const db = client.db();
   await ensureCollections(db);
   const event = await createEvent(db, {
     tbaKey: "2026mnwi",
-    label: "e2e",
+    label: guide ? "practice" : "e2e",
     joinCode: E2E_JOIN_CODE,
   });
   await updateSchedule(db, event._id, {
@@ -130,10 +136,16 @@ async function main() {
   await client.close();
 
   // E2E_NEXT=dev runs the same tests against `next dev` (ADR 0001's time-box asked for both).
-  const next = spawn("npx", ["next", process.env.E2E_NEXT === "dev" ? "dev" : "start"], {
-    stdio: "inherit",
-    env: { ...process.env, MONGODB_URI: uri, TBA_API_KEY: E2E_TBA_KEY, TBA_API_URL: tba },
-  });
+  const next = spawn(
+    "npx",
+    ["next", process.env.E2E_NEXT === "dev" ? "dev" : "start"].concat(
+      guide ? ["--port", String(E2E_GUIDE_PORT)] : [],
+    ),
+    {
+      stdio: "inherit",
+      env: { ...process.env, MONGODB_URI: uri, TBA_API_KEY: E2E_TBA_KEY, TBA_API_URL: tba },
+    },
+  );
   const stop = async () => {
     next.kill("SIGTERM");
     await mongo.stop();
@@ -172,7 +184,7 @@ async function demo() {
   });
 }
 
-(process.env.E2E_DEMO === "1" ? demo() : main()).catch((error) => {
+(process.env.E2E_DEMO === "1" ? demo() : main(process.env.E2E_GUIDE === "1")).catch((error) => {
   console.error(error);
   process.exit(1);
 });

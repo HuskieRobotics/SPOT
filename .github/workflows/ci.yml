@@ -12,7 +12,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # About 7 minutes, but Ubuntu's package mirror has taken up to 14 minutes for the browsers'
+    # system libraries (#470, #473); a run cancelled at the limit uploads no screenshots.
+    timeout-minutes: 30
     env:
       MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
     steps:
@@ -51,5 +53,13 @@ jobs:
         with:
           name: screenshots
           path: tests/e2e/__screenshots__
+          if-no-files-found: ignore
+          retention-days: 7
+      # The same for the Usage Guide's screenshots (#445): download into docs/usage-guide/images.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: guide-screenshots
+          path: docs/usage-guide/images
           if-no-files-found: ignore
           retention-days: 7

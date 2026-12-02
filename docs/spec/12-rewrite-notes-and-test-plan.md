@@ -509,7 +509,11 @@ that a new feature can be verified not to break existing behavior. Requirements:
   an event an admin creates from the admin page: three phones scout a match from TBA's schedule,
   one with no connection; the admin scans a picture of that phone's QR code, flags one record and
   deletes another; and the public analysis page shows the two records left. The phone, back
-  online, sends its record too, and it is not stored twice.
+  online, sends its record too, and it is not stored twice. **[added 2026-12-02, #445]**
+  `tests/e2e/usage-guide.spec.ts` plays a scouter, an admin and a reader of the data once more,
+  on a server of its own, and compares each step with the Usage Guide's picture of it
+  (`docs/usage-guide/images/`, README.md, "Screenshots"); `tests/unit/usage-guide.test.ts`
+  checks that every name the guide puts in bold is SPOT's own text.
 - **T-8** Offline behavior is tested by loading the app, going offline in the browser
   harness, and asserting the scouting and analysis pages still function from cache. v6:
   `tests/e2e/offline.spec.ts` (#361) does so for the scouting client, reading its QR code back

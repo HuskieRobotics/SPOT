@@ -15,6 +15,8 @@ MongoDB). It is not yet usable at events.
   it in analysis. Its teams and results are made up (`deploy/README.md`, "The public demo").
 - Students configuring SPOT for a game: start with the
   [Configuration Guide](docs/configuration-guide/README.md).
+- Scouters, scouting admins and readers of the data at an event: the
+  [Usage Guide](docs/usage-guide/README.md), with an event-day checklist.
 - The full requirements specification for the rewrite is in [`docs/spec/`](docs/spec/README.md).
 - The legacy behavioral oracle (golden analysis output for 2025 and 2026 real data, plus synthetic sets for both seasons) is in
   [`tools/oracle/`](tools/oracle/README.md).
@@ -99,12 +101,23 @@ When a change is meant to alter how a module looks:
 
 1. Delete the screenshots it changes from `tests/e2e/__screenshots__/modules.spec.ts/`, and push.
 2. CI writes the missing screenshots and fails, saying which. Look at them in the run's
-   `screenshots` artifact, or download them with
-   `gh run download <run id> -n screenshots -D tests/e2e/__screenshots__`.
-3. If they look right, commit them; the next run passes.
+   `screenshots` artifact, or download it into a new folder with
+   `gh run download <run id> -n screenshots -D <new folder>` (it won't write over files that are
+   already there).
+3. If they look right, copy them into `tests/e2e/__screenshots__/modules.spec.ts/` and commit
+   them; the next run passes.
 
 A screenshot that differs without a change meant to alter it is a bug: the run's
 `playwright-report` artifact shows the expected image, the actual one and their difference.
+
+The [Usage Guide](docs/usage-guide/README.md)'s pictures are screenshots too, taken by
+`tests/e2e/usage-guide.spec.ts` on a server of their own, with made-up scouters, and compared the
+same way (#445). They are in `docs/usage-guide/images/`, beside the guide. When a change alters a
+page the guide shows, delete its picture there and push. CI writes it again and fails; the run's
+`guide-screenshots` artifact has it (`gh run download <run id> -n guide-screenshots -D <new
+folder>`). Copy it into `docs/usage-guide/images/`, check that the guide's words still match it,
+and commit it. The scouting screen's picture shows the season's buttons,
+so a new game changes it (the new-game checklist says so).
 
 ### Accessibility
 
