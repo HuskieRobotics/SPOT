@@ -12,6 +12,12 @@ export const E2E_MONGO_URI = `mongodb://127.0.0.1:${E2E_MONGO_PORT}/spot-e2e`;
  */
 export const E2E_DEMO_PORT = 3100;
 export const E2E_DEMO_MONGO_PORT = 47018;
+/**
+ * The Usage Guide's server (#445): a third `next start`, seeded as the first is, on a database of
+ * its own, so the guide's screenshots show only what `tests/e2e/usage-guide.spec.ts` does there.
+ */
+export const E2E_GUIDE_PORT = 3200;
+export const E2E_GUIDE_MONGO_PORT = 47019;
 /** The roster the e2e server seeds: student ID and name. */
 export const E2E_ROSTER: [string, string][] = [
   ["700001", "Alex Rivera"],

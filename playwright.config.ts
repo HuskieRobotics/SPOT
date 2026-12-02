@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_ADMIN_PASSWORD, E2E_DEMO_PORT } from "./tests/e2e/fixtures";
+import { E2E_ADMIN_PASSWORD, E2E_DEMO_PORT, E2E_GUIDE_PORT } from "./tests/e2e/fixtures";
 
 const port = Number(process.env.PORT || 3000);
 // Tests that choose the current match drive the one registry every test shares: they run one
@@ -8,6 +8,8 @@ const REGISTRY =
   /(scouter-stream|scouting-client|offline|admin-page|acceptance|event-day)\.spec\.ts/;
 // The demo (#374) runs on a server of its own, with SPOT_DEMO=true (tests/e2e/server.ts).
 const DEMO = /demo\.spec\.ts/;
+// So do the Usage Guide's screenshots (#445), so they show only what their test does.
+const GUIDE = /usage-guide\.spec\.ts/;
 
 export { E2E_ADMIN_PASSWORD };
 
@@ -32,11 +34,30 @@ export default defineConfig({
   },
   projects: [
     // Scouters primarily use personal phones (docs/spec/02, NF-1); test the mobile viewport first.
-    { name: "mobile-chromium", use: { ...devices["Pixel 7"] }, testIgnore: [REGISTRY, DEMO] },
+    {
+      name: "mobile-chromium",
+      use: { ...devices["Pixel 7"] },
+      testIgnore: [REGISTRY, DEMO, GUIDE],
+    },
     {
       name: "desktop-chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: [REGISTRY, DEMO],
+      testIgnore: [REGISTRY, DEMO, GUIDE],
+    },
+    // #445: the Usage Guide's screenshots, on a phone and a desktop, on a server of their own. They
+    // are compared as the module screenshots are, and kept beside the guide that shows them. No
+    // retry: a second try would start where the first left the server, with a match chosen.
+    {
+      name: "usage-guide",
+      retries: 0,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: `http://localhost:${E2E_GUIDE_PORT}`,
+        locale: "en-US",
+        timezoneId: "America/Chicago",
+      },
+      testMatch: GUIDE,
+      snapshotPathTemplate: "{testDir}/../../docs/usage-guide/images/{arg}{ext}",
     },
     // DM-MODE-1: a visitor on a phone held sideways, on the demo server, which nothing else uses.
     {
@@ -115,6 +136,17 @@ export default defineConfig({
       timeout: 120_000, // the first run downloads mongod
       // A test-only value, not a secret: tests/e2e/admin-sign-in.spec.ts signs in with it.
       env: { SPOT_ADMIN_PASSWORD: process.env.SPOT_ADMIN_PASSWORD ?? E2E_ADMIN_PASSWORD },
+    },
+    {
+      // The Usage Guide's screenshots (#445): the same seed, on a database of its own.
+      command: "npx tsx tests/e2e/server.ts",
+      url: `http://localhost:${E2E_GUIDE_PORT}`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      env: {
+        E2E_GUIDE: "1",
+        SPOT_ADMIN_PASSWORD: process.env.SPOT_ADMIN_PASSWORD ?? E2E_ADMIN_PASSWORD,
+      },
     },
     {
       // The demo (#374): the same build, with SPOT_DEMO=true, on an empty database of its own.

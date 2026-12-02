@@ -226,6 +226,7 @@ describe("#333 (gate K-6): the new-game checklist covers what was collected", ()
     ["fixed kinds", "fixed kinds"],
     ["layers and buttons", "Screens and buttons"],
     ["field picture", '"fieldMap"'],
+    ["browser tests and the Usage Guide's picture (#445)", "tests/e2e/scouting.ts"],
     // analysis-pipeline.json
     ["period filters, not composite ids", "filters and grouping"],
     ["worst values", '"divByZero"'],

@@ -67,6 +67,13 @@ File: `match-scouting.json` ([Match scouting](match-scouting.md)).
       (`npm run dev`, then `/scouting-preview`): play a whole match on each alliance. Every
       screen reachable, Undo goes back, each phase shows the right screen, and each button
       records the id and period the pipeline expects.
+- [ ] **The browser tests and the Usage Guide** (a mentor), once `config/` holds the new game's
+      screens: the browser tests scout a match by pressing last season's buttons (`scoutAuto`
+      in `tests/e2e/scouting.ts`), so change them to the new game's. The
+      [Usage Guide](../usage-guide/scouting.md#scouting-the-match)'s picture of the scouting
+      screen then shows the new buttons: retake it as the main README's "Screenshots" says, and
+      check that the guide's words about the clock button still fit.
+      _Check:_ CI passes.
 
 ## 3. First two weeks: the calculations
 

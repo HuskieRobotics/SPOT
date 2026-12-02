@@ -53,3 +53,11 @@ jobs:
           path: tests/e2e/__screenshots__
           if-no-files-found: ignore
           retention-days: 7
+      # The same for the Usage Guide's screenshots (#445): download into docs/usage-guide/images.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: guide-screenshots
+          path: docs/usage-guide/images
+          if-no-files-found: ignore
+          retention-days: 7

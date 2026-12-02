@@ -50,6 +50,7 @@ const FILTERS: { key: keyof EditFilters; label: string; placeholder: string; num
 
 /** "Qual 12, team 3061", as a row is named in messages and confirmations. */
 const named = (r: EditRow) => `${r.match}, team ${r.team}`;
+const records = (n: number) => `${n} ${n === 1 ? "record" : "records"}`;
 const scouterOf = (r: EditRow) => r.scouterName ?? r.scouterId ?? "no scouter";
 const when = (ms: number) =>
   new Date(ms).toLocaleString([], {
@@ -177,8 +178,8 @@ export function EditRecords() {
       {listing && (
         <p data-testid="record-count" className="text-muted-foreground text-sm">
           {rows.length === listing.rows.length
-            ? `${rows.length} records at ${listing.event.code}, newest first.`
-            : `${rows.length} of ${listing.rows.length} records at ${listing.event.code}.`}
+            ? `${records(rows.length)} at ${listing.event.code}, newest first.`
+            : `${rows.length} of ${records(listing.rows.length)} at ${listing.event.code}.`}
         </p>
       )}
 
