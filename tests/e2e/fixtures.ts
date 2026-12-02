@@ -17,4 +17,6 @@ export const E2E_ROSTER: [string, string][] = [
   ["700001", "Alex Rivera"],
   ["700002", "Jordan Lee"],
   ["700003", "Zoe Park"],
+  // Signed in by the WebKit project's sign-in test (#443): each project signs in its own.
+  ["700004", "Maya Singh"],
 ];

@@ -48,7 +48,7 @@ export default defineConfig({
       name: "scouter-stream",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /scouter-stream\.spec\.ts/,
-      dependencies: ["mobile-chromium", "desktop-chromium"],
+      dependencies: ["mobile-chromium", "desktop-chromium", "webkit-phone"],
     },
     // The scouting client is used on a phone held sideways (#359).
     {
@@ -77,13 +77,32 @@ export default defineConfig({
       testMatch: /acceptance\.spec\.ts/,
       dependencies: ["admin-page"],
     },
-    // Phase 4's exit criterion (#417, W-3): an event from start to finish. Last, because it makes
-    // an event of its own the active one, and makes the shared one active again when done.
+    // Phase 4's exit criterion (#417, W-3): an event from start to finish. It makes an event of
+    // its own the active one, and makes the shared one active again when done.
     {
       name: "event-day",
       use: { ...devices["Desktop Chrome"] },
       testMatch: /event-day\.spec\.ts/,
       dependencies: ["acceptance"],
+    },
+    // NF-1, SC-16 (#443): Safari's engine on an iPhone, which many scouters use. Signing in and
+    // the waiting page held upright; the scouting journey held sideways, after every other test
+    // that chooses the current match. Playwright's WebKit is close to Safari, not Safari, so a
+    // match is also scouted on a real iPhone by hand (document 23, NF-1).
+    { name: "webkit-phone", use: { ...devices["iPhone 15"] }, testMatch: /\/sign-in\.spec\.ts$/ },
+    {
+      name: "webkit-scouting",
+      use: { ...devices["iPhone 15 landscape"] },
+      testMatch: /scouting-client\.spec\.ts/,
+      dependencies: ["event-day"],
+    },
+    // Playwright's WebKit can't load a page from the service worker with no connection, so the
+    // offline tests say so there, and are skipped (tests/e2e/offline.spec.ts).
+    {
+      name: "webkit-offline",
+      use: { ...devices["iPhone 15 landscape"], serviceWorkers: "allow" },
+      testMatch: /offline\.spec\.ts/,
+      dependencies: ["webkit-scouting"],
     },
   ],
   webServer: [

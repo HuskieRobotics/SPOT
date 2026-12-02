@@ -45,7 +45,7 @@ npm run dev        # http://localhost:3000
 ```
 
 Quality gates: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
-`npm run test:e2e` (Playwright, Chromium). The first test run downloads the MongoDB the tests use,
+`npm run test:e2e` (Playwright: Chromium, and WebKit for an iPhone's tests). The first test run downloads the MongoDB the tests use,
 about 140 MB, which takes a minute.
 
 ### Install scripts (`allowScripts`)
@@ -113,7 +113,7 @@ in a terminal. Next runs one dev server per folder, so stop **Run SPOT** before 
 | **Preview a season (npm run config:preview)**        | Asks for the folder and how much to show.                                                                                                                                                             |
 | **Unit tests (npm test)**                            | All of them.                                                                                                                                                                                          |
 | **Unit tests in the open file (npm test)**           | The test file in the editor. Set a breakpoint first to step through a test.                                                                                                                           |
-| **Browser tests (npm run test:e2e)**                 | Needs `npx playwright install chromium` once, and either SPOT running (**Run SPOT**) or a build (**Build SPOT**).                                                                                     |
+| **Browser tests (npm run test:e2e)**                 | Needs `npx playwright install chromium webkit` once, and either SPOT running (**Run SPOT**) or a build (**Build SPOT**).                                                                              |
 | **Compare with the oracle (npm run oracle:compare)** | Every set.                                                                                                                                                                                            |
 | **Lint (npm run lint)**                              |                                                                                                                                                                                                       |
 | **Typecheck (npm run typecheck)**                    |                                                                                                                                                                                                       |

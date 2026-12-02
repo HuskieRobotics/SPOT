@@ -1,4 +1,4 @@
-import { devices, expect, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * NF-1: what the browser tests need to see a page as a phone shows it.
@@ -8,21 +8,24 @@ import { devices, expect, type Locator, type Page } from "@playwright/test";
  * how far each reaches as `env(safe-area-inset-*)`; Chromium can be told to report an iPhone's.
  */
 export const IPHONE_SIDEWAYS = { top: 0, right: 62, bottom: 21, left: 62 };
+const NONE = { top: 0, right: 0, bottom: 0, left: 0 };
 
 type Insets = typeof IPHONE_SIDEWAYS;
 
-/** Report a phone's insets to the page, as an iPhone held sideways does. */
-export async function useInsets(page: Page, insets: Insets = IPHONE_SIDEWAYS) {
+/**
+ * Report a phone's insets to the page, as an iPhone held sideways does, and return them. Only
+ * Chromium can be told to (WebKit's browser tests report none, #443), so elsewhere the page keeps
+ * its own, none, and the elements are checked against those.
+ */
+export async function useInsets(page: Page, insets: Insets = IPHONE_SIDEWAYS): Promise<Insets> {
+  if (page.context().browser()?.browserType().name() !== "chromium") return NONE;
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets });
+  return insets;
 }
 
 /** Each element is on the screen and clear of the phone's own parts of it. */
-export async function expectClearOfInsets(
-  page: Page,
-  elements: Locator,
-  insets: Insets = IPHONE_SIDEWAYS,
-) {
+export async function expectClearOfInsets(page: Page, elements: Locator, insets: Insets) {
   const screen = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
   const all = await elements.all();
   expect(all.length).toBeGreaterThan(0);
@@ -60,9 +63,14 @@ export async function expectNoZoomOnFocus(page: Page) {
   expect(boxes.filter((b) => b.size < 16)).toEqual([]);
 }
 
-/** A Pixel 7 held upright and held sideways, to turn a phone mid-test (BL-43). */
-export const UPRIGHT = devices["Pixel 7"].viewport;
-export const SIDEWAYS = devices["Pixel 7 landscape"].viewport;
+/** Turn the test's phone upright or sideways mid-test (BL-43): its own screen, either way up. */
+export async function turn(page: Page, way: "upright" | "sideways") {
+  const { width, height } = test.info().project.use.viewport!;
+  const [short, long] = [Math.min(width, height), Math.max(width, height)];
+  await page.setViewportSize(
+    way === "upright" ? { width: short, height: long } : { width: long, height: short },
+  );
+}
 
 /** BL-43: the page fits the screen's width, so nothing needs sideways scrolling. */
 export async function expectNoSidewaysScroll(page: Page) {

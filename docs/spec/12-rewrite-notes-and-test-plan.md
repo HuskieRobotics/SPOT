@@ -485,7 +485,10 @@ that a new feature can be verified not to break existing behavior. Requirements:
   produce a QR code, then scan it on the scanner page; admin selects a match and assigns
   scouters; analysis loads a team, the bubble graph, and Filter Teams; edit page flags and
   deletes a TMP; setup wizard saves a configuration. The manual plan below is the source of
-  these journeys. v6: the scouting journeys are built (Phase 2).
+  these journeys. v6: the scouting journeys are built (Phase 2). They run on Chromium, and the
+  scouting journey and signing in also on WebKit, Safari's engine, as an iPhone 15 (#443).
+  Playwright's WebKit can't load a page from a service worker offline, so an iPhone's offline
+  journey is checked by hand on a real one.
   `tests/e2e/scouting-client.spec.ts` scouts a full match on a phone held sideways and submits it
   online, and makes a QR code offline;
   `tests/e2e/admin-page.spec.ts` has an admin select a match and assign scouters;
