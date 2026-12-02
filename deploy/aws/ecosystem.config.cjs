@@ -25,6 +25,11 @@ function spot(name, port, envFile) {
     instances: 1,
     // The secrets, kept outside every release (ADR 0003), read by Node itself.
     node_args: `--env-file=${SPOT}/shared/${envFile}`,
+    // pm2 passes on the environment of the terminal that starts SPOT, and Node lets that win over
+    // --env-file. A terminal where `read -rs` exported a password or a MONGODB_URI (for
+    // deploy:check, a backup, a restore or the migration) would hand SPOT another's (#463): the
+    // demo's password, or a scratch database. These names come from the secrets file only.
+    filter_env: ["MONGODB_URI", "SPOT_", "TBA_"],
     env: {
       NODE_ENV: "production",
       // SPOT handles pm2's stop signal itself, saving the registry first

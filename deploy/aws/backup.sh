@@ -12,6 +12,9 @@ set -euo pipefail
 
 SPOT="${SPOT_HOME:-/srv/spot}"
 cd "$SPOT/current"
+# The database is SPOT's, from its secrets: never one a terminal exported for something else
+# (#463), which Node would otherwise prefer to the file's.
+unset MONGODB_URI
 # Node reads the secrets file itself, as pm2's settings have it do for SPOT (ecosystem.config.cjs).
 exec node --env-file="$SPOT/shared/spot.env" node_modules/tsx/dist/cli.mjs \
   scripts/backup.ts "$SPOT/backups" --rotate

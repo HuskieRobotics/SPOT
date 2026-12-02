@@ -420,4 +420,9 @@ changing by mistake:
   before it saved anything. With this setting, SPOT handles the signal itself: it closes the
   streams, saves the registry within 8 s, and exits.
 - **`--env-file`.** Node reads the secrets from `/srv/spot/shared/spot.env` before SPOT starts.
+- **`filter_env`.** pm2 passes on the environment of the terminal that starts SPOT, and Node lets
+  that win over `--env-file`. A terminal where `read -rs` exported `SPOT_ADMIN_PASSWORD` or
+  `MONGODB_URI`, for `deploy:check`, a backup or a restore, would otherwise give SPOT those values
+  when `update.sh` runs: the demo's password, or a scratch database. So `MONGODB_URI` and every
+  `SPOT_` and `TBA_` variable come from the secrets file only.
 - **`--hostname 127.0.0.1`.** SPOT answers only nginx, never the internet directly.
