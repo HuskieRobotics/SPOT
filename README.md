@@ -70,6 +70,18 @@ major update (NF-14, `.github/dependabot.yml`). Review it like any other pull re
 every test, the screenshots included. A major update may need code changes, so read the package's
 release notes first.
 
+If a pull request fails the test "every package's peer dependencies are met", it updates a package
+past the range another package lists (`npm ls` names it). npm would install it anyway, printing a
+page of `ERESOLVE` warnings. Close the pull request with the comment
+`@dependabot ignore this major version`. Dependabot then skips that version; once the other package
+lists it (`npm view <package> peerDependencies`), update it in a pull request of your own with
+`npm install <package>@<version>`.
+
+ESLint 10 is the exception (#461): `eslint-config-next`'s import, jsx-a11y and react plugins don't
+list it yet but work on it, so `overrides` in `package.json` tells npm they accept it, and a test
+checks that their rules still run. When `npm view eslint-plugin-react peerDependencies` lists ESLint
+10, remove those three from `overrides` and from that test.
+
 Also every Monday, the **Audit** workflow checks what the server installs for known security
 advisories (`npm audit --omit=dev --audit-level=high`), and GitHub emails the maintainer when it
 finds one. Fix it with `npm audit fix`, without `--force`, or by merging Dependabot's next pull
