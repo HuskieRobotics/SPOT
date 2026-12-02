@@ -91,7 +91,7 @@ test("DM-MODE-1, DM-MODE-2, DM-MODE-5, AN-27, #440: sign in with the shown code,
   await expect(notes).toContainText(`${before + 1} matches scouted`);
 });
 
-test("DM-MODE-5, DM-MODE-6, AD-27: the admin pages are open to look at, a change says why it is refused, and Settings links the demo's admin to signing in", async ({
+test("DM-MODE-5, DM-MODE-6, AD-27, ST-15: the admin pages are open to look at, a change says why it is refused, and Settings links the demo's admin to signing in", async ({
   page,
 }) => {
   await page.goto("/admin/settings");
@@ -115,6 +115,9 @@ test("DM-MODE-5, DM-MODE-6, AD-27: the admin pages are open to look at, a change
   // #440: no admin page asks for the password on a demo, so the reset panel links the demo's
   // admin to signing in, and back to Settings, where the link is no longer needed.
   await page.goto("/admin/settings");
+  // ST-15: a backup holds every name visitors entered, so it is the demo's admin's alone.
+  await expect(page.getByTestId("backup-admin-only")).toContainText("Only the demo's own admin");
+  await expect(page.getByRole("button", { name: "Download a backup" })).toHaveCount(0);
   const signIn = page.getByTestId("demo-sign-in");
   await expect(signIn).toContainText("Only the demo's own admin can reset it");
   await signIn.getByRole("link", { name: "signing in" }).click();
@@ -128,4 +131,5 @@ test("DM-MODE-5, DM-MODE-6, AD-27: the admin pages are open to look at, a change
   expect(await (await asked).json()).toMatchObject({ signedIn: true });
   await expect(page.getByRole("button", { name: "Reset the demo" })).toBeVisible();
   await expect(signIn).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download a backup" })).toBeVisible();
 });

@@ -1,0 +1,11 @@
+# Every 15 minutes, a backup of SPOT's database (#449, ST-15; deploy/aws/README.md, "8. Backups").
+[Unit]
+Description=Back up SPOT's database every 15 minutes
+
+[Timer]
+OnCalendar=*:0/15
+# A backup missed while the instance was off is taken when it starts.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

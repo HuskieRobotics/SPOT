@@ -66,3 +66,10 @@ export const DEMO_READ_ONLY = {
   message:
     "This is a demo of SPOT: you can look at every admin page, but not change anything. Scout a match from the home page, then see it on the analysis page.",
 } as const;
+
+/** The answer to a visitor asking for a backup (ST-15): it holds every name visitors entered. */
+export const DEMO_ADMIN_ONLY = {
+  error: "demo-admin-only",
+  message:
+    "Only the demo's own admin can download a backup: it holds every name visitors entered. Sign in first.",
+} as const;

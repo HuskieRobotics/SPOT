@@ -291,3 +291,31 @@ runs on documents it is given.
 
 - **The migration's runner** (#416, §3): `npm run migrate` reads a season's v5 database and
   writes v6's, insert only, so it can run again.
+
+## 7. The backup file (#449, ST-15)
+
+A backup is one file, named by when it was taken: `spot-backup-2026-12-02T01-15-00Z.json.gz` (UTC,
+with `-` for `:` so Windows allows it). It is gzipped relaxed Extended JSON, so dates and ids come
+back as they were; `npm run restore` reads the same JSON unzipped, too. `src/backup/backup.ts`
+reads and writes it.
+
+```json
+{
+  "format": "spot-backup",
+  "version": 1,
+  "createdAt": "2026-12-02T01:15:00.000Z",
+  "spot": "6.0.0-alpha.0",
+  "database": "spot",
+  "counts": { "events": 4, "teamMatchPerformances": 2172, "...": 0 },
+  "collections": { "events": [{ "_id": "...", "...": "..." }], "...": [] }
+}
+```
+
+- **`collections`** has every collection SPOT keeps (§6, `COLLECTIONS`), each document whole, in
+  `_id` order. Nothing is left out: the records, deleted records, schedules, TBA copies, scouters
+  with their names, sessions, assignments and settings.
+- **`database`** is the database's name, never its address, which holds the password.
+- **`version`** rises when the file's shape changes; a SPOT refuses a version it doesn't read, and
+  a collection it doesn't know.
+- **A restore** checks every document against the current data model before writing any. The data
+  model changes only by adding (§6), so a backup from an older SPOT fits a newer one.

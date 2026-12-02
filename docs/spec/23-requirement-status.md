@@ -765,6 +765,7 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 | ST-10, ST-11       | Replaced | by the migration into MongoDB, `npm run migrate` (#416); `migrate`, `migrate-db`                                                        |
 | ST-12, ST-13       | Replaced | by plain Node: `deploy/aws` (#412) and `deploy/gcp`, from source with buildpacks (#415); `deploy`                                       |
 | ST-14              | Replaced | by the Cloud Run recipe (#415), whose script asks for the secrets and sets them                                                         |
+| ST-15              | Done     | `backup`, `deploy`; the browser tests `settings` and `demo` (#449)                                                                      |
 | AR-2               | Replaced | by ST-1 (v6)                                                                                                                            |
 
 ### Document 02: architecture

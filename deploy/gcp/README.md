@@ -126,6 +126,19 @@ secrets.
 
 In the console, **Cloud Run**, the `spot` service, **Logs**.
 
+## Backups
+
+Once a phone has sent a match, the database holds the only copy, and the free Atlas tier (M0)
+keeps no backups. Cloud Run keeps no files, so it cannot run a backup on a timer as the EC2
+recipe does. Instead:
+
+- at the end of each event day, sign in at `/admin/settings` and press **Download a backup**, and
+  keep the file on a laptop;
+- or make one from a computer with `npm run backup`;
+- or move the cluster to a paid Atlas tier, which takes its own snapshots.
+
+`deploy/README.md`, "Backups", says how to make one, where to keep it, and how to restore it.
+
 ## Costs
 
 Checked on 2026-11-29; prices change, so see [Cloud Run pricing](https://cloud.google.com/run/pricing)

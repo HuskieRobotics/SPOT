@@ -184,6 +184,7 @@ describe("the recipe's scripts", () => {
   for (const script of [
     aws("update.sh"),
     aws("rollback.sh"),
+    aws("backup.sh"),
     join(root, "deploy", "gcp", "deploy.sh"),
   ])
     it(`${script.slice(root.length + 1)} is executable, valid bash, and stops at the first error`, () => {
@@ -562,4 +563,27 @@ describe("ADR 0001, SEC-4a: npm run deploy:check", () => {
     expect(r.the).toMatchObject({ ok: false, detail: expect.stringMatching(/X-Forwarded-Proto/) });
     expect((await results({})).the).toMatchObject({ ok: null });
   }, 10_000);
+});
+
+describe("ST-15, #449: backups on EC2", () => {
+  it("the timer backs up every 15 minutes, catching up after the instance was off", () => {
+    const timer = readFileSync(aws("systemd", "spot-backup.timer"), "utf8");
+    expect(timer).toMatch(/^OnCalendar=\*:0\/15$/m);
+    expect(timer).toMatch(/^Persistent=true$/m);
+    expect(timer).toMatch(/^WantedBy=timers\.target$/m);
+  });
+
+  it("as the user that runs SPOT, with the current release's script", () => {
+    const service = readFileSync(aws("systemd", "spot-backup.service"), "utf8");
+    expect(service).toMatch(/^Type=oneshot$/m);
+    expect(service).toMatch(/^User=ubuntu$/m);
+    expect(service).toMatch(/^ExecStart=\/srv\/spot\/current\/deploy\/aws\/backup\.sh$/m);
+  });
+
+  it("which reads SPOT's own secrets and keeps the timer's backups in a folder of their own", () => {
+    const script = readFileSync(aws("backup.sh"), "utf8");
+    expect(script).toMatch(/--env-file="\$SPOT\/shared\/spot\.env"/);
+    expect(script).toMatch(/scripts\/backup\.ts "\$SPOT\/backups" --rotate/);
+    accessSync(join(root, "node_modules", "tsx", "dist", "cli.mjs"));
+  });
 });
