@@ -59,3 +59,7 @@ config-preview.json
 
 # `npm run migrate -- --out migration-<year>`: real scouting data and students' names (#416)
 /migration-*/
+
+# backups hold students' names (#449, ST-15): never commit one
+/backups/
+spot-backup-*

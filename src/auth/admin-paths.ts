@@ -18,6 +18,15 @@ export const ADMIN_SESSION_API = "/api/admin/session";
 
 const OPEN = new Set([ADMIN_SIGN_IN_PAGE, ADMIN_SESSION_API]);
 
+/** The settings page's backup download (ST-15). */
+export const ADMIN_BACKUP_API = "/api/admin/backup";
+
+/**
+ * Admin reads that stay the admin's alone on a demo, where visitors may read the rest
+ * (DM-MODE-6): a backup holds every scouter's name at once (SEC-8).
+ */
+const PRIVATE_READS = new Set([ADMIN_BACKUP_API]);
+
 function under(path: string, prefix: string): boolean {
   return path === prefix || path.startsWith(`${prefix}/`);
 }
@@ -31,4 +40,8 @@ export function needsAdmin(pathname: string): boolean {
 
 export function isAdminApi(pathname: string): boolean {
   return under(pathname, ADMIN_API);
+}
+
+export function isPrivateRead(pathname: string): boolean {
+  return PRIVATE_READS.has(pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname);
 }

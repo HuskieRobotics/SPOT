@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { decodeBackup } from "../../src/backup/backup";
 import { E2E_ADMIN_PASSWORD, E2E_TBA_KEY } from "./fixtures";
 
 // #413, T-7 (the setup journey), ST-1, ST-8, R-32, SEC-4, TR-10: an admin opens settings and sees
@@ -43,6 +44,28 @@ test("#413 T-7, ST-8, SEC-4: an admin opens settings and sees what is set and wh
   const text = await page.locator("main").innerText();
   for (const secret of [E2E_ADMIN_PASSWORD, E2E_TBA_KEY, "mongodb://"])
     expect(text).not.toContain(secret);
+});
+
+test("#449 ST-15: an admin downloads a backup of the whole database", async ({ page }) => {
+  await page.goto("/admin/settings");
+  await page.getByLabel("Admin password").fill(E2E_ADMIN_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  const panel = page.getByRole("region", { name: "Backup" });
+  await expect(panel).toContainText("keep it out of shared folders");
+
+  const download = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download a backup" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(
+    /^spot-backup-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z\.json\.gz$/,
+  );
+  await expect(panel.getByRole("status")).toHaveText(`Downloaded ${file.suggestedFilename()}.`);
+
+  // The file npm run restore reads: the test server's events, with their records.
+  const backup = decodeBackup(readFileSync((await file.path())!));
+  expect(backup).toMatchObject({ format: "spot-backup", spot: version, database: "spot-e2e" });
+  expect(backup.counts.events).toBeGreaterThan(0);
+  expect(backup.counts.teamMatchPerformances).toBeGreaterThan(0);
 });
 
 test("#413 ST-1: every page says when the server has no database, and how to put it right", async ({

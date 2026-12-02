@@ -64,6 +64,8 @@ npm run oracle:compare -- [set ...] [--entries] [--divergences]  # v6 engine vs 
 npm run config:convert -- config/v1 <out dir> [--opr-strings '<json>']   # v1 -> v2 config converter
 npm run config:check -- [dir] [--json]                # check a season's three config files (default config/)
 npm run config:preview -- [dir] [--team <key>] [--all] # pipeline + module values on generated matches
+npm run backup -- <folder> [--rotate]                 # back up the database at MONGODB_URI (terminal env only)
+npm run restore -- <file> [--write]                   # restore a backup into an empty database (dry run without --write)
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build, and e2e on every PR.

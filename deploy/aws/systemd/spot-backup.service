@@ -1,0 +1,14 @@
+# Backs up SPOT's database (#449, ST-15; deploy/aws/README.md, "8. Backups"). spot-backup.timer
+# starts it every 15 minutes. Its output: journalctl -u spot-backup
+[Unit]
+Description=Back up SPOT's database
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# The user that runs SPOT and owns /srv/spot (README.md, "3. SPOT's folders").
+User=ubuntu
+ExecStart=/srv/spot/current/deploy/aws/backup.sh
+# Behind SPOT, should both want the processor at once.
+Nice=10

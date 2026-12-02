@@ -249,6 +249,37 @@ Tests: `tests/unit/deploy.test.ts` runs the script against stand-ins for `gcloud
 Run on a Google Cloud project (2026-11-30): the script deployed SPOT, and `npm run deploy:check`,
 run in Cloud Shell, passed all four checks through Cloud Run's front end (ADR 0001).
 
+## v6: backups (#449, decided 2026-12-01)
+
+- **ST-15** SPOT's database can be backed up, and a backup restored, on every cloud. Once a phone
+  has sent a match it keeps no copy (OF-2), the free Atlas tier keeps no backups, and nobody can
+  scout a played match again.
+  - **A backup is one file**, `spot-backup-<time>.json.gz`, with every collection SPOT keeps
+    (document 21 §7). `npm run backup -- <folder>` writes one from the database at `MONGODB_URI`,
+    read from the terminal's environment, never `.env.local`, as `npm run migrate` reads it.
+  - **The settings page downloads the same file** (`GET /api/admin/backup`), so an admin at an
+    event keeps one from the end of each day on a laptop with no terminal. It holds every
+    scouter's name (SEC-8), so it is the admin's alone, on a demo too: the proxy refuses a demo's
+    visitors, who may read the other admin routes (DM-MODE-6), and the route checks the session
+    again itself.
+  - **On EC2, a timer backs up every 15 minutes** into `/srv/spot/backups`, keeping every backup
+    from the last day and the newest of each of the last 30 days (`deploy/aws/systemd/`,
+    `deploy/aws/backup.sh`). The demo's database is not backed up: everything in it is made up.
+    Cloud Run keeps no files: its recipe says to download one at the end of each event day, or
+    to use an Atlas tier that takes snapshots.
+  - **`npm run restore -- <file>`** writes a backup only into an empty database, and refuses one
+    that holds anything, saying what it found. It checks every document against this SPOT's data
+    model first, so a restore that would fail part-way writes nothing. Without `--write` it is a
+    dry run, as `npm run migrate` is.
+  - **Backups stay out of the repository:** `.gitignore` has `/backups/` and `spot-backup-*`.
+  - Decided when #449 started: backups every 15 minutes, keeping a day of them and one a day for
+    30 days; no copy to S3 for now (the admin's download is the copy off the instance); no paid
+    Atlas tier; a restore never merges into a database with data.
+  - Tests: `tests/unit/backup.test.ts`, which restores a backup of a database with a document in
+    every collection and finds every document the same, types included; `tests/unit/deploy.test.ts`
+    for the timer; the browser tests `tests/e2e/settings.spec.ts` (the download) and
+    `tests/e2e/demo.spec.ts` (a demo's visitors are refused it).
+
 ## Other documented hosting paths (Quickstart) — **[A-44] no longer supported**
 
 - Glitch import from GitHub (auto-installs and runs; complete setup form).

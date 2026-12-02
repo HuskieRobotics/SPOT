@@ -85,6 +85,7 @@ git clone --branch v6 https://github.com/HuskieRobotics/SPOT.git /srv/spot/repo
 | `/srv/spot/releases/<id>`   | Each version built, named by date and commit; the newest three are kept |
 | `/srv/spot/current`         | A link to the release that is running                                   |
 | `/srv/spot/shared/spot.env` | The secrets, outside every release, so an update never touches them     |
+| `/srv/spot/backups`         | The database's backups (step 8), outside every release                  |
 
 The public demo, if it runs beside SPOT, adds `/srv/spot/shared/spot-demo.env` ("The public demo
 beside it", below).
@@ -208,6 +209,37 @@ The check takes about 90 seconds. It checks four things:
 
 Each failure says what to fix.
 
+## 8. Backups
+
+The free Atlas tier keeps no backups, and once a phone has sent a match, the database holds the
+only copy. A timer backs it up every 15 minutes into `/srv/spot/backups`, keeping every backup
+from the last day and one a day for 30 days (ST-15):
+
+```sh
+sudo cp /srv/spot/repo/deploy/aws/systemd/spot-backup.service /etc/systemd/system/
+sudo cp /srv/spot/repo/deploy/aws/systemd/spot-backup.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now spot-backup.timer
+```
+
+Take the first one now, and look at it:
+
+```sh
+/srv/spot/current/deploy/aws/backup.sh
+ls -lh /srv/spot/backups
+```
+
+It says how many documents each collection held, and names the file:
+`spot-backup-<date and time>.json.gz`. Each holds the whole database, students' names included,
+so they stay on the instance. For a copy off it, download one from the settings page at the end
+of each event day (`deploy/README.md`, "Backups"), which also says how to restore one.
+
+`systemctl list-timers spot-backup.timer` shows when the next one runs, and
+`journalctl -u spot-backup -n 20` what the last ones said. The timer runs as `ubuntu`; on an
+instance where SPOT runs as another user, change `User=` in `spot-backup.service` before copying
+it. The demo's database, if the demo runs beside SPOT, is not backed up: everything in it is made
+up.
+
 ## Updating
 
 ```sh
@@ -258,6 +290,8 @@ again to go back one more. The newest three releases are kept.
 | nginx's errors           | `sudo tail -n 50 /var/log/nginx/error.log` |
 | The demo's log           | `pm2 logs spot-demo`                       |
 | The demo's health check  | `curl -s http://127.0.0.1:3001/api/health` |
+| The newest backups       | `ls -lt /srv/spot/backups \| head`         |
+| What the backups said    | `journalctl -u spot-backup -n 20`          |
 
 The log files themselves are in `~/.pm2/logs/`. pm2-logrotate rotates them at 10 MB and keeps 30.
 

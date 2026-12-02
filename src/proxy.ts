@@ -7,15 +7,16 @@
  *
  * On a demo (#374, DM-MODE-6, decided 2026-11-29), visitors look but do not change: without a
  * session, admin pages and every read go through, and a change is refused with 403 and why. The
- * team's own admin signs in with the password as anywhere else, and may change anything. That is
+ * team's own admin signs in with the password as anywhere else, and may change anything; a backup
+ * is the admin's alone (ST-15), because it holds every name visitors entered. That is
  * only once the database has been found to be the demo's own (`src/demo/database.ts`): a demo
  * pointed at a team's real database stays shut, so its students' names are never shown.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { ADMIN_SIGN_IN_PAGE, isAdminApi, needsAdmin } from "@/auth/admin-paths";
+import { ADMIN_SIGN_IN_PAGE, isAdminApi, isPrivateRead, needsAdmin } from "@/auth/admin-paths";
 import { ADMIN_COOKIE, verifyAdminSession } from "@/auth/admin-session";
 import { demoOpen } from "@/demo/database";
-import { DEMO_READ_ONLY } from "@/demo/mode";
+import { DEMO_ADMIN_ONLY, DEMO_READ_ONLY } from "@/demo/mode";
 
 /** Requests that only read: an admin route's GET reads, or reads TBA again into its copy. */
 const READS = new Set(["GET", "HEAD"]);
@@ -26,6 +27,8 @@ export async function proxy(request: NextRequest) {
   if (await verifyAdminSession(request.cookies.get(ADMIN_COOKIE)?.value))
     return NextResponse.next();
   const demo = await demoOpen();
+  // A backup holds every scouter's name, so a demo's visitors may not read it (ST-15).
+  if (demo && isPrivateRead(pathname)) return NextResponse.json(DEMO_ADMIN_ONLY, { status: 403 });
   if (demo && READS.has(request.method)) return NextResponse.next();
   if (demo && isAdminApi(pathname)) return NextResponse.json(DEMO_READ_ONLY, { status: 403 });
   if (isAdminApi(pathname))

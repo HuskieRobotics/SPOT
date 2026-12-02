@@ -7,33 +7,21 @@
  * which comes back here (#440).
  */
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ADMIN_SESSION_API, ADMIN_SIGN_IN_PAGE } from "@/auth/admin-paths";
+import { ADMIN_SIGN_IN_PAGE } from "@/auth/admin-paths";
 import { SETTINGS_PAGE } from "@/components/server-notice";
 import { useDemo } from "@/lib/demo";
 import { cn } from "@/lib/utils";
 import { adminFetch } from "../admin-api";
 import { panel } from "../styles";
+import { useSignedIn } from "./use-signed-in";
 
 export function DemoReset() {
   const demo = useDemo();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
-  // Whether this browser holds the admin's session: null until the server says.
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const isDemo = demo?.demo === true;
-  useEffect(() => {
-    if (!isDemo) return;
-    let current = true;
-    fetch(ADMIN_SESSION_API, { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<{ signedIn?: boolean }>) : null))
-      .then((session) => current && setSignedIn(session?.signedIn === true))
-      .catch(() => undefined);
-    return () => {
-      current = false;
-    };
-  }, [isDemo]);
+  const signedIn = useSignedIn(demo?.demo === true);
   if (demo?.problem)
     // SPOT_DEMO=true on a database that is not the demo's own: shut, and only an admin sees why.
     return (

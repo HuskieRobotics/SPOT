@@ -23,6 +23,53 @@ A process manager must give SPOT time to stop: on SIGINT or SIGTERM, with
 registry within 8 s (`src/server/shutdown.ts`). Without that setting, Next waits for the streams,
 which never end on their own.
 
+## Backups (#449)
+
+Once a phone has sent a match, SPOT's database holds the only copy, and the free Atlas tier keeps
+no backups (ST-15). A backup is one file, `spot-backup-<date and time>.json.gz`, with everything
+in the database: every event, record, schedule, scouter and setting.
+
+**Make one:**
+
+- **On the settings page** (`/admin/settings`), press **Download a backup**. At an event, do it
+  at the end of each day, and keep the file on a laptop.
+- **On EC2**, a timer makes one every 15 minutes (`deploy/aws/README.md`, "8. Backups").
+- **From a computer** with a copy of the repository, with the database's address typed where it
+  doesn't show, as for the migration below:
+
+  ```sh
+  read -rs MONGODB_URI && export MONGODB_URI
+  npm run backup -- backups
+  ```
+
+**Keep it safe.** A backup holds every scouter's name. Keep it on the server, or on an admin's
+laptop. Never commit one: git ignores `backups/` and every `spot-backup-*` file. Never put one in
+a shared folder, or send one by email or chat.
+
+**Restore one** into a new database. A restore refuses a database that holds anything, so it never
+mixes a backup with other data.
+
+1. In a terminal, give it the new database's address: the cluster's, as in `MONGODB_URI`, with a
+   new name after `.mongodb.net/`, such as `spot-restored`:
+
+   ```sh
+   read -rs MONGODB_URI && export MONGODB_URI
+   ```
+
+2. A dry run, which checks every document and says what it would write. Nothing is written yet.
+
+   ```sh
+   npm run restore -- spot-backup-2026-12-02T01-15-00Z.json.gz
+   ```
+
+3. The same command with `--write`.
+4. To look at it, run `npm run dev` in the same terminal, and open
+   `http://localhost:3000/analysis`: its events are there. The terminal's `MONGODB_URI` comes
+   before the one in `.env.local`.
+5. To make it the server's database, put that address in the server's `MONGODB_URI`. On EC2,
+   that is `/srv/spot/shared/spot.env`, then `pm2 restart spot`. On Cloud Run, run the script
+   again and type it at the connection string's question.
+
 ## Moving from v5 (the cutover, #416)
 
 v6 needs a database of its own. v5 and v6 have collections with the same names, so never point v6
