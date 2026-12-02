@@ -156,6 +156,8 @@ quotes the test's name.
 | --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | DV-1                  | Done   | `data-schema`, `migrate`, `phase`; rule `action-period-fields`                                                                                                                                                   |
 | DV-2                  | Done   | `data-schema`, `engine` (BL-31)                                                                                                                                                                                  |
+| BL-31                 | Done   | `data-schema`, `engine`: actions carry no `_id` (DV-2)                                                                                                                                                           |
+| BL-308                | Done   | `data-schema`, `schedule`: a B robot, such as `2338B`, keeps its letter                                                                                                                                          |
 | DV-3                  | Done   | `data-schema`, `team`, `mongo`                                                                                                                                                                                   |
 | DV-4                  | Done   | `data-schema`, `migrate`, `sign-in` (signing in by student ID, Phase 2)                                                                                                                                          |
 | DV-5, DV-6            | Done   | `data-schema`, `migrate`                                                                                                                                                                                         |
@@ -366,6 +368,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | SC-27a         | Replaced | by SC-27 (v6): a lock's trigger buttons are configuration (`rules.locks`, CS-9), not a name containing "astop"                    |
 | SC-28          | Done     | `scouting-session`, `scouting-client`, `admin-page`                                                                               |
 | SC-29 to SC-37 | Done     | `scouting-session`                                                                                                                |
+| SC-31a         | Done     | `scouting-session`: the position lock (BL-60)                                                                                     |
 | SC-38          | Done     | `executables`                                                                                                                     |
 | SC-39          | Done     | `submission`                                                                                                                      |
 | SC-40, SC-42   | Done     | The browser test `tests/e2e/scouting-client.spec.ts`: sent at once, with no reload                                                |
@@ -397,6 +400,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | RT-12           | Replaced | by RT-12a                                                                                                                       |
 | RT-13           | Done     | v6: on a demo, SPOT lets in everyone with a robot and moves to the next match (#374); `demo`                                    |
 | RT-12a          | Done     | `registry`, `transport`, `admin-page`                                                                                           |
+| BL-34           | Done     | `registry`: the start rules, with start on first scouter off by default (RT-12a)                                                |
 | RT-14, RT-14a   | Done     | `registry`, `submission`                                                                                                        |
 | RT-14b          | Done     | `admin-page`; two admins in the browser test `tests/e2e/admin-page.spec.ts`                                                     |
 | RT-14c          | Done     | The browser test `tests/e2e/scouter-stream.spec.ts`: an assignment arrives within the 2 to 3 s allowed                          |
@@ -423,13 +427,16 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | AD-8a          | Done     | `schedule`                                                                                                 |
 | AD-9           | Replaced | Not carried over: a deployment restarts the process (document 10)                                          |
 | AD-10 to AD-15 | Done     | `edit-page` (#410); the browser test `tests/e2e/edit-page.spec.ts`                                         |
+| AD-13a         | Done     | `edit-page`: a reason is optional, and a flag an admin cleared is not set again (RT-36)                    |
 | AD-16          | Done     | `edit-page` (#414); the browser test `tests/e2e/edit-page.spec.ts`                                         |
 | AD-17          | Replaced | by AN-8: what the QR scanner has not sent shows in its device's analysis (#411)                            |
 | AD-18 to AD-21 | Done     | `scanner` (#411); the browser test `tests/e2e/scanner.spec.ts`                                             |
+| D-4            | Done     | `schedule`: a typed schedule is saved in MongoDB, so a restart keeps it (#355)                             |
 | AD-22 to AD-25 | Replaced | by the schedule page at `/admin/schedule`; AD-25's `tempTeams` by the schedule's teams (F-12)              |
 | AD-25a         | Done     | `schedule`; the browser test `tests/e2e/admin-schedule.spec.ts`                                            |
 | AD-26          | Done     | `clear-positions` (#434): `npm run positions:clear`                                                        |
 | AD-27          | Done     | `demo` (#374): the settings page's **Reset the demo**, and its link to signing in (#440)                   |
+| A-19           | Done     | `admin-page`: the field orientation, one setting for every device (SC-28)                                  |
 
 ### Document 18: offline, for scouting
 
@@ -458,11 +465,12 @@ feedback link uses the menu's constant instead of a second copy of the address.
 
 ### Document 03: the QR code
 
-| Id               | Status | Where                                                 |
-| ---------------- | ------ | ----------------------------------------------------- |
-| DM-15a, DM-15c   | Done   | `qr`                                                  |
-| DM-15d to DM-15f | Done   | `qr`                                                  |
-| DM-16            | Done   | `qr`; the browser test `tests/e2e/acceptance.spec.ts` |
+| Id               | Status   | Where                                                 |
+| ---------------- | -------- | ----------------------------------------------------- |
+| DM-15            | Replaced | by DM-15a and DM-15c: v6's header                     |
+| DM-15a, DM-15c   | Done     | `qr`                                                  |
+| DM-15d to DM-15f | Done     | `qr`                                                  |
+| DM-16            | Done     | `qr`; the browser test `tests/e2e/acceptance.spec.ts` |
 
 ### Document 12: security, tests and defects
 
@@ -638,6 +646,7 @@ failed to compile when the modules file was checked before any pipeline file (#3
 | MO-4, MO-4a | Done   | `modules`, `config-preview`                                                                                                |
 | MO-5        | Done   | `chart-modules`; each chart in light and dark mode in the browser tests `tests/e2e/analysis.spec.ts` and `modules.spec.ts` |
 | A-20        | Done   | `heatmap`; the browser test `tests/e2e/analysis.spec.ts`                                                                   |
+| F-6         | Done   | `analysis-data`: each event keeps its own copy of TBA's data (#382)                                                        |
 | F-18        | Done   | `modules`, `chart-modules`, `heatmap`, `win-chance`                                                                        |
 | F-30        | Done   | `heatmap` (#432); the map ignores a tap beside it in `scouting-session` (SC-32)                                            |
 | F-31        | Done   | `clear-positions` removes the v5 data (AD-26, #434); v6 measures a tap on the drawn picture (SC-32)                        |
@@ -797,3 +806,99 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 | Id                | Status | Where                                                                                                     |
 | ----------------- | ------ | --------------------------------------------------------------------------------------------------------- |
 | §3, the migration | Done   | `migrate`, `migrate-db` (#416); run on v5's real 2025 and 2026 databases into the staging server's (#416) |
+
+## Phase 5: hardening and the backlog core (audited 2026-12-02, #448; exit criterion after kickoff)
+
+**Scope** (document 17 §3): BL-7 and BL-43, the accessibility pass, and the docs written from
+this spec: the Quickstart, the Configuration Guide and the Usage Guide. Issues #440 to #449, and
+three that came from them: #451, #463 and #471. The Configuration Guide (K-4, #321) and the
+new-game checklist (K-6, #333) were done earlier, for gate K, and closed with this milestone. Six older
+issues closed through Phase 5's: #4, #43 and #44 through #442, #5 and #8 through #443, and #7
+through #444.
+
+**Exit criterion: waits for kickoff** (#447). "Configure the 2027 game from the schema alone
+after kickoff" can't be met before 2027-01-09. What it needs is ready: gate K (K-1 to K-6) since
+Phase 1, and the guides. Before kickoff, a student rehearses on a past game from the
+Configuration Guide alone. After it, students write 2027's files, and once they are the active
+season, this section records the criterion as met.
+
+Results:
+
+- `npm test`: 1169 tests pass, including the check this audit added.
+- The browser tests: 111 pass. 12 are skipped by design: tests meant for one kind of screen (a
+  desktop's keyboard, a phone held upright, and tests of shared state run on the desktop only),
+  and the offline tests on WebKit, which Playwright's WebKit can't run.
+- Nothing in the engine changed. `npm run oracle:compare` matches all four sets entry by entry,
+  through the same 22 reviewed rules. `npm run config:check` gives no errors and 8 warnings for
+  the active files, and 6 errors and 6 warnings for `config/seasons/2025`, as at Phase 4.
+- On real devices and servers:
+  - a match scouted on a real iPhone from the home screen (#443), and its menu button checked
+    there (#471);
+  - the staging server updated with no npm warnings (#469);
+  - the Audit workflow run on `main` with its new actions (#467).
+
+### What the audit changed
+
+**Spec text that no longer matched what was built:**
+
+1. The spec's index called the Configuration Guide, Quickstart and Usage Guide "attached":
+   they were v5's Google Docs. It now names v6's guides.
+2. Documents 07 and 12 said "the Usage Guide" for v5's. They now say v5's.
+3. Document 16's rows for #43, #4 and #44 (BL-43), for #8 and #5, and for #7 (BL-7) now say what
+   v6 did. BL-43 allowed a lock "via config"; v6 decided on a prompt only (#442).
+4. Document 02's NF-1 gained the WebKit tests and the real iPhone (#443), and the menu button's
+   size (#471).
+5. Document 17 §5 and the README record Phase 5 as built and audited.
+
+**Decisions made along the way, checked to be in the spec text:**
+
+- the portrait prompt: never a lock, and no setting (document 05, BL-43, #442);
+- WCAG 2.2 AA as the accessibility target, with what SPOT doesn't meet (document 02, NF-9,
+  #444), and a button's label color (SC-14);
+- one public demo, Team 3061's, beside staging, with the 2025 game and made-up teams
+  (document 01, #440);
+- backups: every 15 minutes on EC2, a download for admins, no copy to S3, no paid Atlas tier, and
+  a restore only into an empty database (document 10, ST-15, #449);
+- dependencies: Dependabot every week and the Audit workflow, both read from `main` until the
+  cutover, and the ESLint plugins' peer ranges (document 02, NF-14, #441, #469);
+- an iPhone's camera cut-out and corners, and text boxes iOS doesn't zoom in on (document 05,
+  NF-1, #451);
+- EC2's secrets from `spot.env` only (document 10, #463);
+- the Usage Guide's screenshots: a few, compared in CI (document 12, T-7, #445);
+- the Quickstart's two recipes, with Cloud Run recommended (document 10, A-43, #446).
+
+**Rules that were only implied, now written down:**
+
+- On an iPhone, a QR code's link opens in Safari, which keeps its storage apart from SPOT on the
+  home screen, so a scouter who scouts from the home screen types the join code there (SEC-3b;
+  checked on a real iPhone).
+- CI's job may run 30 minutes, for a slow package mirror (T-1).
+- Written down by the issues that found them: Playwright's WebKit can't load a page from the
+  service worker offline, so an iPhone's offline journey is checked by hand (T-7, #443); and
+  the browser tests press last season's buttons, so a new game changes them and the Usage
+  Guide's picture of the scouting screen (K-6, #445).
+
+**Tests:** `tests/unit/requirement-status.test.ts` now checks the other direction too: each
+requirement a test is named after has a row in this document. It found nine with none, from
+Phases 1 to 4, now in their documents' tables above: A-19, AD-13a, BL-31, BL-34, BL-308, D-4,
+DM-15, F-6 and SC-31a.
+
+**Open:** the Usage Guide and the Quickstart, each to be followed by someone new to it (#445,
+#446), and the exit criterion (#447).
+
+Phase 5's requirements are in the tables of the documents they belong to, where each issue added
+or updated its rows as it landed:
+
+- BL-7, BL-43, SC-3, SC-14 and SC-16 in Phase 2's table for document 05;
+- NF-9 and NF-14 in Phase 1's table for document 02, and NF-1 in Phase 2's;
+- T-7 and T-8 in Phase 2's table for document 12;
+- ST-15 in Phase 4's table for document 10, and DM-MODE-1, DM-MODE-4 and DM-MODE-5 in its table
+  for document 01.
+
+### Phase 5's deliverables
+
+| Id                    | Status | Where                                                                                                                        |
+| --------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Usage Guide (#445)    | Open   | `docs/usage-guide/`: `usage-guide`, and the browser test `tests/e2e/usage-guide.spec.ts`. Waits for a student's practice run |
+| Quickstart (#446)     | Open   | `docs/quickstart.md`: `quickstart`. Waits for someone new to follow it to a scouted match                                    |
+| Exit criterion (#447) | Open   | After kickoff, 2027-01-09: 2027's files, written from the guide, as the active season                                        |

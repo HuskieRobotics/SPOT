@@ -166,7 +166,9 @@ categorized precache list. The notes below describe the current implementation.
   scouting screen asks to turn the phone (BL-43, #442). On a phone (#451, decided 2026-12-01), nothing
   sits under its camera cut-out, rounded corners or home bar; no text box on a touch screen is
   small enough for iOS to zoom in on; and in a browser tab, a swipe up during a match hides the
-  browser's bars (document 05).
+  browser's bars (document 05). The scouting journey is tested on Safari's engine as an iPhone
+  15, and a match was scouted by hand on a real iPhone (#443). The menu button is at least 44 by
+  40 px, after it took many tries to open on one (#471).
 - **NF-2** Install prompt: on `beforeinstallprompt` show a modal "SPOT is better when you
   install the app!" with Install / Maybe Later (once per page load). **v6: replaced** by SC-5
   (#361): **Install SPOT?** once per device, never during a match.

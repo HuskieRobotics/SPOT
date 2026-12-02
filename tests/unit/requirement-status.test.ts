@@ -111,6 +111,27 @@ describe("#330: document 23, the requirement status", () => {
     expect(missing).toEqual([]);
   });
 
+  // #448: the other direction. A requirement a test is named after has a row, so a phase's
+  // audit can't miss what its tests check. Nine had none when this was added.
+  it("has a row for each requirement a test is named after", () => {
+    const listed = new Set(rows().flatMap((r) => [...named(r.id)]));
+    const tests = [
+      ...readdirSync(join(root, "tests/unit"))
+        .filter((f) => f.endsWith(".test.ts"))
+        .map((f) => join(root, "tests/unit", f)),
+      ...readdirSync(join(root, "tests/e2e"))
+        .filter((f) => f.endsWith(".spec.ts"))
+        .map((f) => join(root, "tests/e2e", f)),
+    ];
+    const title =
+      /\b(?:describe|it|test)(?:\.each\([\s\S]*?\))?\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
+    const unlisted = new Set<string>();
+    for (const file of tests)
+      for (const m of readFileSync(file, "utf8").matchAll(title))
+        for (const id of named(m[2])) if (defined(id) && !listed.has(id)) unlisted.add(id);
+    expect([...unlisted].sort()).toEqual([]);
+  });
+
   it("reads a range as each requirement in it", () => {
     expect([...named("AD-10 to AD-13, SEC-5a")]).toEqual([
       "AD-10",
