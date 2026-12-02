@@ -329,24 +329,32 @@ an event, the demo's visitors would share the processor with the scouters.
 
    With `spot-demo.env` there, the script starts the demo beside SPOT and waits for both.
 
-4. HTTPS, as in step 5, with the demo's name:
+4. Its certificate, as in step 5, with the demo's name:
 
    ```sh
    sudo certbot certonly --webroot -w /var/www/html -d demo.example.org \
      --deploy-hook "systemctl reload nginx"
+   ```
 
-   sed 's/demo.example.org/YOUR.DEMO.NAME/g' /srv/spot/repo/deploy/aws/nginx/spot-demo.conf |
-     sudo tee /etc/nginx/sites-available/spot-demo >/dev/null
+5. Its nginx site. certbot only fetches the certificate: until nginx has the demo's site, it
+   doesn't answer HTTPS for the demo's name, and a browser says the site doesn't support a secure
+   connection.
+
+   ```sh
+   sudo cp /srv/spot/repo/deploy/aws/nginx/spot-demo.conf /etc/nginx/sites-available/spot-demo
+   sudo sed -i 's/demo.example.org/YOUR.DEMO.NAME/g' /etc/nginx/sites-available/spot-demo
    sudo ln -sf /etc/nginx/sites-available/spot-demo /etc/nginx/sites-enabled/spot-demo
    sudo nginx -t && sudo systemctl reload nginx
    ```
 
    [`nginx/spot-demo.conf`](nginx/spot-demo.conf) is `spot.conf` with the demo's name and port.
+   It comes with the release step 3 started, so run that first.
 
-5. If the demo's database held an earlier demo, such as one made from another season's files,
-   sign in at the demo's `/admin/settings` with its password and press **Reset the demo**. Its
-   event is then made again from `config/demo/`.
-6. Check it as in step 7, with the demo's admin password:
+6. If the demo's database held an earlier demo, such as one made from another season's files,
+   sign in at the demo's `/admin/sign-in` with its password, open **Settings**, and press **Reset
+   the demo**. The page says `demo_event was generated again.` Its event is then made again from
+   `config/demo/`: its teams are numbered 99001 to 99048.
+7. Check it as in step 7 above, with the demo's admin password:
    `npm run deploy:check -- https://demo.example.org`. Then, on a phone, follow a visitor's path:
    open the demo, sign in with the join code it shows, scout a match, submit it, and find it on
    the analysis page.
