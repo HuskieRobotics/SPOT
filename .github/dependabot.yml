@@ -1,0 +1,33 @@
+# Keeping SPOT's dependencies current (NF-14, #441): one pull request a week with every minor and
+# patch update, and one for each major update, to review and merge like any other work.
+#
+# GitHub reads this file only from the default branch. Until the cutover, that is `main` (v5), so
+# an identical copy is there too, and both name `v6` as the branch to update. After `v6` is merged
+# into `main`, remove the two `target-branch` lines (docs/spec/17 §1).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: v6
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [v6, dependencies]
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Node's types follow the Node that school computers have (NF-12), not the newest.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: v6
+    schedule:
+      interval: weekly
+      day: monday
+    labels: [v6, dependencies]
+    groups:
+      actions:
+        update-types: [minor, patch]
