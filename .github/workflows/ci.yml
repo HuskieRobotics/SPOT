@@ -16,14 +16,14 @@ jobs:
     env:
       MONGOMS_DOWNLOAD_DIR: /home/runner/.cache/mongodb-binaries
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
       # mongodb-memory-server downloads a mongod binary on first use; keep it between runs.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: /home/runner/.cache/mongodb-binaries
           key: mongod-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -38,7 +38,7 @@ jobs:
         run: npm run test:e2e
         env:
           CI: true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -46,7 +46,7 @@ jobs:
           retention-days: 7
       # A module screenshot that is missing is written by the run, which fails (#392). Download
       # this into tests/e2e/__screenshots__ and commit it (README.md, "Screenshots").
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: screenshots
