@@ -9,48 +9,13 @@
  * "Screenshots").
  */
 import { describe, expect, it } from "vitest";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { brokenLinks, localLinks, plain, read, spotText } from "./docs";
 
 const root = process.cwd();
 const dir = join(root, "docs", "usage-guide");
 const pages = readdirSync(dir).filter((f) => f.endsWith(".md"));
-const read = (file: string) => readFileSync(file, "utf8");
-
-/** Every file under `folder` whose name passes `keep`. */
-function files(folder: string, keep: (name: string) => boolean): string[] {
-  return readdirSync(folder).flatMap((name) => {
-    const path = join(folder, name);
-    if (statSync(path).isDirectory()) return files(path, keep);
-    return keep(name) ? [path] : [];
-  });
-}
-
-/** Text as a reader sees it: entities and curly quotes read, runs of spaces made one. */
-const plain = (text: string) =>
-  text
-    .replace(/&apos;|&rsquo;|&lsquo;|’|‘/g, "'")
-    .replace(/&quot;|&ldquo;|&rdquo;|“|”/g, '"')
-    .replace(/&amp;/g, "&")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ");
-
-/**
- * SPOT's own words: the pages' code without its comments, and the button labels of every season's
- * match-scouting.json.
- */
-const spot = plain(
-  [
-    ...files(join(root, "src"), (n) => /\.tsx?$/.test(n)).map((f) =>
-      read(f)
-        .replace(/\/\*[\s\S]*?\*\//g, " ")
-        .replace(/(^|[^:])\/\/.*$/gm, "$1"),
-    ),
-    ...files(join(root, "config"), (n) => n === "match-scouting.json")
-      .filter((f) => !relative(root, f).startsWith(join("config", "v1")))
-      .map(read),
-  ].join("\n"),
-);
 
 /** Bold that is not SPOT's text, and why. */
 const NOT_SPOT = new Set([
@@ -60,41 +25,16 @@ const NOT_SPOT = new Set([
 describe("#445: the Usage Guide names what SPOT shows", () => {
   it.each(pages)("%s: every phrase in bold is SPOT's text", (page) => {
     const bold = [...read(join(dir, page)).matchAll(/\*\*([^*]+)\*\*/g)].map((m) => plain(m[1]));
-    const missing = bold.filter((b) => !NOT_SPOT.has(b) && !spot.includes(b));
+    const missing = bold.filter((b) => !NOT_SPOT.has(b) && !spotText().includes(b));
     expect(missing).toEqual([]);
   });
 });
 
 describe("#445: the Usage Guide's links lead somewhere", () => {
-  /** GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens. */
-  const slug = (heading: string) =>
-    heading
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9 _-]/g, "")
-      .replace(/ /g, "-");
-  const anchors = (file: string) =>
-    new Set(
-      read(file)
-        .split("\n")
-        .filter((l) => /^#{1,6} /.test(l))
-        .map((l) => slug(l.replace(/^#+ /, ""))),
-    );
-  const links = (page: string) => {
-    const source = read(join(dir, page));
-    return [
-      ...[...source.matchAll(/\]\(([^)\s]+)\)/g)].map((m) => m[1]),
-      ...[...source.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]),
-    ].filter((l) => !/^https?:/.test(l));
-  };
-
   it.each(pages)("%s", (page) => {
-    for (const link of links(page).filter((l) => !l.startsWith("images/"))) {
-      const [file, anchor] = link.split("#");
-      const target = file ? resolve(dir, file) : join(dir, page);
-      expect([link, existsSync(target)]).toEqual([link, true]);
-      if (anchor) expect([link, anchors(target).has(anchor)]).toEqual([link, true]);
-    }
+    const file = join(dir, page);
+    const links = localLinks(file).filter((l) => !l.startsWith("images/"));
+    expect(brokenLinks(file, links)).toEqual([]);
   });
 
   it("the start page lists every chapter", () => {
@@ -109,7 +49,7 @@ describe("#445: the Usage Guide's links lead somewhere", () => {
     const taken = new Set([...spec.matchAll(/shot\(\s*\w+,\s*"([\w-]+)"/g)].map((m) => m[1]));
     const shown = new Set(
       pages.flatMap((p) =>
-        links(p)
+        localLinks(join(dir, p))
           .filter((l) => l.startsWith("images/"))
           .map((l) => l.replace(/^images\/(.+)\.png$/, "$1")),
       ),
