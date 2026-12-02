@@ -63,6 +63,19 @@ its script at all. When a new dependency brings one, find out what the script do
 `npm install-scripts deny <package>`. Names without versions mean an update needs no new
 approval.
 
+### Dependency updates
+
+Every Monday, Dependabot opens a pull request with every minor and patch update, and one for each
+major update (NF-14, `.github/dependabot.yml`). Review it like any other pull request: CI runs
+every test, the screenshots included. A major update may need code changes, so read the package's
+release notes first.
+
+Also every Monday, the **Audit** workflow checks what the server installs for known security
+advisories (`npm audit --omit=dev --audit-level=high`), and GitHub emails the maintainer when it
+finds one. Fix it with `npm audit fix`, without `--force`, or by merging Dependabot's next pull
+request. To run it now, open the repository's **Actions** tab, choose **Audit**, and press **Run
+workflow**.
+
 ### Screenshots
 
 `tests/e2e/modules.spec.ts` compares every analysis module with a screenshot, in light and dark
