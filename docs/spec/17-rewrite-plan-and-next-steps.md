@@ -292,10 +292,10 @@ scouted an event in parallel with v5 without losing data.
 
 ## 5. Status and next steps
 
-Last updated 2026-11-30. **Phases 0 to 4 are complete, and so are gates K, W-1, W-2 and W-3.**
-Phase 4's exit criterion was met on 2026-11-30 (#417), and its audit (#418) left nothing open.
-Next is Phase 5, hardening and the backlog core, broken into issues #440 to #449 (below).
-Phase 0 items are numbered as in section 2.
+Last updated 2026-12-09. **Phases 0 to 4 are complete, and so are gates K, W-1, W-2 and W-3.
+Phase 5 is built and audited (#448). What is left of it is for people: the guides followed by
+someone new to them (#445, #446), and its exit criterion after kickoff, 2027-01-09 (#447).**
+Phase 6, the cutover, follows it. Phase 0 items are numbered as in section 2.
 
 | #   | Phase 0 item                       | Status                                                                                                                                                                                                                                                                                                                                   |
 | --- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -446,6 +446,21 @@ dependencies (#441) and backups (#449), which came up on 2026-12-01; iPhones (#4
 document 16 counts as covered but no test checked; and the demo (#440), which Phase 4 left.
 Six older issues close through them: #43, #4 and #44 through #442, #8 and #5 through #443, and
 #7 through #444.
+
+**Phase 5 is built** (2026-12-02, updated 2026-12-09). Issues #440 to #444 and #449 are done,
+and the six older ones closed through them. The Usage Guide (#445) and the Quickstart (#446) are
+written, and CI checks them. Five more issues came up along the way: #451 (an iPhone's camera
+cut-out and zoom), #463 (EC2's secrets come from `spot.env` only), #471 (the menu button's size,
+found on a real iPhone), #476 (the Periods chapter for a student who knows v5, from a student's
+review of the Configuration Guide) and #481 (Next's upgrade reminders off, after Next 16.5). The
+audit (#448) is document 23's Phase 5 section. What is left is for people, not code:
+
+- the Usage Guide and the Quickstart, each followed by someone new to it, and what they got
+  stuck on fixed (#445, #446);
+- a new name for `rules.locks`, which the maintainer picks; the rename follows (#476);
+- the exit criterion (#447): before kickoff, a student writes a past game's configuration from
+  the Configuration Guide alone; after it, students write 2027's, and it becomes the active
+  season. Then document 23 and this section record it as met, and Phase 6 begins.
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.
