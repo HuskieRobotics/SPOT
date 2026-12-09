@@ -19,7 +19,7 @@ document 23):
 | CF-5 (`timeTransitions`)                   | `timing.phases`, their `segments` and `pauseMs` (CS-1, CS-2, CS-4).                                                                              |
 | CF-6 (`minOfQueueLength`)                  | `rules.undo.minQueueLength` (CS-9).                                                                                                              |
 | CF-7, CF-9b (button fields and classes)    | Colors instead of classes (CS-8) and typed executables (CS-7).                                                                                   |
-| CF-8 (special ids)                         | `rules.locks`, `rules.allianceRelativeButtons` and each kind's `toggleButton` (CS-4, CS-9).                                                      |
+| CF-8 (special ids)                         | `rules.buttonLocks`, `rules.allianceRelativeButtons` and each kind's `toggleButton` (CS-4, CS-9).                                                |
 | CF-9, CF-9a (catalog layer, composite ids) | Known ids are derived (CS-5), and analysis sees button ids and periods, not composite ids (CS-16).                                               |
 | CF-9c (position lock)                      | `rules.positionLockMs` (CS-9).                                                                                                                   |
 | CF-10 (`qr.json`)                          | Removed (#358): the QR layout is derived from `match-scouting.json` (document 03 DM-15d, document 20 CS-14).                                     |

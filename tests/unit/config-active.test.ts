@@ -193,8 +193,8 @@ describe("archived 2025 configuration as a typical-season example", () => {
   });
 
   it("still picks up the A-Stop lock and the undo guard", () => {
-    expect(ms.rules.locks[0].triggerButtons).toEqual(["aStop"]);
-    expect(ms.rules.locks[0].untilPhase).toBe("teleop");
+    expect(ms.rules.buttonLocks[0].triggerButtons).toEqual(["aStop"]);
+    expect(ms.rules.buttonLocks[0].untilPhase).toBe("teleop");
     expect(ms.rules.undo.minQueueLength).toBe(2);
   });
 });

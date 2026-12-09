@@ -197,9 +197,9 @@ describe("converted 2026 match-scouting configuration", () => {
   it("CS-9: moves the undo guard, the A-Stop lock and the alliance-relative zones into rules", () => {
     expect(config.rules.undo.minQueueLength).toBe(2);
     expect(config.variables).toEqual({});
-    expect(config.rules.locks).toHaveLength(1);
-    expect(config.rules.locks[0].triggerButtons).toEqual(["aStop"]);
-    expect(config.rules.locks[0].untilPhase).toBe("teleop");
+    expect(config.rules.buttonLocks).toHaveLength(1);
+    expect(config.rules.buttonLocks[0].triggerButtons).toEqual(["aStop"]);
+    expect(config.rules.buttonLocks[0].untilPhase).toBe("teleop");
     expect(config.rules.allianceRelativeButtons).toEqual([{ own: "AZone", opposing: "OAZone" }]);
   });
 

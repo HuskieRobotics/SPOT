@@ -378,12 +378,12 @@ export function checkMatchScouting(
   });
 
   // ------------------------------------------------------------------ rules
-  ms.rules.locks.forEach((lock, i) => {
-    buttonRefs(lock.triggerButtons, ["rules", "locks", i, "triggerButtons"]);
+  ms.rules.buttonLocks.forEach((lock, i) => {
+    buttonRefs(lock.triggerButtons, ["rules", "buttonLocks", i, "triggerButtons"]);
     if (!phaseIds.includes(lock.untilPhase)) {
       report.error(
         FILE,
-        ["rules", "locks", i, "untilPhase"],
+        ["rules", "buttonLocks", i, "untilPhase"],
         `There is no phase "${lock.untilPhase}".`,
         nearHint(lock.untilPhase, phaseIds, "phase id"),
       );

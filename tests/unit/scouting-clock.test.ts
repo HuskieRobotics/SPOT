@@ -36,7 +36,7 @@ function config(pauseMs?: number): MatchScoutingConfig {
     rules: {
       undo: { minQueueLength: 1 },
       positionLockMs: 1000,
-      locks: [],
+      buttonLocks: [],
       allianceRelativeButtons: [],
       fieldMap: { image: "/img/field.svg" },
     },

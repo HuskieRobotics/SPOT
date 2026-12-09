@@ -238,7 +238,7 @@ function applyToggle(
 }
 
 function engageLocks(config: MatchScoutingConfig, state: SimState, buttonId: string): void {
-  for (const lock of config.rules.locks) {
+  for (const lock of config.rules.buttonLocks) {
     if (lock.triggerButtons.includes(buttonId)) {
       state.lockedUntilPhase = lock.untilPhase;
       state.lockExempt = new Set(lock.exemptTypes);

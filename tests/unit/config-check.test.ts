@@ -471,8 +471,8 @@ describe("CC-3: references within match-scouting.json", () => {
     const found = check((d) => {
       d.ms.layout.initialLayer = "layer-00";
       d.ms.timing.phases[0].layer = "layer-12";
-      d.ms.rules.locks[0].triggerButtons = ["aStopp"];
-      d.ms.rules.locks[0].untilPhase = "tele";
+      d.ms.rules.buttonLocks[0].triggerButtons = ["aStopp"];
+      d.ms.rules.buttonLocks[0].untilPhase = "tele";
       d.ms.rules.allianceRelativeButtons = [{ own: "barge", opposing: "oBarge" }];
       d.ms.timing.phases[1].conditional = { piece: { coral: ["teleopl4"] } };
     });

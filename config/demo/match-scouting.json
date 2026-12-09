@@ -26,7 +26,7 @@
       "minQueueLength": 2
     },
     "positionLockMs": 1000,
-    "locks": [
+    "buttonLocks": [
       {
         "id": "aStop",
         "triggerButtons": ["aStop"],

@@ -292,9 +292,9 @@ the v5 behavior above (decided 2026-11-21, #322):
     the teleop screen. This replaces step 4, which patched the layer history for the auto and
     teleop layers only.
   - Undoing the start returns to before the match.
-- **SC-27** Locks are `rules.locks`. A trigger press engages its lock unless the lock's
-  `untilPhase` has begun. The lock releases when that phase begins, when the trigger press is
-  undone, or when the start is undone.
+- **SC-27** Button locks are `rules.buttonLocks` (named `locks` until 2026-12-09, #476). A
+  trigger press engages its lock unless the lock's `untilPhase` has begun. The lock releases when
+  that phase begins, when the trigger press is undone, or when the start is undone.
 - **SC-28** The scouted robot's alliance and the field orientation are settings of the session.
   - On blue, the button in each alliance-relative pair's place records its partner and shows
     the partner's label.

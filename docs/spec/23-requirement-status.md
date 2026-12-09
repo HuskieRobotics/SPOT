@@ -365,7 +365,7 @@ feedback link uses the menu's constant instead of a second copy of the address.
 | SC-21a         | Done     | `scouting-clock` (BL-298's hold); BL-230's 2× clock in `scouting-client`                                                          |
 | SC-22 to SC-26 | Done     | `scouting-session`; the browser test `tests/e2e/scouting-preview.spec.ts`                                                         |
 | SC-27, SC-27b  | Done     | `scouting-session`                                                                                                                |
-| SC-27a         | Replaced | by SC-27 (v6): a lock's trigger buttons are configuration (`rules.locks`, CS-9), not a name containing "astop"                    |
+| SC-27a         | Replaced | by SC-27 (v6): a lock's trigger buttons are configuration (`rules.buttonLocks`, CS-9), not a name containing "astop"              |
 | SC-28          | Done     | `scouting-session`, `scouting-client`, `admin-page`                                                                               |
 | SC-29 to SC-37 | Done     | `scouting-session`                                                                                                                |
 | SC-31a         | Done     | `scouting-session`: the position lock (BL-60)                                                                                     |
@@ -867,7 +867,9 @@ Results:
 - the Usage Guide's screenshots: a few, compared in CI (document 12, T-7, #445);
 - the Quickstart's two recipes, with Cloud Run recommended (document 10, A-43, #446);
 - Next's own upgrade reminders off, since Dependabot and the Audit bring each update as a pull
-  request, and `AGENTS.md` kept as `next dev` writes it (document 02, NF-14, #481).
+  request, and `AGENTS.md` kept as `next dev` writes it (document 02, NF-14, #481);
+- `rules.locks` renamed `rules.buttonLocks`, so a student doesn't take it for the position lock
+  (documents 05 and 20, SC-27, CS-9, #476).
 
 **Rules that were only implied, now written down:**
 
@@ -886,8 +888,7 @@ Phases 1 to 4, now in their documents' tables above: A-19, AD-13a, BL-31, BL-34,
 DM-15, F-6 and SC-31a.
 
 **Open:** the Usage Guide and the Quickstart, each to be followed by someone new to it (#445,
-#446); a new name for `rules.locks`, which the maintainer picks (#476); and the exit criterion
-(#447).
+#446), and the exit criterion (#447).
 
 Phase 5's requirements are in the tables of the documents they belong to, where each issue added
 or updated its rows as it landed:

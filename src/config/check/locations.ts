@@ -40,7 +40,7 @@ function namerFor(kind: ConfigKind, parents: readonly Key[]): Namer | null {
     if (at === "layout.layers") return (l) => `layer "${field(l, "id")}"`;
     if (at.endsWith(".buttons")) return (b) => `button "${field(b, "id")}"`;
     if (at.endsWith(".executables")) return (x, i) => `executable ${i + 1} (${field(x, "type")})`;
-    if (at === "rules.locks") return (l) => `lock "${field(l, "id")}"`;
+    if (at === "rules.buttonLocks") return (l) => `lock "${field(l, "id")}"`;
   }
   return null;
 }
