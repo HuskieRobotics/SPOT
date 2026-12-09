@@ -374,7 +374,33 @@ Coverage and action counts use v6's records as they are.
 The JSON report (`--json`) names scouters by student ID, so it stays out of the repository, like
 the migration's folders.
 
-**Tests** (`parallel-compare`): generated matches stand for both apps, v6's as generated and the
-legacy app's as `toLegacyPerformance` writes them. Each test drops, deletes, changes or adds a
-record on one side. On 2025's and 2026's real exports, each compared with itself, the command finds
-every robot in both, and every count and value the same.
+**An event scouted on v6 alone** (#486). Week 0 has no legacy app beside v6 (decided 2026-12-09,
+document 17), so `--v6-only` checks an event against what should have been scouted
+(`src/parallel/v6-alone.ts`). It needs no legacy data and no configuration:
+
+```sh
+npm run parallel:compare -- --v6-only --event 2027abcd_week0
+npm run parallel:compare -- --v6-only --event 2027abcd_week0 --backup <file> --matches 1-40
+```
+
+- **The reference** (decided 2026-12-09) is TBA's results when the event has them: every
+  qualification match TBA has a score breakdown for. Otherwise it is v6's own schedule (the
+  matches an admin typed, or TBA's schedule, AD-8) from Qual 1 through the match v6 is on, so an
+  event TBA doesn't publish can be checked too. On a playoff, every qualification match counts.
+  `--matches` narrows either.
+- **Each robot in those matches with no record** is put in one group by v6's assignments (DV-16):
+  - a scouter finished it, and no record reached the server: **lost**;
+  - a scouter still held it: **lost** too (decided 2026-12-09). The match is over, so its record
+    is on a phone, in a QR code nobody scanned, or gone. Run during a match, `--matches` stops
+    before the current one;
+  - nobody scouted it to the end, never held or released with no replacement: a staffing gap,
+    not lost data;
+  - an admin deleted its record (DV-20): not lost.
+- **Records for a team not in their match**, such as a team typed wrong offline, are listed.
+
+**Tests.** In `parallel-compare`, generated matches stand for both apps: v6's as generated, and
+the legacy app's as `toLegacyPerformance` writes them. Each test drops, deletes, changes or adds a
+record on one side. In `v6-alone`, TBA's copy and v6's schedule are built from the same matches,
+and each test removes, holds, releases or deletes a robot's record. On 2025's and 2026's real
+exports, each compared with itself, the command finds every robot in both, and every count and
+value the same.

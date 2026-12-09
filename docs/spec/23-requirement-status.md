@@ -916,3 +916,4 @@ Each issue adds its rows here as it lands; the audit (#491) writes the rest of t
 | Id                           | Status | Where                     |
 | ---------------------------- | ------ | ------------------------- |
 | §8, comparing a parallel run | Done   | `parallel-compare` (#484) |
+| §8, an event on v6 alone     | Done   | `v6-alone` (#486)         |

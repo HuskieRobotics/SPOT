@@ -67,6 +67,7 @@ npm run config:preview -- [dir] [--team <key>] [--all] # pipeline + module value
 npm run backup -- <folder> [--rotate]                 # back up the database at MONGODB_URI (terminal env only)
 npm run restore -- <file> [--write]                   # restore a backup into an empty database (dry run without --write)
 npm run parallel:compare -- --event <code> [--config <dir>] [--matches 1-40]   # a parallel run: v5 against v6, robot by robot
+npm run parallel:compare -- --v6-only --event <code> [--matches 1-40]          # an event on v6 alone, against TBA's results or the schedule
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build, and e2e on every PR.
