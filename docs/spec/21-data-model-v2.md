@@ -328,9 +328,11 @@ did (`src/parallel/compare.ts`):
 
 ```sh
 npm run parallel:compare -- --event 2027abcd_week0              # both databases
-npm run parallel:compare -- --event 2025ilch_rehearsal --config config/seasons/2025 \
-  --performances legacy.teamMatchPerformances.json --events legacy.events.json \
-  --backup spot-backup-2027-01-03T18-00-00Z.json.gz --matches 1-12
+# The rehearsal (#485): ten 2025 matches scouted on v6, against 2025's real records.
+npm run parallel:compare -- --event 2025ilch_rehearsal --legacy-event 2025ilch_official \
+  --config config/demo --matches 40-49 \
+  --performances tools/oracle/fixtures/db/2025Reefscape.teamMatchPerformances.json \
+  --events tools/oracle/fixtures/db/2025Reefscape.events.json
 ```
 
 It reads the legacy app's database at `V5_MONGODB_URI`, or a `mongoexport` of it, and v6's
