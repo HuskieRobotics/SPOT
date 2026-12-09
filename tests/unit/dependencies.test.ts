@@ -4,7 +4,9 @@
  * settings and Dependabot's from changing by mistake.
  */
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const read = (path: string) => readFileSync(path, "utf8");
@@ -76,6 +78,32 @@ describe("NF-14: dependencies kept current", () => {
       "eslint-plugin-react",
     ]);
   }, 60_000);
+
+  it("Next's own upgrade reminders are off: Dependabot and the audit bring each update for review", async () => {
+    // On, they stop `next dev` and `next build` (update.sh's too) to offer an upgrade, and stop a
+    // coding agent's build (#481).
+    const { default: config } = await import("../../next.config");
+    expect(config.experimental?.agentUpgrade).toBe(false);
+  });
+
+  it("AGENTS.md is what this Next's `next dev` writes, so a first `npm run dev` changes nothing", async () => {
+    // CI never runs `next dev`, which rewrites Next's block in AGENTS.md; Next 16.5 changed it
+    // (#481). This does what `next dev` does with SPOT's next.config to a copy of the file.
+    const agents = await import("next/dist/server/lib/generate-agent-files");
+    const dir = mkdtempSync(join(tmpdir(), "spot-agents-"));
+    try {
+      copyFileSync("AGENTS.md", join(dir, "AGENTS.md"));
+      agents.writeAgentFiles(dir);
+      agents.removeAgentUpgradeFiles(dir);
+      agents.removeAgentFeedbackFiles(dir);
+      expect(
+        read(join(dir, "AGENTS.md")),
+        'Run `npm run dev` once and commit AGENTS.md (README.md, "Dependency updates").',
+      ).toBe(read("AGENTS.md"));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 
   it("Dependabot updates v6 every week: npm and GitHub Actions, minor and patch in one PR", () => {
     const config = read(".github/dependabot.yml");
