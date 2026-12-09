@@ -59,7 +59,7 @@ File: `match-scouting.json` ([Match scouting](match-scouting.md)).
       `"rules"` → `"fieldMap"` → `"image"`, with a margin around the field: the heatmap leaves
       out spots on the picture's very edge.
       [Executables](match-scouting.md#executables-what-else-a-button-does)
-- [ ] **Rules.** Undo's limit (`"minQueueLength"`), the A-Stop lock (its trigger button and the
+- [ ] **Rules.** Undo's limit (`"minQueueLength"`), the A-Stop button lock (its trigger button and the
       phase that releases it), buttons that swap sides for the blue alliance, the position lock.
       _Check:_ `config:check` (every button and phase a rule names exists). [Rules](match-scouting.md#rules)
 - [ ] **Walk through the screens** in the

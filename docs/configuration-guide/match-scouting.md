@@ -210,7 +210,7 @@ A phase can do the same when it begins, with its own `"variables"`, `"always"` a
   "rules": {
     "undo": { "minQueueLength": 2 },
     "positionLockMs": 1000,
-    "locks": [ ... ],
+    "buttonLocks": [ ... ],
     "allianceRelativeButtons": [],
     "fieldMap": { "image": "/img/field.svg" }
   },
@@ -226,15 +226,15 @@ recorded this many actions or fewer. 2025 and 2026 use 2.
 `"positionLockMs"`: after the scouter taps the field, another button with a `position`
 executable pressed within this many milliseconds reuses the same spot instead of asking again,
 because the robot has not had time to move. 1000 is one second. It saves a tap and disables
-nothing, so it has nothing to do with the locks below.
+nothing, so it has nothing to do with the button locks below.
 
-### Locks
+### Button locks
 
-A lock disables buttons until a phase begins. 2025's A-Stop button (the driver stopped the
-robot during auto) locks every button but Undo and Start until teleop:
+A button lock disables buttons until a phase begins. 2025's A-Stop button (the driver stopped
+the robot during auto) locks every button but Undo and Start until teleop:
 
 ```json
-    "locks": [
+    "buttonLocks": [
       {
         "id": "aStop",
         "triggerButtons": ["aStop"],

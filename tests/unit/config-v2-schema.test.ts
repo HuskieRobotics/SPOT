@@ -27,7 +27,7 @@ const minimalMatchScouting = (): MatchScoutingConfig => ({
   rules: {
     undo: { minQueueLength: 2 },
     positionLockMs: 1000,
-    locks: [],
+    buttonLocks: [],
     allianceRelativeButtons: [],
     fieldMap: { image: "/img/field.svg" },
   },

@@ -50,7 +50,7 @@ From the game manual:
    in auto, in teleop, at the end. Then write the layers and buttons. Give buttons ids that say
    what they are (`teleopScoreAmp`), and decide whether a scoring button is per phase or one
    button for all phases ([Periods](periods.md)).
-3. **Rules.** Undo's limit, the A-Stop lock (rename its phase if yours differ), the field map.
+3. **Rules.** Undo's limit, the A-Stop button lock (rename its phase if yours differ), the field map.
 
 Check after each screen: `npm run config:check`. Then look at it in the
 [scouting-screen preview](checking-and-preview.md#the-scouting-screen-preview), which draws your

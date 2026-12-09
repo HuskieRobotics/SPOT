@@ -452,12 +452,11 @@ and the six older ones closed through them. The Usage Guide (#445) and the Quick
 written, and CI checks them. Five more issues came up along the way: #451 (an iPhone's camera
 cut-out and zoom), #463 (EC2's secrets come from `spot.env` only), #471 (the menu button's size,
 found on a real iPhone), #476 (the Periods chapter for a student who knows v5, from a student's
-review of the Configuration Guide) and #481 (Next's upgrade reminders off, after Next 16.5). The
+review of the Configuration Guide, and `rules.locks` renamed `rules.buttonLocks`) and #481 (Next's upgrade reminders off, after Next 16.5). The
 audit (#448) is document 23's Phase 5 section. What is left is for people, not code:
 
 - the Usage Guide and the Quickstart, each followed by someone new to it, and what they got
   stuck on fixed (#445, #446);
-- a new name for `rules.locks`, which the maintainer picks; the rename follows (#476);
 - the exit criterion (#447): before kickoff, a student writes a past game's configuration from
   the Configuration Guide alone; after it, students write 2027's, and it becomes the active
   season. Then document 23 and this section record it as met, and Phase 6 begins.

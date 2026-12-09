@@ -451,7 +451,7 @@ function record(
     next = { ...next, kinds };
   } else {
     // A lock's trigger engages it until its phase begins (SC-27b).
-    for (const lock of config.rules.locks) {
+    for (const lock of config.rules.buttonLocks) {
       if (!lock.triggerButtons.includes(button.id) || next.entered.includes(lock.untilPhase)) {
         continue;
       }

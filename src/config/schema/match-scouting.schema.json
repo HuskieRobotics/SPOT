@@ -42,7 +42,7 @@
     "rules": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["undo", "positionLockMs", "locks", "allianceRelativeButtons", "fieldMap"],
+      "required": ["undo", "positionLockMs", "buttonLocks", "allianceRelativeButtons", "fieldMap"],
       "properties": {
         "undo": {
           "type": "object",
@@ -59,7 +59,7 @@
           "type": "integer",
           "minimum": 0
         },
-        "locks": {
+        "buttonLocks": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/lock"

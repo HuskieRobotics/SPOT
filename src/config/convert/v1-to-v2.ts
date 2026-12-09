@@ -446,8 +446,8 @@ export function convertMatchScouting(
       `timing.totalTime=${v1.timing.totalTime} looks like seconds; v2 requires milliseconds`,
     );
 
-  // locks: A-Stop buttons lock everything but undo/match-control until the phase after auto
-  const locks: Lock[] = [];
+  // buttonLocks: A-Stop buttons lock everything but undo/match-control until the phase after auto
+  const buttonLocks: Lock[] = [];
   const aStopIds = [
     ...new Set(
       allButtons
@@ -457,7 +457,7 @@ export function convertMatchScouting(
   ];
   if (aStopIds.length) {
     const untilPhase = phases[1]?.id ?? phases[0]?.id ?? "";
-    locks.push({
+    buttonLocks.push({
       id: "aStop",
       triggerButtons: aStopIds,
       untilPhase,
@@ -480,7 +480,7 @@ export function convertMatchScouting(
     rules: {
       undo: { minQueueLength },
       positionLockMs: 1000,
-      locks,
+      buttonLocks,
       allianceRelativeButtons,
       fieldMap: { image: "/img/field.svg" },
     },

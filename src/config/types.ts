@@ -140,7 +140,7 @@ export interface MatchScoutingConfig {
   rules: {
     undo: { minQueueLength: number };
     positionLockMs: number;
-    locks: Lock[];
+    buttonLocks: Lock[];
     allianceRelativeButtons: { own: string; opposing: string }[];
     fieldMap: { image: string };
   };
