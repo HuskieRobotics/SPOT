@@ -135,8 +135,9 @@ export interface ParallelReport {
   lostData: boolean;
 }
 
-const key = (matchNumber: number, team: TeamKey) => `${matchNumber}:${team}`;
-const byMatch = (a: RobotMatch, b: RobotMatch) =>
+/** One robot in one qualification match, as a map key. */
+export const robotKey = (matchNumber: number, team: TeamKey) => `${matchNumber}:${team}`;
+export const byMatch = (a: RobotMatch, b: RobotMatch) =>
   a.matchNumber - b.matchNumber || compareTeamKeys(a.team, b.team);
 
 /** The record the analysis uses for a robot in a match: the one not superseded, else the latest. */
@@ -245,11 +246,11 @@ export function compareParallel(inputs: ParallelInputs): ParallelReport {
   const deleted = new Set(
     ofEvent(v6.deleted)
       .filter((p) => inRange(p.level, p.matchNumber))
-      .map((p) => key(p.matchNumber, p.team)),
+      .map((p) => robotKey(p.matchNumber, p.team)),
   );
 
   const group = (records: readonly TeamMatchPerformance[]) =>
-    Map.groupBy(records, (p) => key(p.matchNumber, p.team));
+    Map.groupBy(records, (p) => robotKey(p.matchNumber, p.team));
   const legacyBy = group(legacyRecords);
   const v6By = group(v6Records);
   const robot = (records: TeamMatchPerformance[]): RobotMatch => ({
@@ -273,7 +274,7 @@ export function compareParallel(inputs: ParallelInputs): ParallelReport {
   const finishedWithoutRecord: HeldRobot[] = [];
   const stillHeld: HeldRobot[] = [];
   for (const a of ofEvent(v6.assignments)) {
-    const k = key(a.matchNumber, a.team);
+    const k = robotKey(a.matchNumber, a.team);
     if (!inRange(a.level, a.matchNumber) || v6By.has(k) || deleted.has(k)) continue;
     // Whoever ended neither released nor taken back was to scout it: they finished, or hold it.
     const scouting = a.holders.filter((h) => h.ended === null);

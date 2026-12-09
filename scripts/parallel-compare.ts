@@ -8,6 +8,12 @@
  *                               [--matches <from>-<to>] [--show <n>] [--json <file>]
  *                               [--performances <file> --events <file>] [--backup <file>]
  *
+ * With --v6-only (#486), an event scouted on v6 alone is checked against TBA's results, or v6's
+ * own schedule when TBA has none (src/parallel/v6-alone.ts). It needs no legacy data and no
+ * configuration:
+ *
+ *   npm run parallel:compare -- --v6-only --event <code> [--matches <from>-<to>] [--backup <file>]
+ *
  * The legacy app's data is its database at V5_MONGODB_URI, or a `mongoexport` of it
  * (--performances, --events). v6's is its database at MONGODB_URI, or a backup file (--backup,
  * from the settings page or `npm run backup`). Both are only read. The addresses come from the
@@ -26,12 +32,14 @@ import type {
   Assignment,
   DeletedPerformance,
   SpotEvent,
+  Schedule,
   TbaData,
   TeamMatchPerformance,
 } from "../src/data/types";
 import { COLLECTIONS } from "../src/data/validate";
 import { findEventByCode } from "../src/db/events";
 import { deletedCollection, performanceCollection } from "../src/db/performances";
+import { getSchedule } from "../src/db/schedules";
 import { assignmentCollection } from "../src/db/sessions";
 import { getTbaData } from "../src/db/tba-data";
 import { readV5Database } from "../src/migrate/write";
@@ -43,6 +51,7 @@ import {
   type ParallelReport,
   type RobotMatch,
 } from "../src/parallel/compare";
+import { checkV6Alone, type V6AloneReport } from "../src/parallel/v6-alone";
 import { connect, fail, place, placeOf } from "./database";
 
 const argv = process.argv.slice(2);
@@ -54,7 +63,10 @@ const flag = (name: string): string | undefined => {
 const USAGE = `usage: npm run parallel:compare -- --event <code> [--legacy-event <code>]
          [--config <folder>] [--matches <from>-<to>] [--show <n>] [--json <file>]
          [--performances <file> --events <file>] [--backup <file>]
+       npm run parallel:compare -- --v6-only --event <code> [--matches <from>-<to>]
+         [--show <n>] [--json <file>] [--backup <file>]
   --event          the event's code in v6 (and in the legacy app, unless --legacy-event)
+  --v6-only        an event scouted on v6 alone, against TBA's results or v6's schedule
   --config         the season's configuration folder (default config/, the active season)
   --matches        only these qualification matches, such as 1-40
   --performances, --events   the legacy app's mongoexport, instead of V5_MONGODB_URI
@@ -76,7 +88,8 @@ function parseMatches(text: string | undefined): ParallelInputs["matches"] {
   return { from: Number(m[1]), to: Number(m[2]) };
 }
 
-type V6Data = ParallelInputs["v6"];
+/** v6's documents for the event: what both modes read. */
+type V6Data = ParallelInputs["v6"] & { schedule: Schedule | null };
 
 /** The event's documents from a backup file. */
 function fromBackup(file: string, code: string): V6Data {
@@ -91,12 +104,14 @@ function fromBackup(file: string, code: string): V6Data {
   const event = events.find((e) => e.code === code);
   if (!event) fail(`The backup has no event ${code}. Its events: ${codesOf(events)}`);
   const tba = all<TbaData>("tba-data").find((t) => t._id === event._id) ?? null;
+  const schedule = all<Schedule>("schedule").find((t) => t._id === event._id) ?? null;
   return {
     event,
     performances: all<TeamMatchPerformance>("team-match-performance"),
     deleted: all<DeletedPerformance>("deleted-performance"),
     assignments: all<Assignment>("assignment"),
     tba,
+    schedule,
   };
 }
 
@@ -108,7 +123,7 @@ const held = (r: HeldRobot) => `${robot(r)} (scouter ${r.scouterIds.join(", ")})
 function list(title: string, items: string[], show: number, note = "") {
   console.log(`  ${title.padEnd(34)} ${String(items.length).padStart(4)}${note}`);
   for (const item of items.slice(0, show)) console.log(`      ${item}`);
-  if (items.length > show) console.log(`      … and ${items.length - show} more`);
+  if (show > 0 && items.length > show) console.log(`      … and ${items.length - show} more`);
 }
 
 function print(r: ParallelReport, show: number) {
@@ -180,13 +195,120 @@ function print(r: ParallelReport, show: number) {
 
 const round = (n: number) => String(Math.round(n * 100) / 100);
 
+const SOURCES: Record<V6AloneReport["reference"]["source"], string> = {
+  tba: "TBA's results",
+  "manual-schedule": "the matches an admin typed",
+  "tba-schedule": "TBA's schedule",
+  none: "nothing",
+};
+
+function printV6Alone(r: V6AloneReport, show: number) {
+  const { source, matches, through } = r.reference;
+  const range = r.range ? `, qualification matches ${r.range.from}–${r.range.to}` : "";
+  console.log(`\nEvent ${r.event}, scouted on v6 alone${range}`);
+  if (source === "none") {
+    console.log(
+      "  TBA has no results for it, and v6's schedule has no current match: nothing to check against.",
+    );
+    return;
+  }
+  console.log(
+    `  checked against ${SOURCES[source]}: ${matches} qualification matches` +
+      (through === null ? "" : `, through Qual ${through}, the match v6 is on`),
+  );
+  console.log(
+    `\n  ${"robots that should have a record".padEnd(34)} ${String(r.expected).padStart(4)}`,
+  );
+  console.log(`  ${"with a record".padEnd(34)} ${String(r.recorded).padStart(4)}`);
+  const lost = (n: number) => (n ? "  lost" : "");
+  list(
+    "finished on v6, no record arrived",
+    r.finishedWithoutRecord.map(held),
+    show,
+    lost(r.finishedWithoutRecord.length),
+  );
+  list("still held, no record", r.stillHeld.map(held), show, lost(r.stillHeld.length));
+  list(
+    "nobody scouted it",
+    r.notScouted.map(robot),
+    show,
+    r.notScouted.length ? "  not staffed" : "",
+  );
+  list("deleted by an admin", r.deleted.map(robot), show);
+  list("records for a team not playing", r.notInReference.map(robot), show);
+
+  const n = r.finishedWithoutRecord.length + r.stillHeld.length;
+  console.log(
+    r.lostData
+      ? `\n✗ v6 lost data: ${n} ${n === 1 ? "robot" : "robots"} in a match, marked "lost" above.`
+      : "\n✓ v6 lost no data.",
+  );
+}
+
+/** v6's documents for the event, from its database or a backup file. */
+async function readV6(
+  client: Awaited<ReturnType<typeof connect>> | null,
+  backupFile: string | undefined,
+  code: string,
+): Promise<V6Data> {
+  if (!client) {
+    console.log(`reading the backup ${backupFile}`);
+    return fromBackup(backupFile!, code);
+  }
+  console.log(`reading v6's database ${place(client)}`);
+  const db = client.db();
+  const event = await findEventByCode(db, code);
+  if (!event) {
+    const events = await db.collection<SpotEvent>(COLLECTIONS.event).find({}).toArray();
+    fail(`v6 has no event ${code}. Its events: ${codesOf(events)}`);
+  }
+  const byEvent = { eventId: event._id };
+  const schedule = await getSchedule(db, event._id);
+  return {
+    event,
+    performances: await performanceCollection(db).find(byEvent).toArray(),
+    deleted: await deletedCollection(db).find(byEvent).toArray(),
+    assignments: await assignmentCollection(db).find(byEvent).toArray(),
+    tba: await getTbaData(db, event._id),
+    schedule,
+  };
+}
+
+function writeJson(report: unknown) {
+  const json = flag("json");
+  if (!json) return;
+  writeFileSync(json, JSON.stringify(report, null, 2) + "\n");
+  console.log(`wrote ${json}: it names scouters by student ID, so keep it out of the repository.`);
+}
+
+/** --v6-only: no legacy data, no configuration. */
+async function v6Alone(code: string, show: number) {
+  const backupFile = flag("backup");
+  const v6Uri = backupFile ? undefined : process.env.MONGODB_URI;
+  if (!backupFile && !v6Uri)
+    fail("Set MONGODB_URI to v6's database, or give a backup file.\n" + USAGE);
+  const client = v6Uri ? await connect(v6Uri, "MONGODB_URI") : null;
+  try {
+    const report = checkV6Alone({
+      ...(await readV6(client, backupFile, code)),
+      matches: parseMatches(flag("matches")),
+    });
+    printV6Alone(report, show);
+    writeJson(report);
+    process.exitCode = report.lostData ? 1 : 0;
+  } finally {
+    await client?.close();
+  }
+}
+
 async function main() {
   const code = flag("event");
   if (!code) fail(USAGE);
+  const show = Number(flag("show") ?? 10);
+  if (argv.includes("--v6-only")) return v6Alone(code, show);
   const legacyCode = flag("legacy-event") ?? code;
   const folder = flag("config") ?? "config";
   const matches = parseMatches(flag("matches"));
-  const show = Number(flag("show") ?? 10);
   const performancesFile = flag("performances");
   const eventsFile = flag("events");
   const backupFile = flag("backup");
@@ -231,28 +353,7 @@ async function main() {
       fail(`The legacy app has no event ${legacyCode}. Its events: ${codesOf(legacy.events)}`);
 
     // ---- v6's
-    let v6: V6Data;
-    if (v6Client) {
-      console.log(`reading v6's database ${place(v6Client)}`);
-      const db = v6Client.db();
-      const event = await findEventByCode(db, code);
-      if (!event) {
-        const events = await db.collection<SpotEvent>(COLLECTIONS.event).find({}).toArray();
-        fail(`v6 has no event ${code}. Its events: ${codesOf(events)}`);
-      }
-      const byEvent = { eventId: event._id };
-      const tba = await getTbaData(db, event._id);
-      v6 = {
-        event,
-        performances: await performanceCollection(db).find(byEvent).toArray(),
-        deleted: await deletedCollection(db).find(byEvent).toArray(),
-        assignments: await assignmentCollection(db).find(byEvent).toArray(),
-        tba,
-      };
-    } else {
-      console.log(`reading the backup ${backupFile}`);
-      v6 = fromBackup(backupFile!, code);
-    }
+    const v6 = await readV6(v6Client, backupFile, code);
 
     const report = compareParallel({
       matchScouting,
@@ -262,13 +363,7 @@ async function main() {
       matches,
     });
     print(report, show);
-    const json = flag("json");
-    if (json) {
-      writeFileSync(json, JSON.stringify(report, null, 2) + "\n");
-      console.log(
-        `wrote ${json}: it names scouters by student ID, so keep it out of the repository.`,
-      );
-    }
+    writeJson(report);
     process.exitCode = report.lostData ? 1 : 0;
   } finally {
     await legacyClient?.close();
