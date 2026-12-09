@@ -33,7 +33,7 @@ configuration, check it, and preview it before any match is played. So are gates
 assigned robots, scout and submit, online or with a QR code offline, and an admin runs the
 matches; the dashboard shows every module on an event's data, online or offline; and an admin
 scans QR codes, flags and deletes records, and deploys SPOT to EC2 from the recipe. That is
-gate W: v6 can be tested beside v5 at Week 0. Phase 5 (hardening and the backlog core) is
+gate W: v6 can scout real matches at Week 0. Phase 5 (hardening and the backlog core) is
 built and audited: phones held upright and iPhones, accessibility, backups, dependency updates,
 the public demo, and the Usage Guide and Quickstart. What is left is for people: someone new
 following each guide, and the exit criterion, the 2027 game configured from the guide after

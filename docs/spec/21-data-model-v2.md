@@ -322,12 +322,12 @@ reads and writes it.
 
 ## 8. Comparing a parallel run (#484)
 
-Phase 6's parallel run scouts the same matches on the legacy app and on v6, and the cutover waits
-until v6 has done it without losing data (document 17). `npm run parallel:compare` says whether it
-did (`src/parallel/compare.ts`):
+Before the cutover, Phase 6 compares v6 with the legacy app's data: the rehearsal (#485) scouts
+ten 2025 matches on v6, against 2025's real records (document 17). `npm run parallel:compare`
+says, robot by robot, what each has, and whether v6 lost data (`src/parallel/compare.ts`):
 
 ```sh
-npm run parallel:compare -- --event 2027abcd_week0              # both databases
+npm run parallel:compare -- --event 2027ilch_practice           # each app's database
 # The rehearsal (#485): ten 2025 matches scouted on v6, against 2025's real records.
 npm run parallel:compare -- --event 2025ilch_rehearsal --legacy-event 2025ilch_official \
   --config config/demo --matches 40-49 \
