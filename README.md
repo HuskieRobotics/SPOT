@@ -88,6 +88,14 @@ list it yet but work on it, so `overrides` in `package.json` tells npm they acce
 checks that their rules still run. When `npm view eslint-plugin-react peerDependencies` lists ESLint
 10, remove those three from `overrides` and from that test.
 
+If a pull request fails the test "AGENTS.md is what this Next's `next dev` writes", the update
+changed the instructions for AI coding agents that `next dev` keeps in `AGENTS.md`; CI doesn't run
+`next dev`, so the test does what it would. Check out the pull request's branch, run `npm ci` and
+then `npm run dev` once, stop it, and push the changed `AGENTS.md` to that branch. Dependabot no
+longer updates a pull request someone else has pushed to, so merge it soon after. Next's own upgrade
+reminders stay off (`experimental.agentUpgrade: false` in `next.config.ts`): these pull requests
+bring the same updates.
+
 Also every Monday, the **Audit** workflow checks what the server installs for known security
 advisories (`npm audit --omit=dev --audit-level=high`), and GitHub emails the maintainer when it
 finds one. Fix it with `npm audit fix`, without `--force`, or by merging Dependabot's next pull

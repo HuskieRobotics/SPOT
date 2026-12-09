@@ -8,6 +8,9 @@ counts one period at a time.
 where teleop was split into shifts. Read the first two sections; read the rest when a game
 needs it.
 
+If you configured SPOT v5, where the period was part of the button's id, read
+[If you configured v5](#if-you-configured-v5) first.
+
 ## Every action knows its period
 
 When a scouter presses an action button, SPOT records the button's id, the time remaining, and
@@ -42,7 +45,9 @@ per phase:
 ```
 
 It writes `phaseCounts.auto.l4`, `phaseCounts.teleop.l4`, and also `phaseCounts.preMatch.…` for
-presses before the match, with every button starting at 0 in every phase.
+presses before the match, with every button starting at 0 in every phase. So a phase where the
+robot did nothing reads 0, like any other, rather than having no count at all, and a team's
+average includes that match.
 
 **Filters** limit an entry to some periods. Any transformer that picks actions by button id
 takes them:
@@ -65,6 +70,19 @@ teleop presses:
 }
 ```
 
+2026 had one Stop Shooting button for the whole match. This entry counts it whenever the
+alliance's hub was active: in auto, the transition, the active shifts and endgame
+([Kinds](#kinds) explains why those):
+
+```json
+{
+  "type": "tmp",
+  "name": "countActions",
+  "outputPath": "activeShooting",
+  "options": { "ids": ["StopShooting"], "kinds": ["active"] }
+}
+```
+
 An action must pass every filter you give. Inside one filter, any listed value passes: `"phases":
 ["auto", "teleop"]` keeps both.
 
@@ -74,8 +92,26 @@ in teleop counts for both. See [Cycles](analysis-pipeline.md#cycles).
 
 ## Segments
 
-A **segment** is a smaller period inside a phase. 2026's teleop began with a 10-second
-transition, followed by four 25-second shifts:
+A **segment** is a smaller period inside a phase. This was 2026's match as the field clock ran.
+Teleop had two segments: a 10-second transition, then four 25-second shifts, in each of which
+the scouted robot's alliance had an active or an inactive hub. The last column is each period's name when the analysis
+counts by segment ([below](#grouping-in-a-game-with-segments)):
+
+| Time remaining   | Phase   | Segment    | The hub                      | Counted as               |
+| ---------------- | ------- | ---------- | ---------------------------- | ------------------------ |
+| before the start |         |            |                              | `preMatch`               |
+| 160 to 140 s     | auto    |            | active                       | `auto`                   |
+| 140 to 130 s     | teleop  | transition | active                       | `transition`             |
+| 130 to 105 s     | teleop  | shift 1    | the kind the scouter selects | `active1` or `inactive1` |
+| 105 to 80 s      | teleop  | shift 2    | the other kind               | `active2` or `inactive2` |
+| 80 to 55 s       | teleop  | shift 3    | the first kind again         | `active3` or `inactive3` |
+| 55 to 30 s       | teleop  | shift 4    | the other kind               | `active4` or `inactive4` |
+| 30 to 0 s        | endgame |            | active                       | `endgame`                |
+
+A shift recorded before the scouter selected a kind is counted as `shift1` to `shift4`.
+
+In the configuration, the transition and the shifts are teleop's two segments, and the shifts are
+one segment that repeats four times:
 
 ```json
     {
@@ -163,3 +199,26 @@ Every phase, segment and kind has a `"prefix"`. For a new game, leave every pref
 The 2026 configuration has prefixes because the version of SPOT that recorded 2026's matches
 put the period in front of the button id (`activeShift1StopShooting`). The prefixes let SPOT
 read that old data. Analysis never uses them.
+
+## If you configured v5
+
+v5 put the period in the button's id. A press of Stop Shooting was recorded as
+`autoStopShooting` in auto, `activeShift1StopShooting` in the first active shift, and so on, and
+the analysis counted each of those ids. v6 records `StopShooting` and stores the period beside
+it. So:
+
+- **To count one period, filter or group** instead of listing ids. `"ids": ["StopShooting"]`
+  with `"kinds": ["active"]` replaces a list of every active id, and `"by": "segment"` counts
+  each period on its own ([Analyzing one phase at a time](#analyzing-one-phase-at-a-time)).
+- **Shift numbers follow the field clock.** v5 numbered each kind's shifts in the order the
+  scouter recorded them, so v5's `activeShift2`, the second active shift, was the field's
+  shift 3 or shift 4. v6's `active3` is always the field's third shift, when it was active.
+- **Every button starts at 0 in every period.** v5 started only the ids its catalog layer
+  listed, so some periods had no count at all.
+- **The hidden catalog layer is gone.** v5's 2026 file had a layer no scouter saw, listing every
+  combined id so the analysis would count each from 0. It was kept by hand, and the real data
+  outgrew it. v6 works out the ids from the buttons and the periods. An id that recorded data
+  holds but no button records goes in `"extraActionIds"`
+  ([Match scouting](match-scouting.md#extra-action-ids)).
+
+The prefixes above are how v6 still reads data that v5 recorded with those ids.

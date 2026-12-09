@@ -248,6 +248,11 @@ categorized precache list. The notes below describe the current implementation.
     Monday, and from the Actions tab on demand. GitHub emails the maintainer when it fails.
   - A pull request's own checks don't audit (decided 2026-12-01): an advisory published while a
     PR is open would mark it red though the PR didn't cause it.
+  - Next's own upgrade reminders are off (`experimental.agentUpgrade: false`, decided 2026-12-09,
+    #481). When the installed Next has an advisory, they stop `next dev` and `next build`
+    (`update.sh` included) to offer an upgrade, and stop a coding agent's build; the two above
+    bring the same update as a pull request. `AGENTS.md` is what `next dev` writes, so a first
+    `npm run dev` changes nothing; CI doesn't run `next dev`, so `dependencies` checks it.
   - GitHub reads both files only from the default branch, so until the cutover identical copies
     are on `main` (document 17 §1).
   - **[added 2026-12-02]** Every package's peer dependencies are met (`npm ls`, a unit test), so

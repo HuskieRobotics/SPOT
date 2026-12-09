@@ -225,7 +225,8 @@ recorded this many actions or fewer. 2025 and 2026 use 2.
 
 `"positionLockMs"`: after the scouter taps the field, another button with a `position`
 executable pressed within this many milliseconds reuses the same spot instead of asking again,
-because the robot has not had time to move. 1000 is one second.
+because the robot has not had time to move. 1000 is one second. It saves a tap and disables
+nothing, so it has nothing to do with the locks below.
 
 ### Locks
 
