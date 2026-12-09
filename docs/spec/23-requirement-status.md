@@ -811,7 +811,7 @@ each issue landed. So are OF-4, OF-9, SEC-5, SEC-6, SEC-6a and T-7, and AN-8 is 
 
 **Scope** (document 17 §3): BL-7 and BL-43, the accessibility pass, and the docs written from
 this spec: the Quickstart, the Configuration Guide and the Usage Guide. Issues #440 to #449, and
-three that came from them: #451, #463 and #471. The Configuration Guide (K-4, #321) and the
+five that came from them: #451, #463, #471, #476 and #481. The Configuration Guide (K-4, #321) and the
 new-game checklist (K-6, #333) were done earlier, for gate K, and closed with this milestone. Six older
 issues closed through Phase 5's: #4, #43 and #44 through #442, #5 and #8 through #443, and #7
 through #444.
@@ -824,7 +824,7 @@ season, this section records the criterion as met.
 
 Results:
 
-- `npm test`: 1169 tests pass, including the check this audit added.
+- `npm test`: 1171 tests pass, including the check this audit added (2026-12-09).
 - The browser tests: 111 pass. 12 are skipped by design: tests meant for one kind of screen (a
   desktop's keyboard, a phone held upright, and tests of shared state run on the desktop only),
   and the offline tests on WebKit, which Playwright's WebKit can't run.
@@ -865,7 +865,9 @@ Results:
   NF-1, #451);
 - EC2's secrets from `spot.env` only (document 10, #463);
 - the Usage Guide's screenshots: a few, compared in CI (document 12, T-7, #445);
-- the Quickstart's two recipes, with Cloud Run recommended (document 10, A-43, #446).
+- the Quickstart's two recipes, with Cloud Run recommended (document 10, A-43, #446);
+- Next's own upgrade reminders off, since Dependabot and the Audit bring each update as a pull
+  request, and `AGENTS.md` kept as `next dev` writes it (document 02, NF-14, #481).
 
 **Rules that were only implied, now written down:**
 
@@ -884,7 +886,8 @@ Phases 1 to 4, now in their documents' tables above: A-19, AD-13a, BL-31, BL-34,
 DM-15, F-6 and SC-31a.
 
 **Open:** the Usage Guide and the Quickstart, each to be followed by someone new to it (#445,
-#446), and the exit criterion (#447).
+#446); a new name for `rules.locks`, which the maintainer picks (#476); and the exit criterion
+(#447).
 
 Phase 5's requirements are in the tables of the documents they belong to, where each issue added
 or updated its rows as it landed:
