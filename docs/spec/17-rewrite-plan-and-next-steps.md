@@ -461,6 +461,22 @@ audit (#448) is document 23's Phase 5 section. What is left is for people, not c
   the Configuration Guide alone; after it, students write 2027's, and it becomes the active
   season. Then document 23 and this section record it as met, and Phase 6 begins.
 
+**Phase 6**, the cutover, was broken into issues #484 to #491 on the "v6 Phase 6" milestone
+(2026-12-09). In build order:
+
+1. a command that compares a parallel run's two datasets, robot by robot (#484);
+2. a rehearsal of the parallel run on recorded 2025 matches before kickoff, with tag `v4.2.0`
+   as the legacy app (#485);
+3. the production server for 2027, with v5's data, by about 2027-02-13 (#487);
+4. the parallel run at Week 0 (#486);
+5. the cutover: the tag, the `v5` branch, and `v6` merged into `main` (#488);
+6. after it: v5, the old issues and the labels (#489);
+7. the acceptance test, the first 2027 event scouted on v6 (#490);
+8. the audit (#491).
+
+The rehearsal is not in §3's table. It tries the parallel run on a typical game while students
+have time, a month before Week 0.
+
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.
 

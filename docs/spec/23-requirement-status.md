@@ -906,3 +906,13 @@ or updated its rows as it landed:
 | Usage Guide (#445)    | Open   | `docs/usage-guide/`: `usage-guide`, and the browser test `tests/e2e/usage-guide.spec.ts`. Waits for a student's practice run |
 | Quickstart (#446)     | Open   | `docs/quickstart.md`: `quickstart`. Waits for someone new to follow it to a scouted match                                    |
 | Exit criterion (#447) | Open   | After kickoff, 2027-01-09: 2027's files, written from the guide, as the active season                                        |
+
+## Phase 6: the cutover (in progress)
+
+Each issue adds its rows here as it lands; the audit (#491) writes the rest of this section.
+
+### Document 21: comparing a parallel run
+
+| Id                           | Status | Where                     |
+| ---------------------------- | ------ | ------------------------- |
+| §8, comparing a parallel run | Done   | `parallel-compare` (#484) |
