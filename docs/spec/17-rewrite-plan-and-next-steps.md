@@ -217,7 +217,7 @@ Do these before writing application code. Each one removes a class of rework lat
 | 3. Analysis dashboard         | Team view, all built-in modules on Plotly, event switching, search, Compare, Filter Teams with configurable bands, client-side CSV, Simulate Match and Auto Pick behind config flags                            | Renders the oracle dataset; screenshot and smoke tests per module                                                         |
 | 4. Operations                 | Edit page (flags, delete, unscouted), QR scanner, settings UI replacing the wizard (R-32), deploy recipes for EC2 and Cloud Run, migration script run against the real dump, demo mode (DM-MODE-1 to 6, #374)   | End-to-end suite green; deployed to a staging EC2 instance; a public demo instance scouts and shows a match end to end    |
 | 5. Hardening and backlog core | BL-7, BL-43, accessibility pass, docs (Quickstart, Configuration Guide, Usage Guide rewritten from this spec); BL-93, BL-54, BL-116 and BL-33 moved to phase 2 (§5)                                             | Configure the 2027 game from the schema alone after kickoff                                                               |
-| 6. Cutover                    | Parallel run at an off-season event or scrimmage with the v5 app; compare datasets; tag `v5.2.0-final`; merge `v6` to `main`                                                                                    | First 2027 event scouted on v6                                                                                            |
+| 6. Cutover                    | Rehearsal on 2025's real records (#485); Week 0 on v6 alone, checked against TBA's results (#486, decided 2026-12-09); tag `v5.2.0-final`; merge `v6` to `main`                                                 | First 2027 event scouted on v6                                                                                            |
 
 Phases 1 and 3 could proceed in parallel with phase 2 once the config schema and data model are
 fixed, which is why Phase 0 items 4 and 5 come first. With one developer (section 4), they are
@@ -248,9 +248,11 @@ and check a configuration. At kickoff the 2026 files move to `config/seasons/202
 drift test in `config-active.test.ts` is deleted (`config/README.md`).
 
 **Gate W: testable at Week 0, about 2027-02-20.** FIRST had not published the 2027 Week 0 date
-on 2026-11-19; confirm it and adjust. The aim is to scout real matches on v6 beside v5, which is
-phase 6's parallel run brought forward as a test. Deployed on a staging EC2 instance by about
-2027-02-13, so there is a week for a dry run with students acting as scouters.
+on 2026-11-19; confirm it and adjust. The aim is to scout real matches on v6, phase 6's first
+event. Decided 2026-12-09: on v6 alone, checked for lost data against TBA's results (#486). The
+comparison with the legacy app's data is the rehearsal's, before kickoff, on 2025's real records
+(#485). Deployed on a staging EC2 instance by about 2027-02-13, so there is a week for a dry run
+with students acting as scouters.
 
 | Id  | Ready means                                                                                                                                                                                                                    | From             |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
@@ -259,7 +261,7 @@ phase 6's parallel run brought forward as a test. Deployed on a staging EC2 inst
 | W-3 | From phase 4: the EC2 recipe, the QR scanner, and the edit page's flag and delete. Settings come from environment variables; the settings UI, the Cloud Run recipe and the real-dump migration can follow. **Met** (#417, §5). | Phase 4, partial |
 
 After Week 0, the rest of phases 3 and 4, then phase 5, then cutover (phase 6) once v6 has
-scouted an event in parallel with v5 without losing data.
+scouted an event without losing data.
 
 ## 4. Working practices that keep it efficient
 
@@ -460,6 +462,23 @@ audit (#448) is document 23's Phase 5 section. What is left is for people, not c
 - the exit criterion (#447): before kickoff, a student writes a past game's configuration from
   the Configuration Guide alone; after it, students write 2027's, and it becomes the active
   season. Then document 23 and this section record it as met, and Phase 6 begins.
+
+**Phase 6**, the cutover, was broken into issues #484 to #491 on the "v6 Phase 6" milestone
+(2026-12-09). In build order:
+
+1. a command that compares a parallel run's two datasets, robot by robot (#484);
+2. a rehearsal before kickoff: ten 2025 matches scouted from video on v6, compared with 2025's
+   real records (#485);
+3. the production server for 2027, with v5's data, by about 2027-02-13 (#487);
+4. Week 0 scouted on v6 alone, checked for lost data against TBA's results (#486);
+5. the cutover: the tag, the `v5` branch, and `v6` merged into `main` (#488);
+6. after it: v5, the old issues and the labels (#489);
+7. the acceptance test, the first 2027 event scouted on v6 (#490);
+8. the audit (#491).
+
+The rehearsal is not in §3's table. It tries v6 and the comparison on a typical game while
+students have time, with no legacy server: the legacy side is the 2025 records the oracle already
+has (decided 2026-12-09).
 
 Section 2 assumed about 15 weeks to kickoff and a team of students; the gates replace that
 assumption.

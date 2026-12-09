@@ -319,3 +319,62 @@ reads and writes it.
   a collection it doesn't know.
 - **A restore** checks every document against the current data model before writing any. The data
   model changes only by adding (§6), so a backup from an older SPOT fits a newer one.
+
+## 8. Comparing a parallel run (#484)
+
+Before the cutover, Phase 6 compares v6 with the legacy app's data: the rehearsal (#485) scouts
+ten 2025 matches on v6, against 2025's real records (document 17). `npm run parallel:compare`
+says, robot by robot, what each has, and whether v6 lost data (`src/parallel/compare.ts`):
+
+```sh
+npm run parallel:compare -- --event 2027ilch_practice           # each app's database
+# The rehearsal (#485): ten 2025 matches scouted on v6, against 2025's real records.
+npm run parallel:compare -- --event 2025ilch_rehearsal --legacy-event 2025ilch_official \
+  --config config/demo --matches 40-49 \
+  --performances tools/oracle/fixtures/db/2025Reefscape.teamMatchPerformances.json \
+  --events tools/oracle/fixtures/db/2025Reefscape.events.json
+```
+
+It reads the legacy app's database at `V5_MONGODB_URI`, or a `mongoexport` of it, and v6's
+database at `MONGODB_URI`, or a backup file (§7). It changes neither. `--legacy-event` names the
+event when the two apps' codes differ. The legacy records go through the migration's transforms
+(§3) in memory, so both sides have v6's shape. The legacy app can be v5, or `v4.2.0`, the 2025
+app, whose records already name their event by id.
+
+**v6 lost data** (decided 2026-12-09) when either:
+
+- a match and robot the legacy app has a record for has none in v6, and an admin didn't delete it
+  there (DV-20); or
+- a v6 scouter finished a robot's match and no record of it reached v6's server. That scouter is
+  a holder (DV-16) who was neither released nor taken back, and who stopped holding the robot.
+
+The command then exits 1. A robot still held when the data was read is listed but not counted, so
+run it after the last match. A robot missing from the legacy app's data is the legacy app's loss,
+not v6's.
+
+**Shown, but not deciding it:**
+
+- each record both apps have, button by button: the count of each action on each side;
+- each team's analysis values, side by side, from the season's pipeline, with v6's TBA data for
+  both sides. Two scouters watching one robot never record exactly the same, so these differ in
+  any real run; they show where to look.
+
+The values are compared like with like: v6's records are analyzed as the legacy app would have
+stored them, through its shape and back through the migration. A legacy id names an action's
+shift only when the scouter had chosen the shift's kind (§2), while v6 always records the shift.
+Without this, every game with segments would differ by period for reasons that are not scouting.
+Coverage and action counts use v6's records as they are.
+
+**Not compared:**
+
+- v6's playoff records: the legacy app numbers playoffs as more qualifications, so `--matches`
+  keeps the comparison to qualifications;
+- robots such as 1741B, which the legacy app can't store (BL-308).
+
+The JSON report (`--json`) names scouters by student ID, so it stays out of the repository, like
+the migration's folders.
+
+**Tests** (`parallel-compare`): generated matches stand for both apps, v6's as generated and the
+legacy app's as `toLegacyPerformance` writes them. Each test drops, deletes, changes or adds a
+record on one side. On 2025's and 2026's real exports, each compared with itself, the command finds
+every robot in both, and every count and value the same.

@@ -66,6 +66,7 @@ npm run config:check -- [dir] [--json]                # check a season's three c
 npm run config:preview -- [dir] [--team <key>] [--all] # pipeline + module values on generated matches
 npm run backup -- <folder> [--rotate]                 # back up the database at MONGODB_URI (terminal env only)
 npm run restore -- <file> [--write]                   # restore a backup into an empty database (dry run without --write)
+npm run parallel:compare -- --event <code> [--config <dir>] [--matches 1-40]   # a parallel run: v5 against v6, robot by robot
 ```
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build, and e2e on every PR.
